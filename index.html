@@ -1,0 +1,223 @@
+<title>Cinta para Arián</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* Layout: una cinta de casete con su carátula (J-card) plegada en dos caras, Lado A y Lado B */
+:root {
+  --bg: #261814;        /* marrón café, como el fondo de pantalla */
+  --card: #F3E2C4;      /* crema de carátula */
+  --ink: #261814;
+  --muted: #7A5A48;
+  --must: #E8A83D;
+  --orange: #DE6C2D;
+  --rust: #A83E2A;
+  --rose: #E2968C;
+  --teal: #346E68;
+  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-body: "Karla", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Space Mono", Consolas, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--card);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+/* Cabecera */
+.head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.stripes { width: 100%; display: grid; gap: 5px; }
+.stripes span { height: 7px; border-radius: 2px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--must); margin-top: 8px; }
+h1 {
+  font-family: var(--f-display); font-weight: 800; font-style: normal;
+  font-size: clamp(56px, 18vw, 92px); line-height: .95; margin: 0;
+  color: var(--must); text-shadow: 5px 5px 0 var(--rust);
+  letter-spacing: -.02em;
+}
+.lede { font-family: var(--f-display); font-style: italic; font-size: 20px; color: var(--card); margin: 0; max-width: 32ch; text-wrap: balance; }
+
+/* Casete interactivo */
+.tape {
+  background: var(--card); color: var(--ink); border-radius: 22px; padding: 18px 18px 0;
+  border: 3px solid #1a0f0c; position: relative;
+}
+.tape-label { background: var(--must); border-radius: 12px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.tape-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tape-lines { display: grid; gap: 4px; }
+.tape-lines i { display: block; height: 5px; }
+.window { background: var(--ink); border-radius: 40px; height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 22%; }
+.reel { width: 46px; height: 46px; border-radius: 50%; background: var(--card); position: relative; }
+.reel::before { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--ink); }
+.reel::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  background: repeating-conic-gradient(var(--ink) 0 8deg, transparent 8deg 60deg);
+  -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px);
+}
+.playing .reel { animation: spin 2.4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tape-bottom { margin: 14px auto 0; width: 64%; height: 46px; background: #DECCAC; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.now { font-family: var(--f-mono); font-size: 13px; min-height: 1.5em; }
+
+/* Lados */
+.side { background: var(--card); color: var(--ink); border-radius: 14px; overflow: hidden; }
+.side-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--ink); color: var(--card); border: 3px solid var(--card); border-bottom: 0; border-radius: 14px 14px 0 0; }
+.side-head h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; margin: 0; color: var(--must); }
+.side-head span { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+li { border-top: 1px dashed #C9AE88; }
+li:first-child { border-top: 0; }
+.track {
+  width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+  display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 10px; padding: 14px 16px; align-items: start;
+}
+.track:hover { background: #EBD5B0; }
+.track:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.num { font-family: var(--f-mono); font-size: 13px; font-weight: 700; color: var(--rust); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.t { min-width: 0; }
+.t b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 19px; line-height: 1.2; }
+.t small { display: block; font-size: 14px; color: var(--muted); }
+.plus { font-family: var(--f-mono); font-size: 18px; color: var(--rust); padding-top: 2px; transition: transform .2s; }
+.track[aria-expanded="true"] .plus { transform: rotate(45deg); }
+.track[aria-expanded="true"] { background: #EBD5B0; }
+.note { padding: 0 16px 16px 60px; background: #EBD5B0; display: flex; flex-direction: column; gap: 10px; }
+.note p { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.45; }
+.note a {
+  align-self: flex-start; font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--card); background: var(--teal); text-decoration: none; padding: 8px 12px; border-radius: 999px;
+}
+.note a:hover { background: var(--ink); }
+
+.wall { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.wall h2 { font-family: var(--f-display); font-weight: 800; font-size: 28px; margin: 0; color: var(--must); }
+.wall p { margin: 0; font-size: 15px; color: var(--card); max-width: 34ch; }
+.wall img { width: 62%; max-width: 260px; height: auto; border-radius: 26px; border: 4px solid var(--card); margin-top: 6px; -webkit-touch-callout: default; }
+.foot { text-align: center; font-family: var(--f-display); font-style: italic; font-size: 18px; color: var(--rose); margin: 0; text-wrap: balance; }
+.foot small { display: block; font-family: var(--f-mono); font-style: normal; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .playing .reel { animation: none; } .plus { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="stripes" aria-hidden="true">
+      <span style="background:var(--must)"></span><span style="background:var(--orange)"></span><span style="background:var(--rust)"></span><span style="background:var(--rose)"></span><span style="background:var(--teal)"></span>
+    </div>
+    <p class="eyebrow">Mixtape · C-90 · Desde el 21·06·2026</p>
+    <h1>Arián</h1>
+    <p class="lede">Tu playlist entera, con una nota mía en cada canción. Toca una para leerla.</p>
+  </header>
+
+  <section class="tape" id="tape" aria-label="Casete">
+    <div class="tape-label">
+      <div class="tape-top"><span>Para Arián</span><span id="sideLabel">Lado A</span></div>
+      <div class="tape-lines" aria-hidden="true"><i style="background:var(--orange)"></i><i style="background:var(--rust)"></i></div>
+      <div class="window" aria-hidden="true"><div class="reel"></div><div class="reel"></div></div>
+      <div class="now" id="now" aria-live="polite">▶ Elige una canción</div>
+    </div>
+    <div class="tape-bottom" aria-hidden="true"></div>
+  </section>
+
+  <section class="side" aria-labelledby="sa"><div class="side-head"><h2 id="sa">Lado A</h2><span>Valencia</span></div><ol id="listA"></ol></section>
+  <section class="side" aria-labelledby="sb"><div class="side-head"><h2 id="sb">Lado B</h2><span>Tenerife</span></div><ol id="listB"></ol></section>
+  <section class="side" aria-labelledby="sc"><div class="side-head"><h2 id="sc">Pistas ocultas</h2><span>Las nuestras</span></div><ol id="listC"></ol></section>
+
+  <section class="wall" aria-labelledby="wt">
+    <h2 id="wt">Y para tu pantalla</h2>
+    <p>Mantén pulsada la imagen y elige «Guardar imagen». Luego ponla de fondo.</p>
+    <img src="fondo-arian.jpg" alt="Fondo de pantalla retro con un arcoíris setentero, un casete y el nombre Arián" width="1179" height="2556" loading="lazy">
+  </section>
+
+  <p class="foot">Rebobina cuando quieras. Esta cinta no se gasta.<br>Hasta la eternidad, y no te olvides, bandida.<small>Yeidan · 1920 km más cerca</small></p>
+</div>
+
+<script>
+// Edita aquí las canciones y los mensajes
+const SONGS = [
+  { side: "A", t: "Mystery of Love", a: "Sufjan Stevens", n: "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo." },
+  { side: "A", t: "Futile Devices (Doveman Remix)", a: "Sufjan Stevens", n: "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual." },
+  { side: "A", t: "Cannock Chase", a: "Labi Siffre", n: "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso." },
+  { side: "A", t: "Como Un Pájaro", a: "Silvana Estrada", n: "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto»." },
+  { side: "A", t: "Une Barque Sur L'océan", a: "Maurice Ravel · André Laplante", n: "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos." },
+  { side: "A", t: "Mrs Magic", a: "Strawberry Guy", n: "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia." },
+  { side: "A", t: "All of Me Wants All of You", a: "Sufjan Stevens", n: "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas." },
+  { side: "A", t: "Lazy Calm", a: "Cocteau Twins", n: "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días." },
+  { side: "A", t: "Clair de Lune, L. 32", a: "Claude Debussy · Martin Jones", n: "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora." },
+  { side: "A", t: "Those Years Are Over", a: "The Sha La Das", n: "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos." },
+  { side: "A", t: "Rosyln", a: "Bon Iver, St. Vincent", n: "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero." },
+  { side: "A", t: "Lady Love", a: "Piero Piccioni", n: "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist." },
+  { side: "A", t: "Easy Lovers", a: "Piero Piccioni", n: "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo." },
+  { side: "B", t: "Ladyfingers", a: "Herb Alpert & The Tijuana Brass", n: "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos." },
+  { side: "B", t: "Lujon", a: "Henry Mancini", n: "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también." },
+  { side: "B", t: "L'amore dice ciao", a: "Armando Trovajoli", n: "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana»." },
+  { side: "B", t: "Wicked Game", a: "Chris Isaak", n: "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte." },
+  { side: "B", t: "Far From Any Road", a: "The Handsome Family", n: "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero." },
+  { side: "B", t: "Paris Latino", a: "Bandolero", n: "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste." },
+  { side: "B", t: "deep in it", a: "berlioz, Ted Jasper", n: "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca." },
+  { side: "B", t: "Hey Lover", a: "The Daughters Of Eve", n: "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días." },
+  { side: "B", t: "Playground Love", a: "Air, Gordon Tracks", n: "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí»." },
+  { side: "B", t: "Dream A Little Dream Of Me", a: "The Mamas & The Papas", n: "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio." },
+  { side: "B", t: "Love In Portofino", a: "Dalida", n: "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia." },
+  { side: "B", t: "Video Games", a: "Lana Del Rey", n: "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más." },
+  { side: "B", t: "Summertime Sadness", a: "Lana Del Rey", n: "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año." },
+  { side: "C", t: "Die With A Smile", a: "Lady Gaga, Bruno Mars", n: "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores." },
+  { side: "C", t: "Her", a: "La Fúmiga", n: "La que mejor describe lo que somos tú y yo." },
+  { side: "C", t: "Canciones de amor", a: "El Scadarri, La Fúmiga", n: "Otra que cuenta nuestra historia de principio a fin." }
+];
+
+const now = document.getElementById("now");
+const tape = document.getElementById("tape");
+const sideLabel = document.getElementById("sideLabel");
+
+function render() {
+  let i = 0;
+  for (const s of SONGS) {
+    i++;
+    const list = document.getElementById("list" + s.side);
+    const li = document.createElement("li");
+    const id = "note-" + i;
+    const q = encodeURIComponent(s.t + " " + s.a);
+    li.innerHTML = `
+      <button class="track" id="track-${i}" aria-expanded="false" aria-controls="${id}">
+        <span class="num">${s.side === "C" ? "★" : String(i).padStart(2, "0")}</span>
+        <span class="t"><b></b><small></small></span>
+        <span class="plus" aria-hidden="true">+</span>
+      </button>
+      <div class="note" id="${id}" hidden>
+        <p></p>
+        <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Escuchar en Spotify</a>
+      </div>`;
+    li.querySelector("b").textContent = s.t;
+    li.querySelector("small").textContent = s.a;
+    li.querySelector(".note p").textContent = s.n;
+    const btn = li.querySelector(".track");
+    const note = li.querySelector(".note");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      document.querySelectorAll(".track[aria-expanded='true']").forEach(b => {
+        b.setAttribute("aria-expanded", "false");
+        document.getElementById(b.getAttribute("aria-controls")).hidden = true;
+      });
+      if (!open) {
+        btn.setAttribute("aria-expanded", "true");
+        note.hidden = false;
+        now.textContent = "▶ " + s.t + " — " + s.a;
+        sideLabel.textContent = s.side === "C" ? "Pista oculta" : "Lado " + s.side;
+        tape.classList.add("playing");
+      } else {
+        now.textContent = "❚❚ En pausa";
+        tape.classList.remove("playing");
+      }
+    });
+    list.appendChild(li);
+  }
+}
+render();
+</script>
