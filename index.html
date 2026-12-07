@@ -1,133 +1,181 @@
-<title>Cinta para Arián</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discos para Arián</title>
+<meta name="theme-color" content="#261814">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Discos">
 <link rel="stylesheet" href="fuentes/fuentes.css">
 <style>
-/* Layout: una cinta de casete con su carátula (J-card) plegada en dos caras, Lado A y Lado B */
+/* Un tocadiscos arriba y una caja de vinilos debajo. Tocas una funda, el disco sale, se coloca en el plato, baja la aguja y suena. */
 :root {
-  --bg: #261814;        /* marrón café, como el fondo de pantalla */
-  --card: #F3E2C4;      /* crema de carátula */
-  --ink: #261814;
-  --muted: #7A5A48;
-  --must: #E8A83D;
-  --orange: #DE6C2D;
-  --rust: #A83E2A;
-  --rose: #E2968C;
-  --teal: #346E68;
-  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --f-body: "Karla", "Segoe UI", system-ui, sans-serif;
-  --f-mono: "Space Mono", Consolas, "Courier New", monospace;
+  --bg: #261814; --card: #F3E2C4; --ink: #261814; --muted: #7A5A48;
+  --must: #E8A83D; --orange: #DE6C2D; --rust: #A83E2A; --rose: #E2968C; --teal: #346E68;
+  --wood: #6B3B24; --wood2: #4E2A19;
+  --f-display: "Fraunces", Georgia, serif; --f-body: "Karla", system-ui, sans-serif; --f-mono: "Space Mono", Consolas, monospace;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
 body {
-  background: var(--bg);
-  color: var(--card);
-  font-family: var(--f-body);
-  font-size: 16px;
-  line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 56px;
+  margin: 0; background: var(--bg); color: var(--card); font-family: var(--f-body); font-size: 16px; line-height: 1.55;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
 
 /* Cabecera */
-.head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .stripes { width: 100%; display: grid; gap: 5px; }
 .stripes span { height: 7px; border-radius: 2px; }
-.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--must); margin-top: 8px; }
-h1 {
-  font-family: var(--f-display); font-weight: 800; font-style: normal;
-  font-size: clamp(56px, 18vw, 92px); line-height: .95; margin: 0;
-  color: var(--must); text-shadow: 5px 5px 0 var(--rust);
-  letter-spacing: -.02em;
-}
-.lede { font-family: var(--f-display); font-style: italic; font-size: 20px; color: var(--card); margin: 0; max-width: 32ch; text-wrap: balance; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--must); margin: 8px 0 0; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(56px, 18vw, 92px); line-height: .95; margin: 0; color: var(--must); text-shadow: 5px 5px 0 var(--rust); letter-spacing: -.02em; }
+.lede { font-family: var(--f-display); font-style: italic; font-size: 20px; margin: 0; max-width: 30ch; text-wrap: balance; }
 
-/* Casete interactivo */
-.tape {
-  background: var(--card); color: var(--ink); border-radius: 22px; padding: 18px 18px 0;
-  border: 3px solid #1a0f0c; position: relative;
+/* Tocadiscos */
+.deck {
+  background: linear-gradient(160deg, var(--wood) 0%, var(--wood2) 100%);
+  border-radius: 22px; padding: 16px; border: 3px solid #1a0f0c;
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12);
 }
-.tape-label { background: var(--must); border-radius: 12px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
-.tape-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.tape-lines { display: grid; gap: 4px; }
-.tape-lines i { display: block; height: 5px; }
-.window { background: var(--ink); border-radius: 40px; height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 22%; }
-.reel { width: 46px; height: 46px; border-radius: 50%; background: var(--card); position: relative; }
-.reel::before { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--ink); }
-.reel::after {
-  content: ""; position: absolute; inset: 6px; border-radius: 50%;
-  background: repeating-conic-gradient(var(--ink) 0 8deg, transparent 8deg 60deg);
-  -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px);
+.plinth { position: relative; aspect-ratio: 1.32; background: #2b1a14; border-radius: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,.6); }
+.platter {
+  position: absolute; left: 5%; top: 7%; height: 86%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #3a3a3a 0 62%, #1c1c1c 63% 100%);
+  box-shadow: 0 4px 12px rgba(0,0,0,.6);
 }
-.playing .reel { animation: spin 2.4s linear infinite; }
+.spindle { position: absolute; left: 50%; top: 50%; width: 3.2%; aspect-ratio: 1; margin: -1.6% 0 0 -1.6%; border-radius: 50%; background: #d8d2c8; z-index: 3; }
+
+/* Disco (sirve en el plato y asomando de las fundas) */
+.vinyl {
+  border-radius: 50%; aspect-ratio: 1;
+  background:
+    radial-gradient(circle, transparent 0 31%, rgba(255,255,255,.06) 31.5% 32%, transparent 32.5%),
+    repeating-radial-gradient(circle, #121212 0 1.1%, #1d1d1d 1.3% 1.6%),
+    #151515;
+  position: relative; overflow: hidden;
+}
+.vinyl::after { /* brillo del vinilo */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.13) 12%, transparent 18% 50%, rgba(255,255,255,.09) 62%, transparent 68%);
+}
+.label {
+  position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--must) center/cover no-repeat; box-shadow: 0 0 0 2px rgba(0,0,0,.35);
+}
+.label::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #2b1a14; }
+.on-platter { position: absolute; inset: 3%; transform: scale(.4); opacity: 0; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.on-platter.in { transform: scale(1); opacity: 1; }
+.on-platter .vinyl { width: 100%; }
+.spin { animation: spin 1.8s linear infinite; animation-play-state: paused; }
+.playing .spin { animation-play-state: running; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.tape-bottom { margin: 14px auto 0; width: 64%; height: 46px; background: #DECCAC; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
-.now { font-family: var(--f-mono); font-size: 13px; min-height: 1.5em; }
 
-/* Lados */
-.side { background: var(--card); color: var(--ink); border-radius: 14px; overflow: hidden; }
-.side-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--ink); color: var(--card); border: 3px solid var(--card); border-bottom: 0; border-radius: 14px 14px 0 0; }
-.side-head h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; margin: 0; color: var(--must); }
-.side-head span { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
-li { border-top: 1px dashed #C9AE88; }
-li:first-child { border-top: 0; }
-.track {
-  width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
-  display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 10px; padding: 14px 16px; align-items: start;
+/* Brazo: SVG del mismo tamaño que la base (132x100); gira sobre su eje (114,16) */
+.arm { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.arm .rod { transform-box: view-box; transform-origin: 114px 16px; transform: rotate(0deg); transition: transform 1s cubic-bezier(.4,0,.2,1); }
+.deck.down .arm .rod { transform: rotate(31deg); }
+
+.controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.play {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--must); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--rust);
 }
-.track:hover { background: #EBD5B0; }
-.track:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
-.num { font-family: var(--f-mono); font-size: 13px; font-weight: 700; color: var(--rust); padding-top: 3px; font-variant-numeric: tabular-nums; }
-.t { min-width: 0; }
-.t b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 19px; line-height: 1.2; }
-.t small { display: block; font-size: 14px; color: var(--muted); }
-.plus { font-family: var(--f-mono); font-size: 18px; color: var(--rust); padding-top: 2px; transition: transform .2s; }
-.track[aria-expanded="true"] .plus { transform: rotate(45deg); }
-.track[aria-expanded="true"] { background: #EBD5B0; }
-.note { padding: 0 16px 16px 60px; background: #EBD5B0; display: flex; flex-direction: column; gap: 10px; }
-.note p { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.45; }
-.note a {
-  align-self: flex-start; font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--card); background: var(--teal); text-decoration: none; padding: 8px 12px; border-radius: 999px;
+.play:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rust); }
+.play:disabled { opacity: .45; }
+.play svg { width: 22px; height: 22px; }
+.np { min-width: 0; flex: 1; }
+.np b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np small { display: block; font-size: 13px; color: #E9CFA8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 4px; border-radius: 2px; background: rgba(0,0,0,.35); margin-top: 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--must); }
+
+/* Nota de la canción */
+.note { background: var(--card); color: var(--ink); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.note[hidden] { display: none; }
+.note p { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 18px; line-height: 1.45; }
+.note .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note a { font-family: var(--f-mono); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--card); background: var(--teal); text-decoration: none; padding: 9px 13px; border-radius: 999px; }
+.note .tip { font-size: 13px; color: var(--muted); }
+
+/* Caja de discos */
+.crate h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; margin: 0; color: var(--must); }
+.crate .sub { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 2px solid #4a3128; padding-bottom: 8px; margin-bottom: 14px; }
+.crate .sub span { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rose); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; list-style: none; margin: 0; padding: 0; }
+.rec { all: unset; display: block; width: 100%; cursor: pointer; text-align: left; }
+.rec:focus-visible .sleeve { outline: 3px solid var(--must); outline-offset: 3px; }
+.slot { position: relative; aspect-ratio: 1; margin-right: 14%; }
+.slot .vinyl { position: absolute; top: 4%; left: 18%; width: 92%; transition: left .45s cubic-bezier(.2,.8,.2,1); }
+.rec:hover .slot .vinyl, .rec.sel .slot .vinyl { left: 34%; }
+.sleeve {
+  position: absolute; inset: 0; border-radius: 4px; background: var(--rust) center/cover no-repeat;
+  box-shadow: 0 6px 14px -6px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.08);
+  display: flex; align-items: flex-end; padding: 6px;
 }
-.note a:hover { background: var(--ink); }
+.sleeve.plain { background: linear-gradient(135deg, var(--orange), var(--rust)); }
+.sleeve.plain em { font-family: var(--f-display); font-style: italic; font-size: 14px; line-height: 1.1; color: var(--card); }
+.rec.sel .sleeve::after { content: "♪"; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--must); color: var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.cap { margin-top: 8px; }
+.cap b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 14px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cap small { display: block; font-size: 12px; color: #C9AE88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .wall { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .wall h2 { font-family: var(--f-display); font-weight: 800; font-size: 28px; margin: 0; color: var(--must); }
-.wall p { margin: 0; font-size: 15px; color: var(--card); max-width: 34ch; }
+.wall p { margin: 0; font-size: 15px; max-width: 34ch; }
 .wall img { width: 62%; max-width: 260px; height: auto; border-radius: 26px; border: 4px solid var(--card); margin-top: 6px; -webkit-touch-callout: default; }
 .foot { text-align: center; font-family: var(--f-display); font-style: italic; font-size: 18px; color: var(--rose); margin: 0; text-wrap: balance; }
 .foot small { display: block; font-family: var(--f-mono); font-style: normal; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
 
-@media (prefers-reduced-motion: reduce) { .playing .reel { animation: none; } .plus { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; } .on-platter, .arm .rod, .slot .vinyl { transition: none; }
+}
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <header class="head">
-    <div class="stripes" aria-hidden="true">
-      <span style="background:var(--must)"></span><span style="background:var(--orange)"></span><span style="background:var(--rust)"></span><span style="background:var(--rose)"></span><span style="background:var(--teal)"></span>
-    </div>
-    <p class="eyebrow">Mixtape · C-90 · Desde el 21·06·2026</p>
+    <div class="stripes" aria-hidden="true"><span style="background:var(--must)"></span><span style="background:var(--orange)"></span><span style="background:var(--rust)"></span><span style="background:var(--rose)"></span><span style="background:var(--teal)"></span></div>
+    <p class="eyebrow">33⅓ rpm · Desde el 21·06·2026</p>
     <h1>Arián</h1>
-    <p class="lede">Tu playlist entera, con una nota mía en cada canción. Toca una para leerla.</p>
+    <p class="lede">Tu playlist entera en vinilo, con una nota mía en cada disco. Elige uno y ponlo a girar.</p>
   </header>
 
-  <section class="tape" id="tape" aria-label="Casete">
-    <div class="tape-label">
-      <div class="tape-top"><span>Para Arián</span><span id="sideLabel">Lado A</span></div>
-      <div class="tape-lines" aria-hidden="true"><i style="background:var(--orange)"></i><i style="background:var(--rust)"></i></div>
-      <div class="window" aria-hidden="true"><div class="reel"></div><div class="reel"></div></div>
-      <div class="now" id="now" aria-live="polite">▶ Elige una canción</div>
+  <section class="deck" id="deck" aria-label="Tocadiscos">
+    <div class="plinth">
+      <div class="platter">
+        <div class="on-platter" id="disc"><div class="vinyl spin"><div class="label" id="discLabel"></div></div></div>
+        <div class="spindle"></div>
+      </div>
+      <svg class="arm" viewBox="0 0 132 100" aria-hidden="true">
+        
+        <circle cx="114" cy="16" r="8.5" fill="#5b544b"/><circle cx="114" cy="16" r="6" fill="#8d8578"/>
+        <g class="rod">
+          <rect x="112.2" y="4" width="3.6" height="8" rx="1.2" fill="#3a3530"/>
+          <line x1="114" y1="16" x2="114" y2="76" stroke="#d9d1c4" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="110.5" y="74" width="7" height="10" rx="1.4" fill="#1d1d1d" stroke="#cfc6b8" stroke-width=".8"/>
+        </g>
+        <circle cx="114" cy="16" r="3" fill="#d8d2c8"/>
+      </svg>
     </div>
-    <div class="tape-bottom" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="play" id="play" aria-label="Reproducir" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="ico"><path d="M8 5v14l11-7z"/></svg></button>
+      <div class="np" aria-live="polite"><b id="npT">Elige un disco</b><small id="npA">La caja está justo debajo</small><div class="bar"><i id="bar"></i></div></div>
+    </div>
   </section>
 
-  <section class="side" aria-labelledby="sa"><div class="side-head"><h2 id="sa">Lado A</h2><span>Valencia</span></div><ol id="listA"></ol></section>
-  <section class="side" aria-labelledby="sb"><div class="side-head"><h2 id="sb">Lado B</h2><span>Tenerife</span></div><ol id="listB"></ol></section>
-  <section class="side" aria-labelledby="sc"><div class="side-head"><h2 id="sc">Pistas ocultas</h2><span>Las nuestras</span></div><ol id="listC"></ol></section>
+  <section class="note" id="note" hidden aria-live="polite">
+    <p id="noteText"></p>
+    <div class="row"><a id="spot" href="#" target="_blank" rel="noopener">Escúchala entera en Spotify</a><span class="tip" id="tip">Aquí suena un trocito de 30 segundos.</span></div>
+  </section>
+
+  <section class="crate"><div class="sub"><h2>Cara A</h2><span>Valencia</span></div><ul class="grid" id="listA"></ul></section>
+  <section class="crate"><div class="sub"><h2>Cara B</h2><span>Tenerife</span></div><ul class="grid" id="listB"></ul></section>
+  <section class="crate"><div class="sub"><h2>Ocultas</h2><span>Las nuestras</span></div><ul class="grid" id="listC"></ul></section>
 
   <section class="wall" aria-labelledby="wt">
     <h2 id="wt">Y para tu pantalla</h2>
@@ -135,89 +183,110 @@ li:first-child { border-top: 0; }
     <img src="fondo-arian.jpg" alt="Fondo de pantalla retro con un arcoíris setentero, un casete y el nombre Arián" width="1179" height="2556" loading="lazy">
   </section>
 
-  <p class="foot">Rebobina cuando quieras. Esta cinta no se gasta.<br>Hasta la eternidad, y no te olvides, bandida.<small>Yeidan · 1920 km más cerca</small></p>
+  <p class="foot">Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, bandida.<small>Yeidan · 1920 km más cerca</small></p>
 </div>
 
 <script>
-// Edita aquí las canciones y los mensajes
-const SONGS = [
-  { side: "A", t: "Mystery of Love", a: "Sufjan Stevens", n: "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo." },
-  { side: "A", t: "Futile Devices (Doveman Remix)", a: "Sufjan Stevens", n: "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual." },
-  { side: "A", t: "Cannock Chase", a: "Labi Siffre", n: "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso." },
-  { side: "A", t: "Como Un Pájaro", a: "Silvana Estrada", n: "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto»." },
-  { side: "A", t: "Une Barque Sur L'océan", a: "Maurice Ravel · André Laplante", n: "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos." },
-  { side: "A", t: "Mrs Magic", a: "Strawberry Guy", n: "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia." },
-  { side: "A", t: "All of Me Wants All of You", a: "Sufjan Stevens", n: "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas." },
-  { side: "A", t: "Lazy Calm", a: "Cocteau Twins", n: "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días." },
-  { side: "A", t: "Clair de Lune, L. 32", a: "Claude Debussy · Martin Jones", n: "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora." },
-  { side: "A", t: "Those Years Are Over", a: "The Sha La Das", n: "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos." },
-  { side: "A", t: "Rosyln", a: "Bon Iver, St. Vincent", n: "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero." },
-  { side: "A", t: "Lady Love", a: "Piero Piccioni", n: "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist." },
-  { side: "A", t: "Easy Lovers", a: "Piero Piccioni", n: "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo." },
-  { side: "B", t: "Ladyfingers", a: "Herb Alpert & The Tijuana Brass", n: "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos." },
-  { side: "B", t: "Lujon", a: "Henry Mancini", n: "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también." },
-  { side: "B", t: "L'amore dice ciao", a: "Armando Trovajoli", n: "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana»." },
-  { side: "B", t: "Wicked Game", a: "Chris Isaak", n: "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte." },
-  { side: "B", t: "Far From Any Road", a: "The Handsome Family", n: "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero." },
-  { side: "B", t: "Paris Latino", a: "Bandolero", n: "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste." },
-  { side: "B", t: "deep in it", a: "berlioz, Ted Jasper", n: "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca." },
-  { side: "B", t: "Hey Lover", a: "The Daughters Of Eve", n: "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días." },
-  { side: "B", t: "Playground Love", a: "Air, Gordon Tracks", n: "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí»." },
-  { side: "B", t: "Dream A Little Dream Of Me", a: "The Mamas & The Papas", n: "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio." },
-  { side: "B", t: "Love In Portofino", a: "Dalida", n: "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia." },
-  { side: "B", t: "Video Games", a: "Lana Del Rey", n: "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más." },
-  { side: "B", t: "Summertime Sadness", a: "Lana Del Rey", n: "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año." },
-  { side: "C", t: "Die With A Smile", a: "Lady Gaga, Bruno Mars", n: "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores." },
-  { side: "C", t: "Her", a: "La Fúmiga", n: "La que mejor describe lo que somos tú y yo." },
-  { side: "C", t: "Canciones de amor", a: "El Scadarri, La Fúmiga", n: "Otra que cuenta nuestra historia de principio a fin." }
-];
+// Canciones: dz = número de la canción en Deezer (de ahí sale el trocito que suena), cover = carátula
+const SONGS = [ { "side": "A", "t": "Mystery of Love", "a": "Sufjan Stevens", "n": "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo.", "dz": 423589402, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Futile Devices (Doveman Remix)", "a": "Sufjan Stevens", "n": "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual.", "dz": 423589362, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Cannock Chase", "a": "Labi Siffre", "n": "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso.", "dz": 93329610, "cover": "https://cdn-images.dzcdn.net/images/cover/7c6b55e8f83276097d4d0727775cf890/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Como Un Pájaro", "a": "Silvana Estrada", "n": "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto».", "dz": 3348636891, "cover": "https://cdn-images.dzcdn.net/images/cover/8e9c7324ffebf6f038415f398e63998d/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Une Barque Sur L'océan", "a": "Maurice Ravel · André Laplante", "n": "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos.", "dz": 1426625, "cover": "https://cdn-images.dzcdn.net/images/cover/40ec22a79cbdfceb5f5ac42602e46a77/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Mrs Magic", "a": "Strawberry Guy", "n": "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia.", "dz": 1567152892, "cover": "https://cdn-images.dzcdn.net/images/cover/6ae0ef2a1a71dbc4ed15c25ca13773d5/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "All of Me Wants All of You", "a": "Sufjan Stevens", "n": "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas.", "dz": 96861534, "cover": "https://cdn-images.dzcdn.net/images/cover/122a6ace3852ad75a05aa435d17b38b3/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Lazy Calm", "a": "Cocteau Twins", "n": "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días.", "dz": 105427674, "cover": "https://cdn-images.dzcdn.net/images/cover/1380fbdb4294063da6532aa38fc07714/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Clair de Lune, L. 32", "a": "Claude Debussy · Martin Jones", "n": "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora.", "dz": 468264462, "cover": "https://cdn-images.dzcdn.net/images/cover/7955f16edf7e57a01b375e8cf6356106/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Those Years Are Over", "a": "The Sha La Das", "n": "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos.", "dz": 779454602, "cover": "https://cdn-images.dzcdn.net/images/cover/e57e258a4468ba92689ad229caa6933f/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Rosyln", "a": "Bon Iver, St. Vincent", "n": "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero.", "dz": 14616851, "cover": null }, { "side": "A", "t": "Lady Love", "a": "Piero Piccioni", "n": "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist.", "dz": 71685004, "cover": "https://cdn-images.dzcdn.net/images/cover/0d10bebc4c3f16f7d4cbd445d94e99fc/250x250-000000-80-0-0.jpg" }, { "side": "A", "t": "Easy Lovers", "a": "Piero Piccioni", "n": "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo.", "dz": 126494305, "cover": "https://cdn-images.dzcdn.net/images/cover/3f52cb14c03e3df2edfa3ece02bd4659/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Ladyfingers", "a": "Herb Alpert & The Tijuana Brass", "n": "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos.", "dz": 1064027142, "cover": "https://cdn-images.dzcdn.net/images/cover/75d378356e4a161557d6d21124b9e892/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Lujon", "a": "Henry Mancini", "n": "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también.", "dz": 66738710, "cover": "https://cdn-images.dzcdn.net/images/cover/0c743f694374046107877acef17185b6/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "L'amore dice ciao", "a": "Armando Trovajoli", "n": "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana».", "dz": 78821486, "cover": "https://cdn-images.dzcdn.net/images/cover/dbcfbe74f65aef39db25eea37a2239d4/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Wicked Game", "a": "Chris Isaak", "n": "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte.", "dz": 788457, "cover": "https://cdn-images.dzcdn.net/images/cover/294ee6ca1fce766b4e4e33799e18d231/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Far From Any Road", "a": "The Handsome Family", "n": "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero.", "dz": 134819392, "cover": "https://cdn-images.dzcdn.net/images/cover/2d131cfcaa950a96f29f36e9e030b3e2/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Paris Latino", "a": "Bandolero", "n": "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste.", "dz": 14750330, "cover": "https://cdn-images.dzcdn.net/images/cover/57bfed37f22ecfdb1189e2fe0390e471/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "deep in it", "a": "berlioz, Ted Jasper", "n": "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca.", "dz": 2168378347, "cover": "https://cdn-images.dzcdn.net/images/cover/0e017054f3d8a4f450b9db111a7d38e2/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Hey Lover", "a": "The Daughters Of Eve", "n": "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días.", "dz": 1243010502, "cover": "https://cdn-images.dzcdn.net/images/cover/9f1ce580d7dbe14fd6265b01cf3cedef/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Playground Love", "a": "Air, Gordon Tracks", "n": "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí».", "dz": 3354289351, "cover": "https://cdn-images.dzcdn.net/images/cover/7e6072c677326f29944415f6b7612f04/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Dream A Little Dream Of Me", "a": "The Mamas & The Papas", "n": "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio.", "dz": 538670442, "cover": "https://cdn-images.dzcdn.net/images/cover/ca96dd4e5a7e598625e23f55c7e60afa/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Love In Portofino", "a": "Dalida", "n": "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia.", "dz": 1582028, "cover": "https://cdn-images.dzcdn.net/images/cover/8efed3211cae2c6cab91932fade2d836/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Video Games", "a": "Lana Del Rey", "n": "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más.", "dz": 15425694, "cover": "https://cdn-images.dzcdn.net/images/cover/5b00b6bf2a353dc0bfd6ff6846708d0e/250x250-000000-80-0-0.jpg" }, { "side": "B", "t": "Summertime Sadness", "a": "Lana Del Rey", "n": "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año.", "dz": 16149860, "cover": "https://cdn-images.dzcdn.net/images/cover/4c2c6143c3e83a01ea73517c57d1d138/250x250-000000-80-0-0.jpg" }, { "side": "C", "t": "Die With A Smile", "a": "Lady Gaga, Bruno Mars", "n": "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores.", "dz": 2947516331, "cover": "https://cdn-images.dzcdn.net/images/cover/4bd5903f4ce8f2601916bfadb44efe8a/250x250-000000-80-0-0.jpg" }, { "side": "C", "t": "Her", "a": "La Fúmiga", "n": "La que mejor describe lo que somos tú y yo.", "dz": 3234564831, "cover": "https://cdn-images.dzcdn.net/images/cover/1015079da7b52ed4ce5be52e781d30f1/250x250-000000-80-0-0.jpg" }, { "side": "C", "t": "Canciones de amor", "a": "El Scadarri, La Fúmiga", "n": "Otra que cuenta nuestra historia de principio a fin.", "dz": null, "cover": null } ];
 
-const now = document.getElementById("now");
-const tape = document.getElementById("tape");
-const sideLabel = document.getElementById("sideLabel");
+const $ = id => document.getElementById(id);
+const deck = $("deck"), disc = $("disc"), discLabel = $("discLabel"), playBtn = $("play"), ico = $("ico");
+const audio = new Audio(); audio.preload = "auto";
+const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+let cur = null, fetchedAt = 0;
 
-function render() {
-  let i = 0;
-  for (const s of SONGS) {
-    i++;
-    const list = document.getElementById("list" + s.side);
-    const li = document.createElement("li");
-    const id = "note-" + i;
-    const q = encodeURIComponent(s.t + " " + s.a);
-    li.innerHTML = `
-      <button class="track" id="track-${i}" aria-expanded="false" aria-controls="${id}">
-        <span class="num">${s.side === "C" ? "★" : String(i).padStart(2, "0")}</span>
-        <span class="t"><b></b><small></small></span>
-        <span class="plus" aria-hidden="true">+</span>
-      </button>
-      <div class="note" id="${id}" hidden>
-        <p></p>
-        <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Escuchar en Spotify</a>
-      </div>`;
-    li.querySelector("b").textContent = s.t;
-    li.querySelector("small").textContent = s.a;
-    li.querySelector(".note p").textContent = s.n;
-    const btn = li.querySelector(".track");
-    const note = li.querySelector(".note");
-    btn.addEventListener("click", () => {
-      const open = btn.getAttribute("aria-expanded") === "true";
-      document.querySelectorAll(".track[aria-expanded='true']").forEach(b => {
-        b.setAttribute("aria-expanded", "false");
-        document.getElementById(b.getAttribute("aria-controls")).hidden = true;
-      });
-      if (!open) {
-        btn.setAttribute("aria-expanded", "true");
-        note.hidden = false;
-        now.textContent = "▶ " + s.t + " — " + s.a;
-        sideLabel.textContent = s.side === "C" ? "Pista oculta" : "Lado " + s.side;
-        tape.classList.add("playing");
-      } else {
-        now.textContent = "❚❚ En pausa";
-        tape.classList.remove("playing");
-      }
-    });
-    list.appendChild(li);
-  }
+// Deezer da enlaces de 30 s que caducan a los 15 min: se piden al abrir y se renuevan solos.
+function jsonp(url) {
+  return new Promise((ok, ko) => {
+    const cb = "dz" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    window[cb] = d => { ok(d); delete window[cb]; s.remove(); };
+    s.onerror = () => { ko(); delete window[cb]; s.remove(); };
+    s.src = url + (url.includes("?") ? "&" : "?") + "output=jsonp&callback=" + cb;
+    document.head.appendChild(s);
+  });
 }
-render();
+async function refresh() {
+  fetchedAt = Date.now();
+  await Promise.all(SONGS.filter(s => s.dz).map(s => jsonp("https://api.deezer.com/track/" + s.dz).then(d => {
+    s.preview = d.preview || null;
+    const c = d.album && (d.album.cover_medium || d.album.cover);
+    if (c && !s.cover) { s.cover = c; paintCover(s); }
+  }).catch(() => {})));
+}
+const stale = () => Date.now() - fetchedAt > 12 * 60 * 1000;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && stale()) refresh(); });
+setInterval(() => { if (!document.hidden && stale()) refresh(); }, 60 * 1000);
+
+function paintCover(s) {
+  if (!s.el) return;
+  const sl = s.el.querySelector(".sleeve"), lb = s.el.querySelector(".label");
+  if (s.cover) { sl.classList.remove("plain"); sl.style.backgroundImage = lb.style.backgroundImage = `url("${s.cover}")`; sl.innerHTML = ""; }
+}
+
+function setPlaying(on) {
+  deck.classList.toggle("playing", on);
+  deck.classList.toggle("down", on);
+  ico.innerHTML = on ? PAUSE : PLAY;
+  playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
+}
+
+function choose(s) {
+  if (cur === s) return toggle();
+  document.querySelectorAll(".rec.sel").forEach(b => b.classList.remove("sel"));
+  s.el.classList.add("sel");
+  cur = s;
+  $("npT").textContent = s.t; $("npA").textContent = s.a;
+  $("noteText").textContent = s.n;
+  $("spot").href = "https://open.spotify.com/search/" + encodeURIComponent(s.t + " " + s.a);
+  $("tip").textContent = s.preview ? "Aquí suena un trocito de 30 segundos." : "Esta no tiene trocito: ábrela en Spotify.";
+  $("note").hidden = false;
+  playBtn.disabled = !s.preview;
+  $("bar").style.width = "0";
+  // el disco sale de la funda y cae en el plato
+  audio.pause(); setPlaying(false);
+  disc.classList.remove("in");
+  discLabel.style.backgroundImage = s.cover ? `url("${s.cover}")` : "";
+  void disc.offsetWidth;
+  disc.classList.add("in");
+  if (s.preview) { audio.src = s.preview; audio.play().catch(() => {}); }
+}
+function toggle() {
+  if (!cur || !cur.preview) return;
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+}
+playBtn.addEventListener("click", toggle);
+audio.addEventListener("playing", () => setPlaying(true));
+audio.addEventListener("pause", () => setPlaying(false));
+audio.addEventListener("ended", () => { setPlaying(false); $("bar").style.width = "100%"; });
+audio.addEventListener("timeupdate", () => { if (audio.duration) $("bar").style.width = (audio.currentTime / audio.duration * 100) + "%"; });
+audio.addEventListener("error", async () => {   // enlace caducado: se pide otro y sigue
+  if (!cur || !cur.dz) return;
+  const s = cur;
+  await refresh();
+  if (cur === s && s.preview) { audio.src = s.preview; audio.play().catch(() => {}); }
+});
+
+let n = 0;
+for (const s of SONGS) {
+  n++;
+  const li = document.createElement("li");
+  li.innerHTML = `<button class="rec" type="button"><div class="slot"><div class="vinyl"><div class="label"></div></div><div class="sleeve plain"><em></em></div></div><div class="cap"><b></b><small></small></div></button>`;
+  li.querySelector("em").textContent = s.t;
+  li.querySelector("b").textContent = s.t;
+  li.querySelector("small").textContent = s.a;
+  s.el = li.querySelector(".rec");
+  s.el.setAttribute("aria-label", `${s.t}, ${s.a}`);
+  s.el.addEventListener("click", () => {
+    choose(s);
+    if (window.scrollY > deck.offsetTop + 40) deck.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  paintCover(s);
+  $("list" + s.side).appendChild(li);
+}
+refresh();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
+</body>
+</html>
