@@ -164,10 +164,11 @@ a.pri,label.pri{background:var(--blue)!important}
  main{max-width:1080px;margin:0 auto}
  .add{right:40px;bottom:40px}
  .toast{bottom:40px}
- #v-inicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
- #v-inicio>.eyebrow,#v-inicio>h1,#v-inicio>.status{grid-column:1/-1}
- #v-inversiones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
- #v-inversiones>.eyebrow,#v-inversiones>h1,#v-inversiones>.big,#v-inversiones>.chg{grid-column:1/-1}
+ #v-inicio,#v-inversiones{columns:2;column-gap:18px}
+ #v-inicio>*,#v-inversiones>*{break-inside:avoid}
+ #v-inicio>.card,#v-inversiones>.card{display:inline-block;width:100%;margin-top:0;margin-bottom:16px}
+ #v-inicio>.eyebrow,#v-inicio>h1,#v-inicio>.status,#v-inversiones>.eyebrow,#v-inversiones>h1,#v-inversiones>.big,#v-inversiones>.chg,#v-inversiones>.qa{column-span:all}
+ #v-inicio>.status,#v-inversiones>.qa{margin-bottom:16px}
  .sheet{align-items:center}.panel{border-radius:16px;max-width:560px;padding-bottom:22px}.panel::before{display:none}
  .sheet.on .panel{animation:pop .25s var(--ease)}@keyframes pop{from{transform:scale(.96);opacity:0}}
 }
@@ -197,9 +198,7 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="card"><div class="ch"><h2>Hoy</h2><a href="#agenda" class="tag">Ver agenda</a></div><div id="iHoy"></div></div>
   <div class="card"><div class="ch"><h2>Tareas pendientes</h2><a href="#tareas" class="tag">Ver todas</a></div><div id="iTar"></div></div>
   <a class="card hero" href="#inversiones" style="display:block;text-decoration:none"><div class="ch"><h2>Inversiones</h2><span class="tag">Ver detalle</span></div><div class="big" id="iInv">—</div><div class="chg" id="iInvC"></div></a>
-  <div class="card s"><div class="ch"><h2>Mi PC</h2><span class="tag">Fotos, archivos y zona secreta</span></div><p class="small" style="margin:0 0 10px">Solo funciona cuando el ordenador está encendido.</p><a class="pri" id="iPc" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;text-decoration:none;font-weight:600" href="#pc">Abrir mi PC</a></div>
-  <div class="card s"><h2>Pasar mis datos a otro sitio</h2><p class="small" style="margin:4px 0 12px">Copia todo (tareas, notas, agenda, estudios e inversiones) y pégalo en la otra versión de la app. No borra nada de lo que ya haya allí.</p>
-    <div class="acts" style="margin-top:0"><button id="bCopy">Copiar mis datos</button><button id="bPaste">Pegar datos</button></div><div class="err" id="cpMsg" style="color:var(--mut)"></div></div>
+  <div class="card s"><div class="ch"><h2>Mi PC</h2><a class="tag" href="#pc">Ajustes y copia de datos</a></div><p class="small" style="margin:0 0 10px">Solo funciona cuando el ordenador está encendido.</p><a class="pri" id="iPc" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;text-decoration:none;font-weight:600" href="#pc">Abrir mi PC</a></div>
 </section>
 
 <section id="v-tareas" hidden>
@@ -254,12 +253,14 @@ a.pri,label.pri{background:var(--blue)!important}
 </section>
 
 <section id="v-pc" hidden>
-  <div class="eyebrow">Lo privado se queda en casa</div><h1>Mi PC</h1>
+  <div class="eyebrow">Tu ordenador y tus datos</div><h1>Mi PC y datos</h1>
   <p class="mut">Tus fotos, archivos, la IA que ordena fotos y la zona secreta siguen en tu ordenador. Desde aquí los abres cuando esté encendido.</p>
   <div class="card"><label for="pcUrl" style="margin-top:0">Dirección de tu PC</label><input id="pcUrl" inputmode="url" placeholder="https://….trycloudflare.com">
     <p class="small">Si reinicias el PC cambia. La nueva está en OneDrive › Centro › Direccion desde fuera.txt. Pégala aquí y se guarda en todos tus dispositivos.</p>
     <div class="acts"><button id="pcSave">Guardar</button><a class="pri" id="pcOpen" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:44px" href="#pc">Abrir</a></div>
     <div class="err" id="pcErr"></div></div>
+  <div class="card s"><h2>Pasar mis datos a otro sitio</h2><p class="small" style="margin:4px 0 12px">Copia todo (tareas, notas, agenda, estudios e inversiones) y pégalo en la otra versión de la app. No borra nada de lo que ya haya allí.</p>
+    <div class="acts" style="margin-top:0"><button id="bCopy">Copiar mis datos</button><button id="bPaste">Pegar datos</button></div><div class="err" id="cpMsg" style="color:var(--mut)"></div></div>
   <div class="card s"><div class="link">Fotos <span>en el PC</span></div><div class="link">Archivos <span>en el PC</span></div><div class="link">Zona secreta <span>en el PC, con PIN</span></div></div>
 </section>
 </main></div>
@@ -284,12 +285,12 @@ const hoy=()=>ymd(new Date());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const dias=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const fE=(n,d=2)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
-const fS=(n,d=2)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fS=(n,d=2)=>{const z=Math.abs(n)<.5*10**-d;return (z?'':n>0?'+':'−')+Math.abs(z?0:n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})};const _fS0=(n,d=2)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fP=n=>fS(n*100)+' %';
 const fD=s=>pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
 const num=v=>{v=String(v??'').trim().replace(/\s/g,'').replace('€','');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const cls=n=>n>0?'up':n<0?'down':'mut';
+const cls=n=>Math.abs(n)<.005?'mut':n>0?'up':'down';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const ICON={inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M4 19h16M6 15l4-5 4 3 5-7'};
@@ -499,7 +500,7 @@ let pm=20;
 function renderInv(){const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
   const pills=`<span class="pill ${cls(dT)}">${fS(dT)} € hoy</span><span class="pill ${cls(gT)}">${fS(gT)} € total · ${fP(inv?gT/inv:0)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
-  $('vVal').textContent=fE(V.val);$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
+  $('vVal').textContent=fE(V.val);$('bPrecio').hidden=!!V.live;$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
   $('vRows').innerHTML=`<div class="row"><span>${V.live?'Hoy':'Cambio desde el último precio'}</span>${V.dia==null?'<b class="mut">Esperando precio</b>':`<b class="${cls(V.dia)}">${fS(V.dia)} € (${fP(V.diaP)})</b>`}</div><div class="row"><span>Ganancia total</span><b class="${cls(V.gan)}">${fS(V.gan)} € (${fP(V.inv?V.gan/V.inv:0)})</b></div><div class="row"><span>Has invertido</span><b>${fE(V.inv)}</b></div><div class="row"><span>Participaciones</span><b>${V.part.toLocaleString('es-ES',{maximumFractionDigits:4})}</b></div><div class="row"><span>Precio medio</span><b>${V.part?fE(V.inv/V.part):'—'}</b></div>`;
   $('cVal').textContent=fE(C.saldo);$('cSub').textContent=`${INV.cuenta.tae.toLocaleString('es-ES')} % TAE · intereses diarios · retención ${INV.cuenta.ret} % (estimada)`;
   $('cRows').innerHTML=`<div class="row"><span>Te da al día</span><b class="up">${fS(C.dia,3)} €</b></div><div class="row"><span>Al mes, aprox.</span><b class="up">${fS(C.mes)} €</b></div><div class="row"><span>Intereses ganados</span><b class="up">${fS(C.int)} €</b></div><div class="row"><span>Has metido</span><b>${fE(C.puesto)}</b></div>`;
