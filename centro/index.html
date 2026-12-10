@@ -112,7 +112,7 @@ button:active,.note:active,a.pri:active,label.pri:active{transform:scale(.97)}
 .sheet{background:#0000003d;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .panel{box-shadow:0 -10px 40px #0000002a}
 .panel::before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:#d9d9de;margin:-8px auto 16px}
-.sheet.on .panel{animation:up .32s var(--ease)}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet.on .panel{animation:up .22s var(--ease)}@keyframes up{from{transform:translateY(40px);opacity:.4}}
 input:focus,textarea:focus,select:focus{background:#fff;border-color:#d2d2d8;outline:none;box-shadow:0 0 0 4px #2459d814}
 .item{transition:background-color .2s}.note{transition:transform .2s var(--ease),background-color .2s}.note:hover{background:#efeff3}
 .pill{letter-spacing:0}
@@ -179,7 +179,7 @@ a.pri,label.pri{background:var(--blue)!important}
 .wrap{padding-top:calc(env(safe-area-inset-top) + 62px)}
 .drwB{position:fixed;inset:0;background:#0000;z-index:40;pointer-events:none;transition:background .3s var(--ease)}
 .drwB.on{background:#00000038;pointer-events:auto}
-.drw{position:fixed;z-index:41;top:0;bottom:0;left:0;width:min(78vw,320px);background:#f2f2f7;box-shadow:0 0 40px #0003;transform:translateX(-105%);transition:transform .32s var(--ease);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 14px calc(env(safe-area-inset-bottom) + 14px) max(14px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain}
+.drw{position:fixed;z-index:41;top:0;bottom:0;left:0;width:min(78vw,320px);background:#f2f2f7;box-shadow:0 0 40px #0003;transform:translateX(-105%);transition:transform .24s var(--ease);will-change:transform;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 14px calc(env(safe-area-inset-bottom) + 14px) max(14px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain}
 .drw.on{transform:none}.drw.drag,.drwB.drag{transition:none}
 .drw .top{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 18px}
 .drw .top b{font-size:28px;font-weight:700;letter-spacing:-.02em}
@@ -348,7 +348,7 @@ html,body{overscroll-behavior-x:none}
 </section>
 
 <section id="v-pc" hidden>
-  <div class="eyebrow">Tu ordenador y tus datos</div><h1>Mi PC y datos</h1>
+  <div class="eyebrow">Tu ordenador y tus datos</div><h1>Mi ordenador</h1><div class="card" id="pcEst"><div class="ch"><h2 style="display:flex;align-items:center;gap:10px"><i id="pcDot" style="width:12px;height:12px;border-radius:50%;background:#8e8e93;display:inline-block"></i><span id="pcTxt">Comprobando…</span></h2><button class="sm" id="pcRe">Volver a mirar</button></div><p class="small" id="pcSub" style="margin:6px 0 0"></p><a class="pri" id="pcGo" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:48px;margin-top:12px;color:#fff">Abrir mis carpetas, fotos y archivos</a></div>
   <p class="mut">Tus fotos, archivos, la IA que ordena fotos y la zona secreta siguen en tu ordenador. Desde aquí los abres cuando esté encendido.</p>
   <div class="card"><label for="pcUrl" style="margin-top:0">Dirección de tu PC</label><input id="pcUrl" inputmode="url" placeholder="https://….trycloudflare.com">
     <p class="small">Si reinicias el PC cambia. La nueva está en OneDrive › Centro › Direccion desde fuera.txt. Pégala aquí y se guarda en todos tus dispositivos.</p>
@@ -522,7 +522,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('agenda','Agenda',ICON.agenda,bd(nA)))}
    ${g('dinero','Dinero',EURO,it('inversiones:p','Principal',EURO)+it('inversiones:r','Inversiones',BARRAS))}
-   <div class="pie">${it('pc','Ajustes y mi PC',AJ)}</div>`;
+   ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
 function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 function drw(on){$('drw').classList.toggle('on',on);$('drwB').classList.toggle('on',on);$('drw').setAttribute('aria-hidden',!on);$('mBtn').setAttribute('aria-expanded',on);$('drw').style.transform='';$('drwB').style.background='';if(on){pintarDrw();setTimeout(()=>{const f=$('drw').querySelector('[aria-current]')||$('drwX');f&&f.focus({preventScroll:true})},50)}}
@@ -546,7 +546,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='pc'||vista==='repaso';if(typeof marcarDrw==='function')marcarDrw();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='pc'||vista==='repaso';if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -567,9 +567,13 @@ function calcV(){const ps=Object.entries(INV.vwce.precios).sort((a,b)=>a[0]<b[0]
 // ---- Gráficas ----
 const PROX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
 // Copia de precios que guarda GitHub cada 20 min (no depende de proxies). Si el directo falla, se usa esta.
-let SNAP=null,snapT=0,snapP=null,proxMal=0;
+let SNAP=null,snapT=0,snapP=null,proxMal=0;try{SNAP=JSON.parse(localStorage.getItem('centroSnap')||'null')}catch(e){}
 function cargarSnap(force){if(snapP&&!force&&Date.now()-snapT<5*60e3)return snapP;snapT=Date.now();
-  snapP=(async()=>{for(const u of ['https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/precios.json?_='+Date.now(),'precios.json?_='+Date.now()]){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.c){if(!SNAP||j.t>=SNAP.t)SNAP=j;return SNAP}}}catch(e){}}return SNAP})();return snapP}
+  snapP=(async()=>{for(const u of ['https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/precios.json?_='+Date.now(),'precios.json?_='+Date.now()]){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.c){if(!SNAP||j.t>=SNAP.t){SNAP=j;try{localStorage.setItem('centroSnap',JSON.stringify(j))}catch(e){}primeSnap()}return SNAP}}}catch(e){}}return SNAP})();return snapP}
+// Pinta al instante con la última copia guardada; luego se actualiza en directo
+function primeSnap(){if(!SNAP||!SNAP.c)return;for(const k in SNAP.c){const[sym,iv,rg]=k.split('|'),r=SNAP.c[k];if(!r||!r.meta)continue;
+  if(iv==='15m'&&rg==='1d'&&!(WD[sym]&&WD[sym].vivo)){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[sym]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl}}
+  if(iv==='1d'&&rg==='1y'&&!(WY[sym]&&WY[sym].vivo)){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}}}
 function snapDe(u){const m=u.match(/chart\/([^?]+)\?interval=([^&]+)&range=([^&]+)/);if(!m||!SNAP)return null;const k=decodeURIComponent(m[1])+'|'+m[2]+'|'+m[3];return SNAP.c[k]||null}
 async function fetchY(u){const m=u.match(/chart\/([^?]+)\?interval=([^&]+)&range=([^&]+)/);
   if(m&&window.cnbcChart){try{const r=await cnbcChart(decodeURIComponent(m[1]),m[2],m[3]);if(r&&r.timestamp&&r.timestamp.length)return r}catch(e){}}
@@ -635,9 +639,9 @@ function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VW
       const ft=sm?[['Semana',sm.s],['Mes',sm.m],['Año',sm.a]].map(([l,v])=>`<span class="${cls(v)}">${l} ${v>=0?'▲':'▼'} ${esc(fS(v,1))} %</span>`).join(''):'';
       body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?(()=>{const l=luz(sm);return `<div class="lz ${l.c}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></div>`})():''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
     const lw=d&&d.p?luz(semaforo(y,d.p)):null;return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div>${SEMH(lw)}</div>${body}</div>`}).join('')}
-let wIntento=0;
+let wIntento=0,wRaf=0;function pintarWpronto(){if(wRaf)return;wRaf=requestAnimationFrame(()=>{wRaf=0;if(!$('dRep').hidden)pintarW()})}
 async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList(),...[...new Set((INV.pos||[]).map(m=>m.s))].filter(x=>!wList().some(w=>w.s===x)).map(x=>({s:x}))].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
-  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));wIntento=1;pintarW();if(INV.pos&&INV.pos.length)renderInv()}
+  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl,vivo:1};pintarWpronto();if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));wIntento=1;pintarW();if(INV.pos&&INV.pos.length)renderInv()}
 $('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
   const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
   wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
@@ -796,12 +800,18 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
-$('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{draw();dibujarHoy();dibujarInv();dibujarCta();pintarW()})}
+$('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{if(v==='r'){pintarW();dibujarHoy()}else{dibujarInv();dibujarCta();draw()}})}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>vistaD(b.dataset.dv));$('qRep').onclick=()=>vistaD('r');$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
+async function pcEstado(){if(!$('pcDot'))return;const u=PC&&PC.url&&/^https:\/\//.test(PC.url)?PC.url:'';
+  if(!u){$('pcDot').style.background='#8e8e93';$('pcTxt').textContent='Falta la dirección del PC';$('pcSub').textContent='Pégala abajo para poder conectar.';$('pcGo').hidden=true;return}
+  $('pcTxt').textContent='Comprobando…';let ok=false;try{const c=new AbortController();const t=setTimeout(()=>c.abort(),5000);await fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(t);ok=true}catch(e){}
+  $('pcDot').style.background=ok?'#34c759':'#ff3b30';$('pcTxt').textContent=ok?'Encendido':'Apagado o sin conexión';
+  $('pcSub').textContent=ok?'Tu ordenador está conectado. Desde ahí ves tus carpetas y fotos.':'Cuando enciendas el PC, si la dirección ha cambiado, pega la nueva abajo.';$('pcGo').hidden=!ok;$('pcGo').href=u;
+  const d=document.querySelector('#drw [data-go="pc"] .bd');if(d)d.style.background=ok?'#34c759':'#8e8e93'}
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
   $('iPc').textContent=PC.url?'Abrir mi PC':'Poner la dirección de mi PC'}
-$('pcSave').onclick=async()=>{let u=$('pcUrl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;if(u&&!/^https:\/\/[^\s]+$/.test(u)){$('pcErr').textContent='Tiene que empezar por https://';return}
+$('pcRe').onclick=pcEstado;$('pcSave').onclick=async()=>{let u=$('pcUrl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;if(u&&!/^https:\/\/[^\s]+$/.test(u)){$('pcErr').textContent='Tiene que empezar por https://';return}
   $('pcErr').textContent='';PC={url:u,u:Date.now()};pcLinks();saveLocal();toast('Dirección guardada');if(modo==='db')try{await pcRef.set(PC)}catch(e){aviso()}};
 
 // ===== Copiar / pegar datos =====
@@ -844,11 +854,11 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10r';
+const VER='2026-12-10s';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
-loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
+loadLocal();primeSnap();if(!window.claude)cargarSnap();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
   if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();arrancarVivo();return}
   const timer=setTimeout(()=>{if(modo!=='db'){$('status').textContent='Sin conexión con la nube: lo que hagas se guarda en este dispositivo.';if(!INV){INV=structuredClone(SEED);render()}}},10000);
