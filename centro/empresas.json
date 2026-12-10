@@ -1,0 +1,17 @@
+{"nota":"Empresas que salen en Inversiones (además de las que añadas desde la app). Se sincroniza en todos tus aparatos.",
+ "seguir":[{"s":"BBVA.MC","n":"BBVA","c":"#004481"},{"s":"IBE.MC","n":"Iberdrola","c":"#2e9b3a"},{"s":"ITX.MC","n":"Inditex","c":"#1c1c1e"},{"s":"FER.MC","n":"Ferrovial","c":"#e2001a"}],
+ "catalogo":[
+["SAN.MC","Santander","#ec0000"],["BBVA.MC","BBVA","#004481"],["IBE.MC","Iberdrola","#2e9b3a"],["ITX.MC","Inditex","#1c1c1e"],["FER.MC","Ferrovial","#e2001a"],
+["TEF.MC","Telefónica","#0066ff"],["REP.MC","Repsol","#ff8200"],["CABK.MC","CaixaBank","#007eae"],["AENA.MC","Aena","#00843d"],["AMS.MC","Amadeus","#005eb8"],
+["ELE.MC","Endesa","#0555fa"],["NTGY.MC","Naturgy","#e57200"],["RED.MC","Redeia (Red Eléctrica)","#e30613"],["ACS.MC","ACS","#003a70"],["IAG.MC","IAG (Iberia, British Airways)","#d7192d"],
+["CLNX.MC","Cellnex","#004b87"],["GRF.MC","Grifols","#00a3e0"],["MAP.MC","Mapfre","#d81e05"],["SAB.MC","Banco Sabadell","#006dff"],["BKT.MC","Bankinter","#ff6a13"],
+["ACX.MC","Acerinox","#5a6670"],["ENG.MC","Enagás","#00965e"],["MEL.MC","Meliá","#1d1d1b"],["LOG.MC","Logista","#e4002b"],["VIS.MC","Viscofan","#00539b"],
+["IDR.MC","Indra","#00a99d"],["ANA.MC","Acciona","#e30613"],["ANE.MC","Acciona Energía","#00a650"],["MRL.MC","Merlin Properties","#00205b"],["SLR.MC","Solaria","#f6a800"],
+["ROVI.MC","Laboratorios Rovi","#003da5"],["PUIG.MC","Puig","#1c1c1e"],["UNI.MC","Unicaja","#00a651"],["COL.MC","Colonial","#00263a"],["FDR.MC","Fluidra","#0072ce"],["SCYR.MC","Sacyr","#e2001a"],
+["AAPL","Apple","#1c1c1e"],["MSFT","Microsoft","#00a4ef"],["NVDA","Nvidia","#76b900"],["AMZN","Amazon","#ff9900"],["GOOGL","Alphabet (Google)","#4285f4"],["META","Meta (Facebook, Instagram)","#0866ff"],
+["TSLA","Tesla","#cc0000"],["KO","Coca-Cola","#f40009"],["PEP","PepsiCo","#004b93"],["JNJ","Johnson & Johnson","#d51900"],["V","Visa","#1a1f71"],["MA","Mastercard","#eb001b"],
+["JPM","JPMorgan","#5a3e2b"],["DIS","Disney","#113ccf"],["NFLX","Netflix","#e50914"],["MCD","McDonald's","#ffc72c"],["NKE","Nike","#1c1c1e"],["PG","Procter & Gamble","#003da5"],
+["WMT","Walmart","#0071ce"],["COST","Costco","#e31837"],["AMD","AMD","#1c1c1e"],["ASML","ASML","#10069f"],["SPOT","Spotify","#1db954"],["UBER","Uber","#1c1c1e"],
+["MC.PA","LVMH","#1c1c1e"],["OR.PA","L'Oréal","#1c1c1e"],["AIR.PA","Airbus","#00205b"],["SAP.DE","SAP","#0faaff"],["SIE.DE","Siemens","#009999"],["ALV.DE","Allianz","#003781"],["ADS.DE","Adidas","#1c1c1e"],
+["VWCE.DE","Vanguard FTSE All-World (VWCE)","#b4232c"],["SXR8.DE","iShares S&P 500 (SXR8)","#1c1c1e"],["EUNL.DE","iShares MSCI World (EUNL)","#1c1c1e"]
+]}
