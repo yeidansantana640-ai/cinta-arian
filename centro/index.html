@@ -183,7 +183,7 @@ a.pri,label.pri{background:var(--blue)!important}
 .amt:focus{box-shadow:none;background:none}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chips button{min-height:36px;border-radius:99px;padding:0 16px;font-size:15px}
 .wr{display:grid;grid-template-columns:40px minmax(0,1fr) 72px auto;gap:12px;align-items:center;padding:11px 0;border-top:.5px solid var(--line)}
-.wr:first-child{border-top:0}.wl{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.wr:first-child{border-top:0}.wr{cursor:pointer;border-radius:12px;transition:background-color .2s}.wr:active{background:#0000000a}.wl{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
 .wr .t{font-weight:600}.wr .s{font-size:13px;color:var(--mut)}.wr svg{width:72px;height:30px}.wr .r{text-align:right;white-space:nowrap}.wr .r b{display:block;font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
@@ -229,7 +229,7 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
   <div class="qa"><button id="qAdd"><span class="qi" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button></div>
-  <div class="card"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
+  <div class="card" id="vCard" style="cursor:pointer"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
   <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
   <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
@@ -316,7 +316,7 @@ const aviso=()=>{$('status').textContent='No se pudo guardar en la nube. Queda e
 // Formulario
 let fCtx=null;
 function abrirForm(list,item){
-  const L=LIST[list];fCtx={list,item};$('fForm').querySelector('.pri').textContent='Guardar';
+  const L=LIST[list];fCtx={list,item};$('fX').hidden=false;$('fForm').querySelector('.pri').textContent='Guardar';
   $('fT').textContent=(item?'Editar ':'Nueva ')+L.t.toLowerCase();if(list==='estudios')$('fT').textContent=item?'Editar':'Nuevo en estudios';
   $('fBody').innerHTML=L.f.map(f=>`<label for="ff-${f.k}">${esc(f.l)}</label>${f.type==='area'?`<textarea id="ff-${f.k}"></textarea>`:f.type==='select'?`<select id="ff-${f.k}">${f.opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`:`<input id="ff-${f.k}" type="${f.type||'text'}" ${f.mode?`inputmode="${f.mode}"`:''}>`}`).join('');
   L.f.forEach(f=>{$('ff-'+f.k).value=item?(item[f.k]??''):(f.def?f.def():'')});
@@ -471,8 +471,28 @@ async function cargarW(){if(!INV)return;pintarW();await Promise.all(wList().map(
 $('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
   const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
   wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
-$('wList').addEventListener('click',e=>{const r=e.target.closest('.wr');if(!r)return;const s=r.querySelector('.s').textContent;custom('Dejar de seguir '+s,'<p class="small">Se quita de tu lista.</p>',()=>{INV.watch=wList().filter(w=>w.s!==s);$('sForm').classList.remove('on');saveLocal();pintarW()});$('fForm').querySelector('.pri').textContent='Quitar';setTimeout(()=>{},0)});
-async function graficas(full){if(full)cargarW();else if(Math.random()<.34)cargarW();const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
+$('wList').addEventListener('click',e=>{const r=e.target.closest('.wr');if(r)detalle(r.querySelector('.s').textContent)});
+const RANG={'1D':['5m','1d'],'1S':['30m','5d'],'1M':['1d','1mo'],'6M':['1d','6mo'],'1A':['1d','1y'],'5A':['1wk','5y']};
+let detT=null,detS=null,detR='1D';
+async function cargarDet(){if(!detS||!$('dG'))return;const[iv,rg]=RANG[detR];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(detS)+'?interval='+iv+'&range='+rg);
+  if(!r||!r.timestamp||!$('dG'))return;const cl=r.indicators.quote[0].close;const pts=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);if(pts.length<2)return;
+  const m=r.meta,p=+m.regularMarketPrice,base=detR==='1D'?+(m.chartPreviousClose||m.previousClose):pts[0].v,ch=p/base-1,up=ch>=0;
+  $('dP').textContent=fE(p);$('dC').className='pill '+cls(ch);$('dC').textContent=fS(p-base)+' € · '+fS(ch*100)+' %';
+  $('dU').textContent=(detR==='1D'?'Hoy':'En '+({'1S':'1 semana','1M':'1 mes','6M':'6 meses','1A':'1 año','5A':'5 años'})[detR])+' · '+new Date(m.regularMarketTime*1000).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' (retraso ~15 min)';
+  const f=detR==='1D'?t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):detR==='1S'?t=>new Date(t).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+' '+new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:detR==='5A'||detR==='1A'?'2-digit':undefined});
+  const fs=detR==='1D'?f:t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  linea($('dG'),$('dT'),[pts],{color:up?'#34c759':'#ff3b30',base:detR==='1D'?base:null,ticks:[[pts[0].t,fs(pts[0].t)],[pts[pts.length-1].t,fs(pts[pts.length-1].t)]],tip:q=>`<b>${fE(q.v)}</b> · ${f(q.t)}<br>${fS((q.v/base-1)*100)} %`});
+  const hi=Math.max(...pts.map(q=>q.v)),lo=Math.min(...pts.map(q=>q.v));$('dS').innerHTML=`<div class="row"><span>Máximo</span><b>${esc(fE(hi))}</b></div><div class="row"><span>Mínimo</span><b>${esc(fE(lo))}</b></div><div class="row"><span>Cierre anterior</span><b>${esc(fE(+(m.chartPreviousClose||m.previousClose)))}</b></div><div class="row"><span>Mercado</span><b>${esc(m.exchangeName||'')} · ${esc(m.currency||'')}</b></div>`}
+function detalle(sym){detS=sym;detR='1D';const w=wList().find(x=>x.s===sym)||{s:sym,n:sym==='VWCE.DE'?'VWCE · Vanguard FTSE All-World':sym};
+  custom(w.n||sym,`<div class="tag">${esc(sym)}</div><div class="big" id="dP" style="margin-top:6px">—</div><div class="chg"><span class="pill" id="dC">Cargando…</span></div><div class="tag" id="dU" style="margin-top:6px"></div>
+   <div class="fig gf" style="height:240px"><svg id="dG" role="img" aria-label="Gráfica de ${esc(sym)}"></svg><div class="tip" id="dT" hidden></div></div>
+   <div class="seg" role="group" style="margin-top:12px">${Object.keys(RANG).map(k=>`<button type="button" data-r="${k}" aria-pressed="${k==='1D'}">${k}</button>`).join('')}</div>
+   <div class="card" style="margin-top:14px" id="dS"></div>${sym!=='VWCE.DE'?'<button type="button" id="dQ" style="width:100%;margin-top:12px;color:var(--down)">Dejar de seguir</button>':''}`,()=>$('sForm').classList.remove('on'));
+  $('fForm').querySelector('.pri').textContent='Cerrar';$('fX').hidden=true;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{detR=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));cargarDet()});
+  if($('dQ'))$('dQ').onclick=()=>{INV.watch=wList().filter(x=>x.s!==sym);$('sForm').classList.remove('on');saveLocal();pintarW()};
+  cargarDet();clearInterval(detT);detT=setInterval(()=>{if(!$('sForm').classList.contains('on')||!$('dG')){clearInterval(detT);detS=null;return}if(!document.hidden)cargarDet()},30000)}
+async function graficas(full){cargarW();const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
   if(r&&r.timestamp){const cl=r.indicators.quote[0].close;GD.hoy=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);GD.prev=+(r.meta.chartPreviousClose||r.meta.previousClose);if(GD.hoy.length)dibujarHoy()}
   if(full||!GD.dia){const d=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=2y');if(d&&d.timestamp){const cl=d.indicators.quote[0].close;GD.dia=d.timestamp.map((t,i)=>[t*1000,cl[i]]).filter(p=>p[1]>0)}}
   dibujarInv()}
@@ -520,7 +540,7 @@ const ro=new ResizeObserver(draw);ro.observe($('chart'));
 let invT;function saveInv(){saveLocal();renderInv();if(modo!=='db')return;clearTimeout(invT);invT=setTimeout(async()=>{try{await invRef.set(JSON.parse(JSON.stringify(INV)))}catch(e){aviso()}},400)}
 $('p20').onclick=()=>{pm=20;$('p20').setAttribute('aria-pressed',true);$('p50').setAttribute('aria-pressed',false);renderInv()};
 $('p50').onclick=()=>{pm=50;$('p50').setAttribute('aria-pressed',true);$('p20').setAttribute('aria-pressed',false);renderInv()};
-function custom(title,html,fn){fCtx={custom:fn};$('fForm').querySelector('.pri').textContent='Guardar';$('fT').textContent=title;$('fBody').innerHTML=html;$('fDel').hidden=true;$('fErr').textContent='';$('sForm').classList.add('on')}
+function custom(title,html,fn){fCtx={custom:fn};$('fX').hidden=false;$('fForm').querySelector('.pri').textContent='Guardar';$('fT').textContent=title;$('fBody').innerHTML=html;$('fDel').hidden=true;$('fErr').textContent='';$('sForm').classList.add('on')}
 const err=t=>{$('fErr').textContent=t};
 function abrirMov(){if(!INV)return;let dest='v';
   custom('Añadir dinero',`<div class="seg" role="group"><button type="button" id="aV" aria-pressed="true">VWCE</button><button type="button" id="aC" aria-pressed="false">Cuenta Remunerada</button></div><input id="iE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe en euros"><div class="chips"><button type="button" data-q="10">10 €</button><button type="button" data-q="20">20 €</button><button type="button" data-q="50">50 €</button><button type="button" data-q="100">100 €</button></div><label for="iF">Fecha</label><input type="date" id="iF" value="${hoy()}"><details style="margin-top:10px"><summary class="small" style="cursor:pointer">Precio exacto de compra (opcional)</summary><div id="vF"><label for="iP">Precio de compra (€ por participación)</label><input id="iP" inputmode="decimal" placeholder="Lo ves en Revolut al comprar"><label for="iU">o participaciones compradas</label><input id="iU" inputmode="decimal" placeholder="Ej. 0,1203"></div></details><p class="small" id="cH" hidden>Para sacar dinero, pon el importe en negativo (ej. -50).</p>`,()=>{
@@ -536,7 +556,7 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
-$('qAdd').onclick=abrirMov;$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
+$('qAdd').onclick=abrirMov;$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
   $('iPc').textContent=PC.url?'Abrir mi PC':'Poner la dirección de mi PC'}
