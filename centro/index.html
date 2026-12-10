@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi centro personal</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi centro"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi centro"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7">
 <link rel="apple-touch-icon" href="icono.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Centro personal en la nube para móvil, tablet y ordenador: inicio con el día de hoy, tareas, notas, agenda, estudios e inversiones, más un acceso al ordenador de casa cuando está encendido. Diseño blanco y limpio con barra de pestañas inferior, como una app de productividad tipo Things o Apple Notas.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tranquila y premium, como una buena app de Apple: mucho aire y nada de ruido.
    IDEA: una agenda de piel blanca bien encuadernada: cada pestaña es una sección del cuaderno.
@@ -121,6 +119,39 @@ input:focus,textarea:focus,select:focus{background:#fff;border-color:#d2d2d8;out
 h1{letter-spacing:-.03em}
 .lock{animation:fade .3s ease}@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+:root{--bg:#f2f2f7;--soft:#e9e9ee;--line:#e5e5ea;--ink:#000;--mut:#8a8a8e;--acc:#34c759;--accS:#e3f8e8;--down:#ff3b30;--blue:#007aff;--card:#fff}
+body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif}
+h1,h2,.big,.num,.lk-t,.date b,.note b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.12}
+h2{font-size:20px;font-weight:600;letter-spacing:.01em}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.02em}
+.card{background:var(--card);border:0;border-radius:16px;box-shadow:none;padding:16px}
+a.card:hover{box-shadow:none}
+.card.s{background:var(--card)}
+input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:12px}
+.seg{background:#7676801f;border-radius:9px;padding:2px}.seg button{min-height:34px;border-radius:7px;font-size:14px;color:var(--ink);font-weight:500}
+.seg button[aria-pressed=true]{box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a;font-weight:600}
+button{border-radius:12px;font-weight:600;background:#7676801f}
+.pri{background:var(--blue);color:#fff;box-shadow:none}
+a.pri,label.pri{background:var(--blue)!important}
+.add{background:var(--blue);box-shadow:0 8px 20px -6px #007aff99}
+.item{padding:11px 0;border-top:.5px solid var(--line)}
+.row{border-top:.5px solid var(--line)}
+.chk[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.tabs{background:#f9f9f9d9;border-top:.5px solid #0000004d}
+.tab{color:#999;font-size:10px;font-weight:500}.tab[aria-current=page]{color:var(--blue)}.tab[aria-current=page]::after{display:none}
+.note{background:#fff;border-radius:14px}
+.note:hover{background:#fff}
+.pill{font-weight:600}.pill.up{background:var(--accS);color:#248a3d}.pill.down{background:#ffe5e3;color:#d70015}
+.up{color:#248a3d}.down{color:#d70015}
+.bar{background:#e5e5ea}.bar i{background:var(--acc)}.bar.b i{background:var(--blue)}
+.panel{background:#f2f2f7;border-radius:14px 14px 0 0}
+.panel::before{background:#c7c7cc}
+.hero{background:linear-gradient(160deg,#1c1c1e,#000);border-radius:20px;padding:20px}
+.hero .pill.up{background:#34c75933;color:#30d158}.hero .pill.down{background:#ff3b3033;color:#ff453a}
+.lock{background:linear-gradient(180deg,#1c1c1e,#000)}
+.pad button{background:#ffffff26;font-weight:400;font-size:34px}.pad button small{font-size:9px}
+.toast{background:#1c1c1ef0;border-radius:14px;backdrop-filter:blur(20px)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
