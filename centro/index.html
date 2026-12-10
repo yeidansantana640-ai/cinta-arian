@@ -276,7 +276,7 @@ function render(){
   $('iHoy').innerHTML=hoyEv.length?hoyEv.map(e=>eventoRow(e,e.a?'estudios':'agenda')).join(''):`<div class="tag" style="padding:6px 0">Nada apuntado para hoy.${prox.length?' Lo próximo:':''}</div>${prox.map(e=>eventoRow(e)).join('')}`;
   const pend=D.tareas.filter(t=>!t.ok).sort(byF).slice(0,4);
   $('iTar').innerHTML=pend.length?pend.map(tareaRow).join(''):'<div class="tag" style="padding:6px 0">Todo hecho.</div>';
-  if(INV)renderInv();
+  if(INV){if(autoAportes())setTimeout(saveInv,0);renderInv()}
   pcLinks();
 }
 $('qNotas').oninput=render;
@@ -312,6 +312,13 @@ $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST
 
 // ===== Inversiones =====
 const SEED={vwce:{movs:[],precios:{}},cuenta:{movs:[],tae:1.15,ret:19},metas:{meta:10000,boda:0,bodaF:'',mensual:20}};
+function autoAportes(){if(!INV)return false;const A=INV.auto||(INV.auto={on:true,dia:10,vwce:20,cuenta:20,desde:'2027-01'});if(!A.on)return false;
+  const t=hoy();let [y,m]=A.desde.split('-').map(Number),cambio=false;
+  while(true){const f=y+'-'+pad(m)+'-'+pad(Math.min(A.dia,28));if(f>t)break;const ym=y+'-'+pad(m);
+    if(A.vwce>0&&!INV.vwce.movs.some(x=>x.id==='auto-'+ym+'-v')){const ps=Object.entries(INV.vwce.precios).filter(e=>e[0]<=f).sort();const pr=ps.length?ps[ps.length-1][1]:166.28;INV.vwce.movs.push({id:'auto-'+ym+'-v',f,eur:A.vwce,precio:pr,part:A.vwce/pr,auto:1});cambio=true}
+    if(A.cuenta>0&&!INV.cuenta.movs.some(x=>x.id==='auto-'+ym+'-c')){INV.cuenta.movs.push({id:'auto-'+ym+'-c',f,eur:A.cuenta,auto:1});cambio=true}
+    if(++m>12){m=1;y++}}
+  return cambio}
 function calcV(){const ps=Object.entries(INV.vwce.precios).sort((a,b)=>a[0]<b[0]?-1:1);const last=ps[ps.length-1],prev=ps.length>1?ps[ps.length-2]:null;
   const part=INV.vwce.movs.reduce((a,m)=>a+m.part,0),inv=INV.vwce.movs.reduce((a,m)=>a+m.eur,0),pr=last?last[1]:0,val=part*pr;
   return{part,inv,pr,prF:last&&last[0],val,gan:val-inv,dia:prev?part*(pr-prev[1]):null,diaP:prev?pr/prev[1]-1:null}}
@@ -357,9 +364,9 @@ function abrirMov(){if(!INV)return;let dest='v';
 function delMov(key){const[t,id]=key.split('|');const arr=t==='v'?INV.vwce.movs:INV.cuenta.movs;const i=arr.findIndex(m=>m.id===id);if(i<0)return;const it=arr.splice(i,1)[0];saveInv();undo=()=>{arr.splice(i,0,it);saveInv()};toast('Movimiento borrado')}
 $('bPrecio').onclick=()=>{if(!INV)return;custom('Precio actual del VWCE',`<p class="small" style="margin-top:0">Míralo en Revolut (busca VWCE) y escríbelo. Se guarda el precio de cada día para calcular lo que ganas o pierdes de un día a otro.</p><label for="iPP">Precio (€)</label><input id="iPP" inputmode="decimal" value="${String(calcV().pr||'').replace('.',',')}">`,()=>{
   const p=num($('iPP').value);if(!(p>0))return err('Escribe un precio válido, ej. 166,28');INV.vwce.precios[hoy()]=p;const ks=Object.keys(INV.vwce.precios).sort();while(ks.length>400)delete INV.vwce.precios[ks.shift()];$('sForm').classList.remove('on');saveInv()});setTimeout(()=>$('iPP').select(),60)};
-$('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom('Metas y ajustes',`<div class="grid2"><div><label for="jT">TAE cuenta (%)</label><input id="jT" inputmode="decimal" value="${String(c.tae).replace('.',',')}"></div><div><label for="jR">Retención (%)</label><input id="jR" inputmode="decimal" value="${c.ret}"></div></div><label for="jM">Meta del ETF (€)</label><input id="jM" inputmode="decimal" value="${M.meta}"><div class="grid2"><div><label for="jB">Meta boda (€)</label><input id="jB" inputmode="decimal" placeholder="Sin decidir" value="${M.boda||''}"></div><div><label for="jBF">Fecha boda</label><input type="date" id="jBF" value="${esc(M.bodaF||'')}"></div></div><label for="jA">Aportas al mes al ETF (€)</label><input id="jA" inputmode="decimal" value="${M.mensual}">`,()=>{
+$('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom('Metas y ajustes',`<div class="grid2"><div><label for="jT">TAE cuenta (%)</label><input id="jT" inputmode="decimal" value="${String(c.tae).replace('.',',')}"></div><div><label for="jR">Retención (%)</label><input id="jR" inputmode="decimal" value="${c.ret}"></div></div><label for="jM">Meta del ETF (€)</label><input id="jM" inputmode="decimal" value="${M.meta}"><div class="grid2"><div><label for="jB">Meta boda (€)</label><input id="jB" inputmode="decimal" placeholder="Sin decidir" value="${M.boda||''}"></div><div><label for="jBF">Fecha boda</label><input type="date" id="jBF" value="${esc(M.bodaF||'')}"></div></div><label for="jA">Aportas al mes al ETF (€)</label><input id="jA" inputmode="decimal" value="${M.mensual}"><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="jAu" style="width:22px;min-height:22px" ${INV.auto&&INV.auto.on?'checked':''}>Apuntar solas mis compras de cada mes (como la compra recurrente de Revolut)</label><div class="grid2"><div><label for="jAd">Día del mes</label><input id="jAd" inputmode="numeric" value="${INV.auto?INV.auto.dia:10}"></div><div><label for="jAc">A la cuenta (€)</label><input id="jAc" inputmode="decimal" value="${INV.auto?INV.auto.cuenta:20}"></div></div>`,()=>{
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
-  c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});$('sForm').classList.remove('on');saveInv()})};
+  c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
 // ===== Mi PC =====
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
@@ -380,11 +387,12 @@ function mezclar(x){let n=0;for(const k in D){if(!Array.isArray(x[k]))continue;f
   return n}
 function desdeEnlace(){const h=location.hash;if(!h.startsWith('#d-'))return;try{let b=h.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));if(!INV)INV=structuredClone(SEED);const n=mezclar(x);render();toast(`Datos cargados (${n})`)}catch(e){toast('No se pudieron cargar los datos del enlace')}
-  history.replaceState(null,'',location.pathname+'#inicio');ruta()}
+  history.replaceState(null,'',location.pathname+location.search+'#inicio');ruta()}
 
 // ===== Datos automáticos (datos.json cifrado con PIN) =====
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function descifrar(j,pin){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+async function descifrar(j,pin){let ll='';try{ll=localStorage.getItem('centroLlave')||''}catch(e){}if(j.v===2&&!ll)throw 0;
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(j.v===2?pin+':'+ll:pin),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.it||200000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
 let remoto=null;
@@ -406,6 +414,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
+(()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
 loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
   if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();return}
