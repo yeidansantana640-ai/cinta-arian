@@ -356,13 +356,17 @@ $('bCopy').onclick=async()=>{const txt='CENTRO1'+JSON.stringify({...D,inv:INV});
   catch(e){custom('Copia este texto',`<p class="small">Mantén pulsado, Seleccionar todo y Copiar.</p><textarea id="cpTxt" readonly></textarea>`,()=>$('sForm').classList.remove('on'));$('cpTxt').value=txt;setTimeout(()=>$('cpTxt').select(),60)}};
 $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top:0">Mantén pulsado dentro del recuadro y pulsa Pegar.</p><textarea id="psTxt" placeholder="CENTRO1{...}"></textarea>`,()=>{
   let x;try{const t=$('psTxt').value.trim();if(!t.startsWith('CENTRO1'))throw 0;x=JSON.parse(t.slice(7))}catch(e){return err('Ese texto no es una copia de la app.')}
-  let n=0;for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
+  const n=mezclar(x);$('sForm').classList.remove('on');render();$('cpMsg').textContent=`Listo: ${n} cosas añadidas o actualizadas.`});
+function mezclar(x){let n=0;for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
-    if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv()}
-  $('sForm').classList.remove('on');render();$('cpMsg').textContent=`Listo: ${n} cosas añadidas o actualizadas.`});
+    if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv();n++}
+  return n}
+function desdeEnlace(){const h=location.hash;if(!h.startsWith('#d-'))return;try{let b=h.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));if(!INV)INV=structuredClone(SEED);const n=mezclar(x);render();toast(`Datos cargados (${n})`)}catch(e){toast('No se pudieron cargar los datos del enlace')}
+  history.replaceState(null,'',location.pathname+'#inicio');ruta()}
 
 // ===== Carga =====
-loadLocal();ruta();render();
+loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
   if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();return}
   const timer=setTimeout(()=>{if(modo!=='db'){$('status').textContent='Sin conexión con la nube: lo que hagas se guarda en este dispositivo.';if(!INV){INV=structuredClone(SEED);render()}}},10000);
