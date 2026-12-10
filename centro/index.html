@@ -274,14 +274,14 @@ document.addEventListener('click',e=>{
 function parseICS(txt){const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);const out=[];let ev=null;
   const un=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
   for(const l of lines){if(l==='BEGIN:VEVENT')ev={};else if(l==='END:VEVENT'){if(ev)out.push(ev);ev=null}else if(ev){const i=l.indexOf(':');if(i<0)continue;const key=l.slice(0,i).split(';')[0].toUpperCase(),v=l.slice(i+1);
-    if(key==='SUMMARY')ev.t=un(v);else if(key==='CATEGORIES')ev.a=un(v);else if(key==='UID')ev.uid=v.trim();else if(key==='DTSTART'){const m=v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(m){let d=m[4]?new Date(m[7]?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3]);ev.f=ymd(d);if(m[4])ev.h=pad(d.getHours())+':'+pad(d.getMinutes())}}}}
+    if(key==='SUMMARY')ev.t=un(v).replace(/^Vencimiento de\s+/i,'');else if(key==='CATEGORIES')ev.a=un(v);else if(key==='UID')ev.uid=v.trim();else if(key==='DTSTART'){const m=v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(m){let d=m[4]?new Date(m[7]?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3]);ev.f=ymd(d);if(m[4])ev.h=pad(d.getHours())+':'+pad(d.getMinutes())}}}}
   return out}
 const hid=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return 'ics'+h.toString(36)};
 $('icsIn').onchange=async e=>{let nuevos=0,act=0;
   for(const file of e.target.files){const txt=await file.text();const src=/campus|eforma/i.test(txt)?'Campus':'EVAGD';
     for(const v of parseICS(txt)){if(!v.t||!v.f)continue;const id=hid(v.uid||v.t+v.f);const ex=D.estudios.find(x=>x.id===id);
       if(ex){if(ex.f!==v.f||ex.h!==(v.h||'')||ex.t!==v.t){Object.assign(ex,{f:v.f,h:v.h||'',t:v.t,u:Date.now()});putItem('estudios',ex);act++}}
-      else{const o={id,c:Date.now(),u:Date.now(),a:v.a||src,t:v.t,f:v.f,h:v.h||'',e:'',n:'',src};D.estudios.push(o);putItem('estudios',o);nuevos++}}}
+      else{const o={id,c:Date.now(),u:Date.now(),a:src,t:v.t,f:v.f,h:v.h||'',e:/recuperaci/i.test(v.t)?'recu':'',n:'',src};D.estudios.push(o);putItem('estudios',o);nuevos++}}}
   e.target.value='';render();$('icsErr').textContent=`Listo: ${nuevos} nuevos, ${act} actualizados.`};
 
 // Rutas
