@@ -171,6 +171,16 @@ a.pri,label.pri{background:var(--blue)!important}
  .sheet{align-items:center}.panel{border-radius:16px;max-width:560px;padding-bottom:22px}.panel::before{display:none}
  .sheet.on .panel{animation:pop .25s var(--ease)}@keyframes pop{from{transform:scale(.96);opacity:0}}
 }
+.gf{height:200px;margin-top:10px;touch-action:pan-y}
+.tip{position:absolute;top:0;pointer-events:none;background:#1c1c1e;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translateX(-50%);box-shadow:0 6px 18px #0003;font-variant-numeric:tabular-nums}
+.tip b{font-weight:600}
+.qa{display:flex;gap:22px;margin:22px 0 6px;grid-column:1/-1}
+.qa button{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink);min-height:0}
+.qi{width:54px;height:54px;border-radius:50%;background:#7676801f;display:grid;place-items:center}.qi svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#qAdd .qi svg{stroke:#fff}
+.amt{font:700 52px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;text-align:center;border:0;background:none;min-height:80px;letter-spacing:-.02em}
+.amt:focus{box-shadow:none;background:none}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chips button{min-height:36px;border-radius:99px;padding:0 16px;font-size:15px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -216,7 +226,13 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="eyebrow">Tu dinero</div><h1>Inversiones</h1>
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
+  <div class="qa"><button id="qAdd"><span class="qi" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button></div>
   <div class="card"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
+  <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
+  <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
+    <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
+    <div class="fig gf"><svg id="gInv" role="img" aria-label="Valor de tu inversión y dinero aportado"></svg><div class="tip" id="gInvT" hidden></div></div>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Lo que vale</span><span><i style="background:#aeaeb2"></i>Lo que has puesto</span></div></div>
   <div class="card"><div class="ch"><h2>Cuenta Remunerada</h2><span class="num" style="font-size:22px" id="cVal">—</span></div><div class="tag" id="cSub"></div><div style="margin-top:8px" id="cRows"></div></div>
   <div class="card"><h2>Metas</h2>
     <div class="ch" style="margin-top:12px"><span>Llegar a <span id="mMeta"></span> en el ETF</span><b class="num" id="mPct"></b></div><div class="bar"><i id="mBar" style="width:0"></i></div><div class="tag" id="mTxt"></div>
@@ -380,7 +396,7 @@ let vista='inicio';
 function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='pc';window.scrollTo(0,0);if(vista==='inversiones')requestAnimationFrame(draw)}
+  $('bAdd').hidden=vista==='pc';window.scrollTo(0,0);if(vista==='inversiones')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -398,6 +414,48 @@ function calcV(){const ps=Object.entries(INV.vwce.precios).sort((a,b)=>a[0]<b[0]
   const L=INV.live;if(L&&L.f===hoy()&&last&&last[0]===L.f&&L.prev>0)return{part,inv,pr,prF:last[0],val,gan:val-inv,dia:part*(pr-L.prev),diaP:pr/L.prev-1,live:L};
   return{part,inv,pr,prF:last&&last[0],val,gan:val-inv,dia:prev?part*(pr-prev[1]):null,diaP:prev?pr/prev[1]-1:null}}
 // Precio en directo (Yahoo Finance, Xetra, con ~15 min de retraso) a través de un proxy público
+// ---- Gráficas ----
+async function fetchY(u){for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);const r=await fetch(px(u+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();if(j&&j.chart&&j.chart.result)return j.chart.result[0]}catch(e){}}return null}
+const GD={hoy:null,prev:null,dia:null,per:0};
+function linea(svg,tip,ser,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!ser[0].length){svg.innerHTML='';return}
+  const all=ser.flatMap(s=>s.map(p=>p.v)).concat(o.base!=null?[o.base]:[]);let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.12||hi*.01||1;lo-=pad;hi+=pad;
+  const t0=ser[0][0].t,t1=o.tEnd||ser[0][ser[0].length-1].t;const L=4,Rr=W-4,T=8,B=H-22;
+  const x=t=>L+(Rr-L)*(t1>t0?(t-t0)/(t1-t0):.5),y=v=>B-(B-T)*(v-lo)/(hi-lo);
+  const path=s=>s.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join('');
+  const c=o.color;const m=ser[0];
+  let h=`<defs><linearGradient id="${svg.id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
+  h+=`<path d="${path(m)}L${x(m[m.length-1].t).toFixed(1)} ${B}L${x(m[0].t).toFixed(1)} ${B}Z" fill="url(#${svg.id}g)"/>`;
+  if(o.base!=null)h+=`<line x1="${L}" x2="${Rr}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="#aeaeb2" stroke-width="1" stroke-dasharray="3 4"/>`;
+  if(ser[1])h+=`<path d="${path(ser[1])}" fill="none" stroke="#aeaeb2" stroke-width="2" stroke-dasharray="4 4"/>`;
+  h+=`<path d="${path(m)}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const last=m[m.length-1];h+=`<circle cx="${x(last.t)}" cy="${y(last.v)}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  (o.ticks||[]).forEach(([t,l],i,a)=>{h+=`<text x="${x(t)}" y="${H-5}" fill="#8a8a8e" font-size="11" text-anchor="${i===0?'start':i===a.length-1?'end':'middle'}">${l}</text>`});
+  h+=`<g id="${svg.id}h" visibility="hidden"><line y1="${T}" y2="${B}" stroke="#c7c7cc" stroke-width="1"/><circle r="5" fill="${c}" stroke="#fff" stroke-width="2"/></g><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  svg.innerHTML=h;const g=svg.querySelector('#'+svg.id+'h'),ln=g.querySelector('line'),dt=g.querySelector('circle');
+  const mv=e=>{const r=svg.getBoundingClientRect();const px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;let bi=0,bd=1e9;m.forEach((p,i)=>{const d=Math.abs(x(p.t)-px);if(d<bd){bd=d;bi=i}});const p=m[bi];
+    g.setAttribute('visibility','visible');ln.setAttribute('x1',x(p.t));ln.setAttribute('x2',x(p.t));dt.setAttribute('cx',x(p.t));dt.setAttribute('cy',y(p.v));
+    tip.hidden=false;tip.innerHTML=o.tip(p,bi);tip.style.left=Math.max(70,Math.min(W-70,x(p.t)))+'px'};
+  const out=()=>{g.setAttribute('visibility','hidden');tip.hidden=true};
+  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=out;svg.ontouchmove=e=>mv(e);svg.ontouchend=out}
+function dibujarHoy(){if(!GD.hoy)return;const pts=GD.hoy,b=GD.prev,last=pts[pts.length-1].v,up=last>=b;$('gHoyC').hidden=false;
+  const ch=last/b-1,V=calcV();$('gHoyP').className='pill '+(up?'up':'down');$('gHoyP').textContent=fS(ch*100)+' %';
+  const d0=new Date(pts[0].t);const end=new Date(d0);end.setHours(Math.max(d0.getHours()+8,17),30,0,0);
+  const tk=[];for(let hh=d0.getHours()+1;hh<=end.getHours();hh+=2){const d=new Date(d0);d.setHours(hh,0,0,0);tk.push([d.getTime(),hh+':00'])}
+  linea($('gHoy'),$('gHoyT'),[pts],{color:up?'#34c759':'#ff3b30',base:b,tEnd:end.getTime(),ticks:tk,tip:p=>`<b>${fE(p.v)}</b> · ${new Date(p.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}<br>Tu parte: ${fS(V.part*(p.v-b))} € hoy`})}
+function dibujarInv(){if(!GD.dia||!INV)return;const movs=[...INV.vwce.movs].sort((a,b)=>a.f<b.f?-1:1);if(!movs.length)return;
+  let desde=movs[0].f;if(GD.per){const d=new Date();d.setDate(d.getDate()-GD.per);const k=ymd(d);if(k>desde)desde=k}
+  const pts=[],ap=[];for(const [t,c] of GD.dia){const k=ymd(new Date(t));if(k<desde)continue;let part=0,eur=0;for(const m of movs)if(m.f<=k){part+=m.part;eur+=m.eur}if(!part)continue;pts.push({t,v:part*c,c,eur});ap.push({t,v:eur})}
+  const V=calcV();if(V.part&&V.pr){const t=Date.now();if(!pts.length||t-pts[pts.length-1].t>36e5){pts.push({t,v:V.val,c:V.pr,eur:V.inv});ap.push({t,v:V.inv})}}
+  if(pts.length<2){if(pts.length===1){pts.unshift({...pts[0],t:pts[0].t-864e5});ap.unshift({...ap[0],t:ap[0].t-864e5})}else return}
+  $('gInvC').hidden=false;const up=pts[pts.length-1].v>=pts[pts.length-1].eur;
+  const f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  linea($('gInv'),$('gInvT'),[pts,ap],{color:up?'#34c759':'#ff3b30',ticks:[[pts[0].t,f(pts[0].t)],[pts[pts.length-1].t,'Hoy']],tip:p=>`<b>${fE(p.v)}</b> · ${f(p.t)}<br>Puesto ${fE(p.eur)} · ${fS(p.v-p.eur)} €`})}
+async function graficas(full){const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
+  if(r&&r.timestamp){const cl=r.indicators.quote[0].close;GD.hoy=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);GD.prev=+(r.meta.chartPreviousClose||r.meta.previousClose);if(GD.hoy.length)dibujarHoy()}
+  if(full||!GD.dia){const d=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=2y');if(d&&d.timestamp){const cl=d.indicators.quote[0].close;GD.dia=d.timestamp.map((t,i)=>[t*1000,cl[i]]).filter(p=>p[1]>0)}}
+  dibujarInv()}
+document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{GD.per=+b.dataset.gp;document.querySelectorAll('[data-gp]').forEach(x=>x.setAttribute('aria-pressed',x===b));dibujarInv()});
+const roG=new ResizeObserver(()=>{dibujarHoy();dibujarInv()});roG.observe($('gHoy'));roG.observe($('gInv'));
 const YURL='https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=5d';
 const PROX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
 let liveT=null;
@@ -408,8 +466,8 @@ async function precioVivo(){if(!INV)return;for(const px of PROX){try{const ctl=n
   let pc=prev;for(let i=ts.length-1;i>=0;i--){const d=ymd(new Date(ts[i]*1000));if(d<ymd(t)&&cl[i]>0){pc=cl[i];break}}
   INV.vwce.precios[hoy()]=+p.toFixed(2);INV.live={f:hoy(),p,prev:pc,t:t.getTime()};saveLocal();renderInv();
   $('vSub').textContent=`En directo ${fE(p)} · ${t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`;return}catch(e){}}}
-function arrancarVivo(){precioVivo();clearInterval(liveT);liveT=setInterval(()=>{if(!document.hidden)precioVivo()},60000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)precioVivo()});
+function arrancarVivo(){precioVivo();graficas(true);clearInterval(liveT);liveT=setInterval(()=>{if(!document.hidden){precioVivo();graficas()}},60000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){precioVivo();graficas()}});
 function calcC(){const c=INV.cuenta,r=c.tae/100,net=1-c.ret/100;const ms=[...c.movs].sort((a,b)=>a.f<b.f?-1:1);if(!ms.length)return{saldo:0,puesto:0,int:0,dia:0,mes:0};
   let bal=0,int=0,i=0;const t=hoy();const d=pd(ms[0].f),end=pd(t);
   while(d<=end){const k=ymd(d);while(i<ms.length&&ms[i].f<=k){bal+=ms[i].eur;i++}if(k<t){const x=Math.max(bal,0)*r/365*net;bal+=x;int+=x}d.setDate(d.getDate()+1)}
@@ -443,12 +501,12 @@ $('p50').onclick=()=>{pm=50;$('p50').setAttribute('aria-pressed',true);$('p20').
 function custom(title,html,fn){fCtx={custom:fn};$('fT').textContent=title;$('fBody').innerHTML=html;$('fDel').hidden=true;$('fErr').textContent='';$('sForm').classList.add('on')}
 const err=t=>{$('fErr').textContent=t};
 function abrirMov(){if(!INV)return;let dest='v';
-  custom('Nueva aportación',`<div class="seg" role="group"><button type="button" id="aV" aria-pressed="true">VWCE</button><button type="button" id="aC" aria-pressed="false">Cuenta Remunerada</button></div><label for="iF">Fecha</label><input type="date" id="iF" value="${hoy()}"><label for="iE">Importe (€)</label><input id="iE" inputmode="decimal" placeholder="20"><div id="vF"><label for="iP">Precio de compra (€ por participación)</label><input id="iP" inputmode="decimal" placeholder="Lo ves en Revolut al comprar"><label for="iU">o participaciones compradas</label><input id="iU" inputmode="decimal" placeholder="Ej. 0,1203"></div><p class="small" id="cH" hidden>Para sacar dinero, pon el importe en negativo (ej. -50).</p>`,()=>{
+  custom('Añadir dinero',`<div class="seg" role="group"><button type="button" id="aV" aria-pressed="true">VWCE</button><button type="button" id="aC" aria-pressed="false">Cuenta Remunerada</button></div><input id="iE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe en euros"><div class="chips"><button type="button" data-q="10">10 €</button><button type="button" data-q="20">20 €</button><button type="button" data-q="50">50 €</button><button type="button" data-q="100">100 €</button></div><label for="iF">Fecha</label><input type="date" id="iF" value="${hoy()}"><details style="margin-top:10px"><summary class="small" style="cursor:pointer">Precio exacto de compra (opcional)</summary><div id="vF"><label for="iP">Precio de compra (€ por participación)</label><input id="iP" inputmode="decimal" placeholder="Lo ves en Revolut al comprar"><label for="iU">o participaciones compradas</label><input id="iU" inputmode="decimal" placeholder="Ej. 0,1203"></div></details><p class="small" id="cH" hidden>Para sacar dinero, pon el importe en negativo (ej. -50).</p>`,()=>{
     const f=$('iF').value,eur=num($('iE').value);if(!f||!isFinite(eur)||!eur)return err('Pon la fecha y un importe.');const id=uid();
-    if(dest==='v'){let p=num($('iP').value),u=num($('iU').value);if(eur<0)return err('Para el ETF pon un importe positivo.');if(!isFinite(p)&&u>0)p=eur/u;if(!(p>0))return err('Pon el precio de compra o las participaciones.');if(!(u>0))u=eur/p;
+    if(dest==='v'){let p=num($('iP').value),u=num($('iU').value);if(eur<0)return err('Para el ETF pon un importe positivo.');if(!isFinite(p)&&u>0)p=eur/u;if(!(p>0))p=calcV().pr;if(!(p>0))return err('Pon el precio de compra.');if(!(u>0))u=eur/p;
       INV.vwce.movs.push({id,f,eur,precio:+p.toFixed(4),part:u});if(!(f in INV.vwce.precios))INV.vwce.precios[f]=+p.toFixed(4)}else INV.cuenta.movs.push({id,f,eur});
     $('sForm').classList.remove('on');saveInv()});
-  const set=d=>{dest=d;$('aV').setAttribute('aria-pressed',d==='v');$('aC').setAttribute('aria-pressed',d==='c');$('vF').hidden=d!=='v';$('cH').hidden=d!=='c'};$('aV').onclick=()=>set('v');$('aC').onclick=()=>set('c');setTimeout(()=>$('iE').focus(),60)}
+  const set=d=>{dest=d;$('aV').setAttribute('aria-pressed',d==='v');$('aC').setAttribute('aria-pressed',d==='c');$('vF').closest('details').hidden=d!=='v';$('cH').hidden=d!=='c'};$('aV').onclick=()=>set('v');$('aC').onclick=()=>set('c');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('iE').value=b.dataset.q});setTimeout(()=>$('iE').focus(),60)}
 function delMov(key){const[t,id]=key.split('|');const arr=t==='v'?INV.vwce.movs:INV.cuenta.movs;const i=arr.findIndex(m=>m.id===id);if(i<0)return;const it=arr.splice(i,1)[0];saveInv();undo=()=>{arr.splice(i,0,it);saveInv()};toast('Movimiento borrado')}
 $('bPrecio').onclick=()=>{if(!INV)return;custom('Precio actual del VWCE',`<p class="small" style="margin-top:0">Míralo en Revolut (busca VWCE) y escríbelo. Se guarda el precio de cada día para calcular lo que ganas o pierdes de un día a otro.</p><label for="iPP">Precio (€)</label><input id="iPP" inputmode="decimal" value="${String(calcV().pr||'').replace('.',',')}">`,()=>{
   const p=num($('iPP').value);if(!(p>0))return err('Escribe un precio válido, ej. 166,28');INV.vwce.precios[hoy()]=p;const ks=Object.keys(INV.vwce.precios).sort();while(ks.length>400)delete INV.vwce.precios[ks.shift()];$('sForm').classList.remove('on');saveInv()});setTimeout(()=>$('iPP').select(),60)};
@@ -456,6 +514,7 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
+$('qAdd').onclick=abrirMov;$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
   $('iPc').textContent=PC.url?'Abrir mi PC':'Poner la dirección de mi PC'}
