@@ -230,6 +230,7 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="chg" id="totChg"></div>
   <div class="qa"><button id="qAdd"><span class="qi" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button></div>
   <div class="card" id="vCard" style="cursor:pointer"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
+  <div class="card" id="repC" hidden><div class="ch"><h2>Repaso semanal</h2><span class="tag" id="repF"></span></div><div id="repB"></div></div>
   <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
   <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
@@ -517,7 +518,16 @@ function calcC(){const c=INV.cuenta,r=c.tae/100,net=1-c.ret/100;const ms=[...c.m
 const proy=(v0,m,an,r=.07)=>{const g=(1+r)**(1/12)-1;let v=v0,p=v0;const a=[[0,v,p]];for(let k=1;k<=an*12;k++){v=v*(1+g)+m;p+=m;a.push([k,v,p])}return a};
 const mesesA=(v0,m,meta,r=.07)=>{const g=(1+r)**(1/12)-1;let v=v0,k=0;while(v<meta&&k<1200){v=v*(1+g)+m;k++}return k};
 let pm=20;
-function renderInv(){const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
+function pintarRep(){const r=INV&&INV.repaso;$('repC').hidden=!r;if(!r)return;
+  $('repF').textContent=r.fecha?fD(r.fecha):'';const v=r.vwce||{},c=r.cuenta||{};
+  const fila=(l,val,k)=>`<div class="row"><span>${esc(l)}</span><b class="${k||''}">${esc(val)}</b></div>`;
+  let h='';if(v.precio)h+=fila('VWCE',fE(+v.precio)+(isFinite(v.cambio_desde_compra_pct)?' · '+fS(+v.cambio_desde_compra_pct)+' % desde tu compra':''),cls(+v.cambio_desde_compra_pct||0));
+  if(isFinite(v.mes_pct))h+=fila('Último mes',fS(+v.mes_pct)+' %',cls(+v.mes_pct));if(isFinite(v.anio_pct))h+=fila('Último año',fS(+v.anio_pct)+' %',cls(+v.anio_pct));
+  if(isFinite(c.interes_mes_aprox))h+=fila('Intereses de la cuenta al mes','+'+fE(+c.interes_mes_aprox),'up');
+  if(r.ocasion)h+=`<p style="margin:14px 0 4px"><b>¿Hay que hacer algo?</b> ${esc(r.ocasion)}</p>`;
+  if(Array.isArray(r.empresas)&&r.empresas.length)h+=`<div class="tag" style="margin-top:12px">Tus empresas esta semana</div>`+r.empresas.map(e=>`<div class="row" style="display:block"><b style="display:block;text-align:left">${esc(e.nombre)}</b><span class="small" style="margin:2px 0 0;display:block;font-size:14px;color:var(--ink)">${esc(e.nota)}</span></div>`).join('');
+  if(r.recordatorio)h+=`<p class="small"><b>Recuerda:</b> ${esc(r.recordatorio)}</p>`;if(r.aviso)h+=`<p class="small">${esc(r.aviso)}</p>`;$('repB').innerHTML=h}
+function renderInv(){pintarRep();const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
   const pills=`<span class="pill ${cls(dT)}">${fS(dT)} € hoy</span><span class="pill ${cls(gT)}">${fS(gT)} € total · ${fP(inv?gT/inv:0)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
   $('vVal').textContent=fE(V.val);$('bPrecio').hidden=!!V.live;$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
@@ -570,7 +580,7 @@ $('bCopy').onclick=async()=>{const txt='CENTRO1'+JSON.stringify({...D,inv:INV});
 $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top:0">Mantén pulsado dentro del recuadro y pulsa Pegar.</p><textarea id="psTxt" placeholder="CENTRO1{...}"></textarea>`,()=>{
   let x;try{const t=$('psTxt').value.trim();if(!t.startsWith('CENTRO1'))throw 0;x=JSON.parse(t.slice(7))}catch(e){return err('Ese texto no es una copia de la app.')}
   const n=mezclar(x);$('sForm').classList.remove('on');render();$('cpMsg').textContent=`Listo: ${n} cosas añadidas o actualizadas.`});
-function mezclar(x){let n=0;for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
+function mezclar(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
     if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv();n++}
   return n}
@@ -603,7 +613,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10b';
+const VER='2026-12-10c';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
