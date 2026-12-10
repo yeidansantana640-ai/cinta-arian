@@ -199,6 +199,14 @@ a.pri,label.pri{background:var(--blue)!important}
 .sdot{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;border:2px solid #fff}
 .sdot.normal{background:#8e8e93}.sdot.ocasion{background:#34c759}.sdot.gran_ocasion{background:#248a3d}.sdot.prudencia{background:#ff9500}
 .trend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.trend div{background:#7676801a;border-radius:12px;padding:8px;text-align:center}.trend small{display:block;font-size:12px;color:var(--mut)}.trend b{font-size:15px}
+.hd2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 4px;column-span:all}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:10px 0 6px;column-span:all}
+.wb{background:#fff;border-radius:18px;padding:16px;cursor:pointer;transition:transform .2s var(--ease)}.wb:active{transform:scale(.98)}
+.wb .h{display:flex;align-items:center;gap:12px}.wb .h .t{font-weight:700;font-size:17px}.wb .h .s{font-size:13px;color:var(--mut)}
+.wb .p{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}.wb .p b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.wb svg{width:100%;height:70px;display:block;margin:8px 0}
+.wb .ft{display:flex;gap:6px;flex-wrap:wrap}.wb .ft span{font-size:12px;font-weight:600;border-radius:99px;padding:3px 8px;background:#7676801a}
+.wb .sem{margin:10px 0 0;padding:8px 10px}.wb .sem b{font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -240,11 +248,11 @@ a.pri,label.pri{background:var(--blue)!important}
 
 <section id="v-inversiones" hidden>
   <div class="eyebrow">Tu dinero</div><h1>Inversiones</h1>
-  <div class="seg" id="dSeg" role="group" aria-label="Vista" style="max-width:360px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Repaso</button></div>
+  <div class="seg" id="dSeg" role="group" aria-label="Vista" style="max-width:360px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button></div>
   <div id="dPrin">
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
-  <div class="qa"><button id="qRep"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4"/></svg></span>Repaso</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button><button id="qAdd"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button></div>
+  <div class="qa"><button id="qRep"><span class="qi"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Empresas</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button><button id="qAdd"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button></div>
   <div class="card" id="vCard" style="cursor:pointer"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
   <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
@@ -264,12 +272,11 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="card"><h2>Movimientos</h2><div id="movs" style="margin-top:6px"></div></div>
   </div>
   <div id="dRep" hidden>
+  <div class="hd2"><p class="small" style="margin:0">Toca una para ver su ficha completa. Para vigilar, no es consejo de compra: tu base es el VWCE.</p><button class="sm" id="wAdd">+ Añadir empresa</button></div>
+  <div id="wList" class="wgrid"></div>
     <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
   <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
   <div class="card" id="repC" hidden><div class="ch"><h2>Repaso semanal</h2><span class="tag" id="repF"></span></div><div id="repB"></div></div>
-  <div class="card" id="wl"><div class="ch"><h2>Empresas que sigo</h2><button class="sm" id="wAdd">Añadir</button></div>
-    <p class="small" style="margin:0 0 6px">Para vigilar, no es consejo de compra. Tu base es el VWCE, que ya lleva un poquito de casi todas. Si compras alguna suelta, que sea poco (máx. 10 % de lo que inviertes).</p>
-    <div id="wList"></div></div>
   <div class="card" id="newsC" hidden><div class="ch"><h2>Noticias y resumen</h2><span class="tag" id="newsF"></span></div><div id="newsB"></div></div>
   </div>
 </section>
@@ -488,17 +495,21 @@ function semaforo(cl,p){if(!cl||cl.length<20||!(p>0))return null;const max=Math.
   r.etq={normal:'Momento normal',ocasion:'Posible ocasión',gran_ocasion:'Gran caída: posible ocasión',prudencia:'Muy cerca de máximos: prudencia'}[r.nivel];return r}
 async function anual(sym){if(WY[sym])return WY[sym];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1y');if(r&&r.timestamp){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}return WY[sym]}
 const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
-function pintarW(){if(!INV)return;$('wList').innerHTML=wList().map(w=>{const d=WD[w.s];let sp='',pr='<span class="s">—</span>';
-  if(d&&d.p){const ch=d.p/d.prev-1,col=ch>=0?'#34c759':'#ff3b30';pr=`<b>${esc(fE(d.p))}</b><span class="${ch>=0?'up':'down'}" style="font-size:13px;font-weight:600">${esc(fS(ch*100))} %</span>`;
-    if(d.pts&&d.pts.length>1){const lo=Math.min(...d.pts,d.prev),hi=Math.max(...d.pts,d.prev),k=hi-lo||1;const x=i=>(i/(d.pts.length-1)*70+1).toFixed(1),y=v=>(28-(v-lo)/k*26).toFixed(1);
-      sp=`<svg viewBox="0 0 72 30"><line x1="0" x2="72" y1="${y(d.prev)}" y2="${y(d.prev)}" stroke="#c7c7cc" stroke-dasharray="2 3"/><path d="${d.pts.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`}}
-  const sm=d&&d.p?semaforo(WY[w.s],d.p):null;return `<div class="wr"><span class="wl" style="background:${esc(w.c||'#636366')};position:relative">${sm?`<i class="sdot ${sm.nivel}"></i>`:''}${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s)}</div></div>${sp||'<span></span>'}<div class="r">${pr}</div></div>`}).join('')}
-async function cargarW(){if(!INV)return;pintarW();await Promise.all(wList().map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
-  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}anual(w.s)}));pintarW()}
+function pintarW(){if(!INV)return;const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
+  $('wList').innerHTML=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body='<div class="tag" style="margin-top:12px">Cargando precio…</div>';
+    if(d&&d.p){const ch=d.p/d.prev-1,sm=semaforo(y,d.p),col=ch>=0?'#34c759':'#ff3b30';
+      const serie=(y&&y.length>5?y.slice(-22):[]).concat([d.p]);let sp='';
+      if(serie.length>2){const lo=Math.min(...serie),hi=Math.max(...serie),k=hi-lo||1,up=serie[serie.length-1]>=serie[0],c2=up?'#34c759':'#ff3b30';const X=i=>(i/(serie.length-1)*300).toFixed(1),Y=v=>(66-(v-lo)/k*60).toFixed(1);const ln=serie.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
+        sp=`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="${ln}L300 70L0 70Z" fill="${c2}" opacity=".12"/><path d="${ln}" fill="none" stroke="${c2}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+      const ft=sm?[['Semana',sm.s],['Mes',sm.m],['Año',sm.a]].map(([l,v])=>`<span class="${cls(v)}">${l} ${v>=0?'▲':'▼'} ${esc(fS(v,1))} %</span>`).join(''):'';
+      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div>`:''}`}
+    return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div></div>${body}</div>`}).join('')}
+async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList()].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
+  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));pintarW()}
 $('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
   const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
   wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
-$('wList').addEventListener('click',e=>{const r=e.target.closest('.wr');if(r)detalle(r.querySelector('.s').textContent)});
+$('wList').addEventListener('click',e=>{const r=e.target.closest('[data-w]');if(r)detalle(r.dataset.w)});
 const RANG={'1D':['5m','1d'],'1S':['30m','5d'],'1M':['1d','1mo'],'6M':['1d','6mo'],'1A':['1d','1y'],'5A':['1wk','5y']};
 let detT=null,detS=null,detR='1D';
 async function cargarDet(){if(!detS||!$('dG'))return;const[iv,rg]=RANG[detR];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(detS)+'?interval='+iv+'&range='+rg);
@@ -660,7 +671,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10i';
+const VER='2026-12-10j';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
