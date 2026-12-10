@@ -261,6 +261,18 @@ html,body{overscroll-behavior-x:none}
 .xc{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:17px;border:0;background:#7676801f;color:#3c3c43;display:grid;place-items:center;cursor:pointer;z-index:2}.xc svg{width:14px;height:14px}
 .dLuz{right:60px!important}.panel.drag{transition:none!important}.panel{transition:transform .25s var(--ease)}
 .mbtn svg{display:block;margin:auto}
+.ex{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:.5px solid var(--line);padding:12px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:56px;border-radius:0}.ex:first-child{border-top:0}.ex:active{background:#0000000a}
+.ex .md{flex:1;min-width:0}.ex .md b{display:block;font-weight:600;font-size:15px}.ex .md small{color:var(--mut);font-size:13px}
+.nt{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;font-variant-numeric:tabular-nums}.nt.vac{background:#007aff14;color:var(--blue);font-size:13px;font-weight:600}
+.asg{padding:6px 16px 8px}.asgh{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:10px 0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}
+.asgh span:first-child{flex:1}.asgh b{display:block;font-size:17px}.asgh small{color:var(--mut);font-size:13px}.asgh .ch2{width:16px;height:16px;color:#8e8e93;transition:transform .25s var(--ease)}
+.asg[data-cerr] .asgb{display:none}.asg[data-cerr] .ch2{transform:rotate(-90deg)}
+#nTri button[aria-pressed=true]{background:var(--ink);color:#fff}
+.npick{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px;margin:14px 0 4px;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.nband{position:absolute;left:12%;right:12%;top:80px;height:40px;border-radius:10px;background:#7676801f;pointer-events:none}
+.whl{position:relative;width:84px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;box-sizing:border-box;outline:none}.whl::-webkit-scrollbar{display:none}
+.wi{height:40px;line-height:40px;text-align:center;font-size:26px;font-weight:600;scroll-snap-align:start;font-variant-numeric:tabular-nums;cursor:pointer}
+.ncoma{font-size:30px;font-weight:700}.nbig{text-align:center;font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pr2{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:.5px solid var(--line);cursor:pointer;border-radius:12px;transition:background-color .2s}.pr2:first-child{border-top:0}.pr2:active{background:#0000000a}
 .pr2 .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none;box-shadow:inset 0 1px 0 #ffffff40}
 .pr2 .md{flex:1;min-width:0}.pr2 .md b{display:block;font-size:16px}.pr2 .md small{color:var(--mut);font-size:13px}
@@ -296,7 +308,8 @@ html,body{overscroll-behavior-x:none}
 
 <section id="v-notas" hidden>
   <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div></div>
-  <div class="eyebrow" style="margin:6px 0 -4px">Exámenes y calificaciones</div>
+  <div class="seg" id="nSeg" role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div>
+  <div class="chips" id="nTri" role="group" aria-label="Trimestre" style="margin-top:10px"><button type="button" data-tri="0" aria-pressed="true">Todo el curso</button><button type="button" data-tri="1" aria-pressed="false">1.º trimestre</button><button type="button" data-tri="2" aria-pressed="false">2.º</button><button type="button" data-tri="3" aria-pressed="false">3.º</button></div>
   <div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
   <div id="lEstudios"></div>
   <div class="eyebrow" style="margin:26px 0 10px">Mis notas</div>
@@ -445,6 +458,49 @@ const esExamen=e=>e.e==='recu'||/exam|prueba|recuperaci|test|cuestionario|evalua
 function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${t.src?`<div class="s">${esc(t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
+// ---- Exámenes: Pendientes | Hechos, por asignatura y trimestre ----
+let nVista='p',nTri=0;
+const trim=f=>{if(!f)return 0;const m=+f.slice(5,7);return m>=9?1:m<=3?2:m<=6?3:0};
+const asigDe=e=>(e.asig||'').trim()||(e.a==='Campus'?'Campus (sin asignatura)':'EVAGD (sin asignatura)');
+const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
+const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
+function examRow(e){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
+  return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
+function pintarExamenes(){const H=hoy();let es=D.estudios.filter(esExamen).filter(e=>!nTri||trim(e.f)===nTri);
+  const pend=es.filter(e=>!hecho(e)),hech=es.filter(hecho);
+  document.querySelectorAll('[data-nv]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.nv===nVista);b.textContent=(b.dataset.nv==='p'?'Pendientes':'Hechos')+' · '+(b.dataset.nv==='p'?pend.length:hech.length)});
+  document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tri===nTri));
+  const lista=(nVista==='p'?pend:hech).sort(byF);if(nVista==='h')lista.reverse();
+  const G={};for(const e of lista)(G[asigDe(e)]||(G[asigDe(e)]=[])).push(e);
+  const cerr=JSON.parse(localStorage.getItem('asigCerr')||'{}');
+  $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
+    return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
+    :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nTri?' en este trimestre':'')+'. 🎉':'Aún no has puesto ninguna nota'+(nTri?' en este trimestre':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
+  const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
+document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
+document.querySelectorAll('[data-tri]').forEach(b=>b.onclick=()=>{nTri=+b.dataset.tri;pintarExamenes()});
+$('lEstudios').addEventListener('click',e=>{const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
+  const r=e.target.closest('[data-nota]');if(r)ponerNota(r.dataset.nota)});
+function ponerNota(id){const ex=D.estudios.find(x=>x.id===id);if(!ex)return;const n0=num(ex.n),v0=isFinite(n0)?n0:5;let ent=Math.floor(v0),dec=Math.round((v0-ent)*10);if(dec===10){ent++;dec=0}
+  const col=(id,n,sel,fmt)=>`<div class="whl" id="${id}" tabindex="0">${Array.from({length:n},(_,i)=>`<div class="wi">${fmt(i)}</div>`).join('')}</div>`;
+  custom(ex.t,`<div class="tag" style="margin-top:-4px">${esc([asigDe(ex),ex.f?fD(ex.f):''].filter(Boolean).join(' · '))}</div>
+   <div class="npick"><div class="nband"></div>${col('wE',11,ent,i=>i)}<div class="ncoma">,</div>${col('wD',10,dec,i=>i)}</div>
+   <div class="nbig" id="nBig"></div>
+   <label for="nTxt">O escríbela</label><input id="nTxt" inputmode="decimal" placeholder="Ej. 7,25">
+   <div class="chips" style="margin-top:12px"><button type="button" id="nRecu" aria-pressed="${ex.e==='recu'}">Es recuperación</button><button type="button" id="nNo" aria-pressed="${ex.e==='no'}">No tenía que hacerlo</button></div>
+   <div class="acts" style="margin-top:12px"><button type="button" id="nQuitar">Quitar nota</button><button type="button" id="nEdit">Editar examen</button></div>`,()=>{
+    let v=$('nTxt').value.trim()?num($('nTxt').value):ent+dec/10;if(!isFinite(v)||v<0||v>10)return err('La nota va de 0 a 10.');
+    ex.n=String(Math.round(v*100)/100).replace('.',',');if(ex.e==='no')ex.e='';ex.u=Date.now();putItem('estudios',ex);$('sForm').classList.remove('on');render();toast('Nota guardada: '+ex.n)});
+  const big=()=>{const v=$('nTxt').value.trim()?num($('nTxt').value):ent+dec/10;$('nBig').textContent=isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:2}):'—';$('nBig').style.color=isFinite(v)?notaC(v):'var(--mut)'};
+  const rueda=(el,i0,set)=>{const H=40;requestAnimationFrame(()=>{el.scrollTop=i0*H});let t;el.addEventListener('scroll',()=>{clearTimeout(t);const i=Math.round(el.scrollTop/H);set(i);$('nTxt').value='';big();t=setTimeout(()=>{el.scrollTo({top:i*H,behavior:'smooth'})},120)},{passive:true});
+    el.addEventListener('click',e=>{const it=e.target.closest('.wi');if(!it)return;const i=[...el.children].indexOf(it);el.scrollTo({top:i*H,behavior:'smooth'})});
+    el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const i=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/H)+(e.key==='ArrowDown'?1:-1)));el.scrollTo({top:i*H})}})};
+  rueda($('wE'),ent,i=>{ent=Math.min(10,i);if(ent===10&&dec){dec=0;$('wD').scrollTop=0}});rueda($('wD'),dec,i=>{dec=ent===10?0:Math.min(9,i)});
+  $('nTxt').oninput=big;big();
+  $('nRecu').onclick=()=>{ex.e=ex.e==='recu'?'':'recu';$('nRecu').setAttribute('aria-pressed',ex.e==='recu');$('nNo').setAttribute('aria-pressed',false);ex.u=Date.now();putItem('estudios',ex);render()};
+  $('nNo').onclick=()=>{ex.e=ex.e==='no'?'':'no';$('nNo').setAttribute('aria-pressed',ex.e==='no');$('nRecu').setAttribute('aria-pressed',false);ex.u=Date.now();putItem('estudios',ex);render();if(ex.e==='no'){$('sForm').classList.remove('on');toast('Movido a Hechos')}};
+  $('nQuitar').onclick=()=>{ex.n='';ex.u=Date.now();putItem('estudios',ex);$('sForm').classList.remove('on');render();toast('Nota quitada')};
+  $('nEdit').onclick=()=>abrirForm('estudios',ex)}
 function render(){
   const H=hoy();
   // Tareas
@@ -458,11 +514,7 @@ function render(){
   const ag=[...D.agenda.map(e=>({...e,_l:'agenda'})),...D.estudios.filter(e=>e.f&&e.e!=='no').map(e=>({...e,_l:'estudios'}))];const ev=ag.filter(e=>e.f>=H).sort(byF),pas=ag.filter(e=>e.f<H).sort(byF).reverse().slice(0,5);
   $('lAgenda').innerHTML=(ev.length?ev.map(e=>eventoRow(e,e._l)).join(''):'<div class="empty">No tienes nada próximo. Pulsa + para apuntar algo.</div>')+(pas.length?`<div class="tag" style="margin-top:14px">Pasados</div>`+pas.map(e=>eventoRow(e,e._l)).join(''):'');
   // Estudios
-  const es=D.estudios.filter(esExamen).sort(byF),sec=(t,a,rev)=>a.length?`<div class="card"><h2 style="margin-bottom:4px">${t} <span class="tag">${a.length}</span></h2>${(rev?a.reverse():a).map(e=>eventoRow(e,'estudios')).join('')}</div>`:'';
-  const g={prox:[],nota:[],sin:[],recu:[],no:[]};
-  for(const e of es){if(e.e==='no')g.no.push(e);else if(e.e==='recu')g.recu.push(e);else if(e.n)g.nota.push(e);else if(!e.f||e.f>=H)g.prox.push(e);else g.sin.push(e)}
-  $('lEstudios').innerHTML=es.length?sec('Próximos',g.prox)+sec('Recuperación',g.recu)+sec('Ya hechos: pon la nota',g.sin,1)+sec('Con nota',g.nota,1)+sec('No tenía que hacerlo',g.no,1):'<div class="card"><div class="empty">Aquí salen tus exámenes y las notas que saques.</div></div>';
-  const notas=D.estudios.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2});
+  pintarExamenes();
   // Inicio
   const d=new Date();$('hoyTxt').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   const h=d.getHours();$('saludo').textContent=(h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches');
@@ -505,7 +557,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 // Fichas: botón cerrar y deslizar hacia abajo para cerrar
 document.querySelectorAll('.sheet .panel').forEach(pn=>{const x=document.createElement('button');x.type='button';x.className='xc';x.setAttribute('aria-label','Cerrar');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   x.onclick=e=>{e.preventDefault();pn.closest('.sheet').classList.remove('on')};pn.prepend(x);
-  let y0=null,dy=0,x0=0;pn.addEventListener('touchstart',e=>{if(pn.scrollTop>2||e.target.closest('svg:not(.xc svg),.gf,input,textarea,select')){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
+  let y0=null,dy=0,x0=0;pn.addEventListener('touchstart',e=>{if(pn.scrollTop>2||e.target.closest('svg:not(.xc svg),.gf,.whl,input,textarea,select')){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
   pn.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<0||Math.abs(e.touches[0].clientX-x0)>dy){if(dy<-5)y0=null;return}pn.classList.add('drag');pn.style.transform=`translateY(${dy}px)`},{passive:true});
   pn.addEventListener('touchend',()=>{if(y0==null)return;pn.classList.remove('drag');if(dy>100){pn.style.transform=`translateY(100%)`;setTimeout(()=>{pn.closest('.sheet').classList.remove('on');pn.style.transform=''},220)}else pn.style.transform='';y0=null},{passive:true})});
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('on')}));
@@ -821,7 +873,7 @@ $('bCopy').onclick=async()=>{const txt='CENTRO1'+JSON.stringify({...D,inv:INV});
 $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top:0">Mantén pulsado dentro del recuadro y pulsa Pegar.</p><textarea id="psTxt" placeholder="CENTRO1{...}"></textarea>`,()=>{
   let x;try{const t=$('psTxt').value.trim();if(!t.startsWith('CENTRO1'))throw 0;x=JSON.parse(t.slice(7))}catch(e){return err('Ese texto no es una copia de la app.')}
   const n=mezclar(x);$('sForm').classList.remove('on');render();$('cpMsg').textContent=`Listo: ${n} cosas añadidas o actualizadas.`});
-function mezclar(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
+function mezclar(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(k==='estudios'&&i>=0&&it.asig&&D[k][i].asig!==it.asig&&(it.u||0)<=(D[k][i].u||0)){D[k][i].asig=it.asig;putItem(k,D[k][i]);n++}if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
     if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv();n++}
   return n}
@@ -854,7 +906,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10s';
+const VER='2026-12-10t';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
