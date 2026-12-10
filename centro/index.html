@@ -206,6 +206,7 @@ a.pri,label.pri{background:var(--blue)!important}
 .wb .p{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}.wb .p b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .wb svg{width:100%;height:70px;display:block;margin:8px 0}
 .wb .ft{display:flex;gap:6px;flex-wrap:wrap}.wb .ft span{font-size:12px;font-weight:600;border-radius:99px;padding:3px 8px;background:#7676801a}
+.wb .wn{margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wb .sem{margin:10px 0 0;padding:8px 10px}.wb .sem b{font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
@@ -233,11 +234,11 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div></div>
   <div class="eyebrow" style="margin:6px 0 -4px">Exámenes y calificaciones</div>
   <div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
-  <div class="card s"><div class="ch"><h2>EVAGD y Campus</h2></div><p class="small" style="margin:0 0 12px">Descarga el calendario (.ics) desde EVAGD o el Campus y súbelo aquí. Las entregas van a Tareas y los exámenes aquí, sin duplicar los que ya tienes ni borrar tus notas.</p><div class="acts" style="margin-top:0"><button type="button" id="bExam">Añadir examen</button><label class="pri" for="icsIn" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;color:#fff;margin:0;cursor:pointer;font-weight:600">Importar calendario</label></div><input type="file" id="icsIn" accept=".ics,text/calendar" multiple hidden><div class="err" id="icsErr" style="color:var(--mut)"></div></div>
   <div id="lEstudios"></div>
   <div class="eyebrow" style="margin:26px 0 10px">Mis notas</div>
   <input id="qNotas" type="search" placeholder="Buscar en tus notas" aria-label="Buscar notas">
   <div class="notes" id="lNotas" style="margin-top:14px"></div>
+  <div class="card s" style="margin-top:26px"><div class="ch"><h2>Añadir exámenes</h2></div><p class="small" style="margin:0 0 12px">Los de EVAGD y Campus ya llegan solos cada mañana. Si quieres, puedes añadir uno a mano o subir un calendario (.ics). Las entregas van a Tareas y los exámenes aquí, sin duplicar los que ya tienes ni borrar tus notas.</p><div class="acts" style="margin-top:0"><button type="button" id="bExam">Añadir examen</button><label class="pri" for="icsIn" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;color:#fff;margin:0;cursor:pointer;font-weight:600">Importar calendario</label></div><input type="file" id="icsIn" accept=".ics,text/calendar" multiple hidden><div class="err" id="icsErr" style="color:var(--mut)"></div></div>
 </section>
 
 <section id="v-agenda" hidden>
@@ -451,7 +452,16 @@ function calcV(){const ps=Object.entries(INV.vwce.precios).sort((a,b)=>a[0]<b[0]
   return{part,inv,pr,prF:last&&last[0],val,gan:val-inv,dia:prev?part*(pr-prev[1]):null,diaP:prev?pr/prev[1]-1:null}}
 // Precio en directo (Yahoo Finance, Xetra, con ~15 min de retraso) a través de un proxy público
 // ---- Gráficas ----
-async function fetchY(u){for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);const r=await fetch(px(u+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();if(j&&j.chart&&j.chart.result)return j.chart.result[0]}catch(e){}}return null}
+const PROX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
+// Copia de precios que guarda GitHub cada 20 min (no depende de proxies). Si el directo falla, se usa esta.
+let SNAP=null,snapT=0,snapP=null,proxMal=0;
+function cargarSnap(force){if(snapP&&!force&&Date.now()-snapT<5*60e3)return snapP;snapT=Date.now();
+  snapP=(async()=>{for(const u of ['https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/precios.json?_='+Date.now(),'precios.json?_='+Date.now()]){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.c){if(!SNAP||j.t>=SNAP.t)SNAP=j;return SNAP}}}catch(e){}}return SNAP})();return snapP}
+function snapDe(u){const m=u.match(/chart\/([^?]+)\?interval=([^&]+)&range=([^&]+)/);if(!m||!SNAP)return null;const k=decodeURIComponent(m[1])+'|'+m[2]+'|'+m[3];return SNAP.c[k]||null}
+async function fetchY(u){await cargarSnap();const sn=snapDe(u),fresca=SNAP&&Date.now()-new Date(SNAP.t)<25*60e3;
+  if(sn&&(fresca||Date.now()-proxMal<10*60e3))return sn;
+  for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(px(u+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();if(j&&j.chart&&j.chart.result)return j.chart.result[0]}catch(e){}}
+  proxMal=Date.now();return sn}
 const GD={hoy:null,prev:null,dia:null,per:0};
 function linea(svg,tip,ser,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!ser[0].length){svg.innerHTML='';return}
   const all=ser.flatMap(s=>s.map(p=>p.v)).concat(o.base!=null?[o.base]:[]);let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.12||hi*.01||1;lo-=pad;hi+=pad;
@@ -493,19 +503,20 @@ function semaforo(cl,p){if(!cl||cl.length<20||!(p>0))return null;const max=Math.
   const ch=n=>(p/at(n)-1)*100;const r={max,caida,s:ch(5),m:ch(21),a:(p/cl[0]-1)*100};
   r.nivel=caida<=-20?'gran_ocasion':caida<=-10?'ocasion':(caida>-2&&r.a>25)?'prudencia':'normal';
   r.etq={normal:'Momento normal',ocasion:'Posible ocasión',gran_ocasion:'Gran caída: posible ocasión',prudencia:'Muy cerca de máximos: prudencia'}[r.nivel];return r}
-async function anual(sym){if(WY[sym])return WY[sym];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1y');if(r&&r.timestamp){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}return WY[sym]}
+async function anual(sym){if(WY[sym]&&WY[sym].length>20)return WY[sym];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1y');if(r&&r.timestamp){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}return WY[sym]}
 const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
 function pintarW(){if(!INV)return;const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
-  $('wList').innerHTML=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body='<div class="tag" style="margin-top:12px">Cargando precio…</div>';
+  $('wList').innerHTML=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body=`<div class="tag" style="margin-top:12px">${wIntento?'No se pudo cargar ahora. Lo reintento en un minuto.':'Cargando precio…'}</div>`;const nt=SNAP&&SNAP.news&&SNAP.news[w.s]&&SNAP.news[w.s][0];
     if(d&&d.p){const ch=d.p/d.prev-1,sm=semaforo(y,d.p),col=ch>=0?'#34c759':'#ff3b30';
       const serie=(y&&y.length>5?y.slice(-22):[]).concat([d.p]);let sp='';
       if(serie.length>2){const lo=Math.min(...serie),hi=Math.max(...serie),k=hi-lo||1,up=serie[serie.length-1]>=serie[0],c2=up?'#34c759':'#ff3b30';const X=i=>(i/(serie.length-1)*300).toFixed(1),Y=v=>(66-(v-lo)/k*60).toFixed(1);const ln=serie.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
         sp=`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="${ln}L300 70L0 70Z" fill="${c2}" opacity=".12"/><path d="${ln}" fill="none" stroke="${c2}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
       const ft=sm?[['Semana',sm.s],['Mes',sm.m],['Año',sm.a]].map(([l,v])=>`<span class="${cls(v)}">${l} ${v>=0?'▲':'▼'} ${esc(fS(v,1))} %</span>`).join(''):'';
-      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div>`:''}`}
+      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div>`:''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
     return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div></div>${body}</div>`}).join('')}
+let wIntento=0;
 async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList()].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
-  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));pintarW()}
+  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));wIntento=1;pintarW()}
 $('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
   const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
   wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
@@ -525,9 +536,10 @@ async function cargarDet(){if(!detS||!$('dG'))return;const[iv,rg]=RANG[detR];con
     $('dTr').innerHTML=[['Hoy',hoyc],['1 semana',sm.s],['1 mes',sm.m],['1 año',sm.a]].map(([l,v])=>`<div><small>${l}</small><b class="${cls(v)}">${esc(ar(v))}</b></div>`).join('');
     const tend=sm.m>=0?(sm.s>=0?'Está subiendo: sube en la semana y en el mes.':'Sube en el mes, pero esta semana ha bajado.'):(sm.s>=0?'Viene de bajar en el mes, pero esta semana rebota.':'Está bajando: baja en la semana y en el mes.');
     $('dSem').innerHTML=`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div><p style="margin:4px 0 0">${esc(tend)} Está un ${esc(fS(sm.caida,1))} % respecto a su máximo del año (${esc(fE(sm.max))}).</p><p class="small">Regla: 0-10 % por debajo del máximo, normal; 10-20 %, posible ocasión; más del 20 %, gran caída. Una empresa sola puede seguir cayendo: no es consejo de compra.</p>`}
-  const rp=INV&&INV.repaso,nom=((wList().find(x=>x.s===detS)||{}).n||'').toLowerCase();
-  if(rp&&nom&&$('dNews')){const nota=(rp.empresas||[]).find(e=>(e.nombre||'').toLowerCase()===nom),nw=(rp.noticias||[]).filter(x=>(x.tema||'').toLowerCase()===nom);
-    $('dNews').innerHTML=(nota||nw.length)?`<div class="card" style="margin-top:12px"><h2 style="font-size:17px">Resumen de noticias</h2>${nota?`<p style="margin:8px 0">${esc(nota.nota)}</p>`:''}${nw.map(x=>{const ok=/^https:\/\//.test(x.url||'');return `<${ok?'a':'div'} class="news" ${ok?`href="${esc(x.url)}" target="_blank" rel="noopener"`:''}><small>${esc(x.fecha?fD(x.fecha):'')}${x.fuente?' · '+esc(x.fuente):''}</small><b>${esc(x.titulo||'')}</b><span class="r">${esc(x.resumen||'')}</span></${ok?'a':'div'}>`}).join('')}</div>`:''}
+  const rp=INV&&INV.repaso,nom=((wList().find(x=>x.s===detS)||{}).n||(detS==='VWCE.DE'?'vwce':'')).toLowerCase();
+  const nota=rp&&nom?(rp.empresas||[]).find(e=>(e.nombre||'').toLowerCase()===nom):null,nwR=rp&&nom?(rp.noticias||[]).filter(x=>(x.tema||'').toLowerCase()===nom):[];
+  const nwS=(SNAP&&SNAP.news&&SNAP.news[detS]||[]).slice(0,5),nw=nwR.concat(nwS.filter(a=>!nwR.some(b=>b.url===a.url)));
+  if($('dNews'))$('dNews').innerHTML=(nota||nw.length)?`<div class="card" style="margin-top:12px"><h2 style="font-size:17px">Noticias</h2>${nota?`<p style="margin:8px 0">${esc(nota.nota)}</p>`:''}${nw.map(x=>{const ok=/^https:\/\//.test(x.url||'');return `<${ok?'a':'div'} class="news" ${ok?`href="${esc(x.url)}" target="_blank" rel="noopener"`:''}><small>${esc(x.fecha?fD(String(x.fecha).slice(0,10)):'')}${x.fuente?' · '+esc(x.fuente):''}</small><b>${esc(x.titulo||'')}</b>${x.resumen?`<span class="r">${esc(x.resumen)}</span>`:''}</${ok?'a':'div'}>`}).join('')}<p class="small" style="margin-top:8px">Titulares de los últimos días. Una noticia sola no es motivo para comprar o vender.</p></div>`:'<p class="small" style="margin-top:12px">Sin noticias recientes.</p>';
   const hi=Math.max(...pts.map(q=>q.v)),lo=Math.min(...pts.map(q=>q.v));$('dS').innerHTML=`<div class="row"><span>Máximo</span><b>${esc(fE(hi))}</b></div><div class="row"><span>Mínimo</span><b>${esc(fE(lo))}</b></div><div class="row"><span>Cierre anterior</span><b>${esc(fE(+(m.chartPreviousClose||m.previousClose)))}</b></div><div class="row"><span>Mercado</span><b>${esc(m.exchangeName||'')} · ${esc(m.currency||'')}</b></div>`}
 function detalle(sym){detS=sym;detR='1D';const w=wList().find(x=>x.s===sym)||{s:sym,n:sym==='VWCE.DE'?'VWCE · Vanguard FTSE All-World':sym};
   custom(w.n||sym,`<div class="tag">${esc(sym)}</div><div class="big" id="dP" style="margin-top:6px">—</div><div class="chg"><span class="pill" id="dC">Cargando…</span></div><div class="tag" id="dU" style="margin-top:6px"></div>
@@ -546,15 +558,13 @@ async function graficas(full){cargarW();const r=await fetchY('https://query1.fin
 document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{GD.per=+b.dataset.gp;document.querySelectorAll('[data-gp]').forEach(x=>x.setAttribute('aria-pressed',x===b));dibujarInv()});
 const roG=new ResizeObserver(()=>{dibujarHoy();dibujarInv()});roG.observe($('gHoy'));roG.observe($('gInv'));
 const YURL='https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=5d';
-const PROX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
 let liveT=null;
-async function precioVivo(){if(!INV)return;for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
-  const r=await fetch(px(YURL+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();const m=j.chart.result[0].meta;
-  const p=+m.regularMarketPrice,prev=+(m.chartPreviousClose??m.previousClose);if(!(p>0))continue;
-  const cl=j.chart.result[0].indicators?.quote?.[0]?.close||[],ts=j.chart.result[0].timestamp||[];const t=new Date((m.regularMarketTime||Date.now()/1000)*1000);
+async function precioVivo(){if(!INV)return;const x=await fetchY(YURL);if(!x||!x.meta)return;const m=x.meta;
+  const p=+m.regularMarketPrice,prev=+(m.chartPreviousClose??m.previousClose);if(!(p>0))return;
+  const cl=x.indicators?.quote?.[0]?.close||[],ts=x.timestamp||[];const t=new Date((m.regularMarketTime||Date.now()/1000)*1000);
   let pc=prev;for(let i=ts.length-1;i>=0;i--){const d=ymd(new Date(ts[i]*1000));if(d<ymd(t)&&cl[i]>0){pc=cl[i];break}}
   INV.vwce.precios[hoy()]=+p.toFixed(2);INV.live={f:hoy(),p,prev:pc,t:t.getTime()};saveLocal();renderInv();
-  $('vSub').textContent=`En directo ${fE(p)} · ${t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`;return}catch(e){}}}
+  $('vSub').textContent=`Precio ${fE(p)} · ${t.toLocaleDateString('es-ES',{day:'numeric',month:'short'})} ${t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`}
 function arrancarVivo(){precioVivo();graficas(true);clearInterval(liveT);liveT=setInterval(()=>{if(!document.hidden){precioVivo();graficas()}},60000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){precioVivo();graficas()}});
 function calcC(){const c=INV.cuenta,r=c.tae/100,net=1-c.ret/100;const ms=[...c.movs].sort((a,b)=>a.f<b.f?-1:1);if(!ms.length)return{saldo:0,puesto:0,int:0,dia:0,mes:0};
@@ -671,7 +681,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10j';
+const VER='2026-12-10k';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
