@@ -321,7 +321,21 @@ function autoAportes(){if(!INV)return false;const A=INV.auto||(INV.auto={on:true
   return cambio}
 function calcV(){const ps=Object.entries(INV.vwce.precios).sort((a,b)=>a[0]<b[0]?-1:1);const last=ps[ps.length-1],prev=ps.length>1?ps[ps.length-2]:null;
   const part=INV.vwce.movs.reduce((a,m)=>a+m.part,0),inv=INV.vwce.movs.reduce((a,m)=>a+m.eur,0),pr=last?last[1]:0,val=part*pr;
+  const L=INV.live;if(L&&L.f===hoy()&&last&&last[0]===L.f&&L.prev>0)return{part,inv,pr,prF:last[0],val,gan:val-inv,dia:part*(pr-L.prev),diaP:pr/L.prev-1,live:L};
   return{part,inv,pr,prF:last&&last[0],val,gan:val-inv,dia:prev?part*(pr-prev[1]):null,diaP:prev?pr/prev[1]-1:null}}
+// Precio en directo (Yahoo Finance, Xetra, con ~15 min de retraso) a través de un proxy público
+const YURL='https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=5d';
+const PROX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
+let liveT=null;
+async function precioVivo(){if(!INV)return;for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch(px(YURL+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();const m=j.chart.result[0].meta;
+  const p=+m.regularMarketPrice,prev=+(m.chartPreviousClose??m.previousClose);if(!(p>0))continue;
+  const cl=j.chart.result[0].indicators?.quote?.[0]?.close||[],ts=j.chart.result[0].timestamp||[];const t=new Date((m.regularMarketTime||Date.now()/1000)*1000);
+  let pc=prev;for(let i=ts.length-1;i>=0;i--){const d=ymd(new Date(ts[i]*1000));if(d<ymd(t)&&cl[i]>0){pc=cl[i];break}}
+  INV.vwce.precios[hoy()]=+p.toFixed(2);INV.live={f:hoy(),p,prev:pc,t:t.getTime()};saveLocal();renderInv();
+  $('vSub').textContent=`En directo ${fE(p)} · ${t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`;return}catch(e){}}}
+function arrancarVivo(){precioVivo();clearInterval(liveT);liveT=setInterval(()=>{if(!document.hidden)precioVivo()},60000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)precioVivo()});
 function calcC(){const c=INV.cuenta,r=c.tae/100,net=1-c.ret/100;const ms=[...c.movs].sort((a,b)=>a.f<b.f?-1:1);if(!ms.length)return{saldo:0,puesto:0,int:0,dia:0,mes:0};
   let bal=0,int=0,i=0;const t=hoy();const d=pd(ms[0].f),end=pd(t);
   while(d<=end){const k=ymd(d);while(i<ms.length&&ms[i].f<=k){bal+=ms[i].eur;i++}if(k<t){const x=Math.max(bal,0)*r/365*net;bal+=x;int+=x}d.setDate(d.getDate()+1)}
@@ -332,8 +346,8 @@ let pm=20;
 function renderInv(){const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
   const pills=`<span class="pill ${cls(dT)}">${fS(dT)} € hoy</span><span class="pill ${cls(gT)}">${fS(gT)} € total · ${fP(inv?gT/inv:0)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
-  $('vVal').textContent=fE(V.val);$('vSub').textContent=V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
-  $('vRows').innerHTML=`<div class="row"><span>Cambio desde el último precio</span>${V.dia==null?'<b class="mut">Actualiza el precio mañana</b>':`<b class="${cls(V.dia)}">${fS(V.dia)} € (${fP(V.diaP)})</b>`}</div><div class="row"><span>Ganancia total</span><b class="${cls(V.gan)}">${fS(V.gan)} € (${fP(V.inv?V.gan/V.inv:0)})</b></div><div class="row"><span>Has invertido</span><b>${fE(V.inv)}</b></div><div class="row"><span>Participaciones</span><b>${V.part.toLocaleString('es-ES',{maximumFractionDigits:4})}</b></div><div class="row"><span>Precio medio</span><b>${V.part?fE(V.inv/V.part):'—'}</b></div>`;
+  $('vVal').textContent=fE(V.val);$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
+  $('vRows').innerHTML=`<div class="row"><span>${V.live?'Hoy':'Cambio desde el último precio'}</span>${V.dia==null?'<b class="mut">Esperando precio</b>':`<b class="${cls(V.dia)}">${fS(V.dia)} € (${fP(V.diaP)})</b>`}</div><div class="row"><span>Ganancia total</span><b class="${cls(V.gan)}">${fS(V.gan)} € (${fP(V.inv?V.gan/V.inv:0)})</b></div><div class="row"><span>Has invertido</span><b>${fE(V.inv)}</b></div><div class="row"><span>Participaciones</span><b>${V.part.toLocaleString('es-ES',{maximumFractionDigits:4})}</b></div><div class="row"><span>Precio medio</span><b>${V.part?fE(V.inv/V.part):'—'}</b></div>`;
   $('cVal').textContent=fE(C.saldo);$('cSub').textContent=`${INV.cuenta.tae.toLocaleString('es-ES')} % TAE · intereses diarios · retención ${INV.cuenta.ret} % (estimada)`;
   $('cRows').innerHTML=`<div class="row"><span>Te da al día</span><b class="up">${fS(C.dia,3)} €</b></div><div class="row"><span>Al mes, aprox.</span><b class="up">${fS(C.mes)} €</b></div><div class="row"><span>Intereses ganados</span><b class="up">${fS(C.int)} €</b></div><div class="row"><span>Has metido</span><b>${fE(C.puesto)}</b></div>`;
   const p1=Math.min(1,V.val/M.meta);$('mMeta').textContent=fE(M.meta,0);$('mPct').textContent=Math.round(p1*100)+' %';$('mBar').style.width=p1*100+'%';
@@ -417,7 +431,7 @@ document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.tes
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
 loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
-  if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();return}
+  if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();arrancarVivo();return}
   const timer=setTimeout(()=>{if(modo!=='db'){$('status').textContent='Sin conexión con la nube: lo que hagas se guarda en este dispositivo.';if(!INV){INV=structuredClone(SEED);render()}}},10000);
   try{
     db=await claude.use('db');const user=await claude.use('user');if(!db||!user)throw 0;
