@@ -185,6 +185,16 @@ a.pri,label.pri{background:var(--blue)!important}
 .wr{display:grid;grid-template-columns:40px minmax(0,1fr) 72px auto;gap:12px;align-items:center;padding:11px 0;border-top:.5px solid var(--line)}
 .wr:first-child{border-top:0}.wr{cursor:pointer;border-radius:12px;transition:background-color .2s}.wr:active{background:#0000000a}.wl{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
 .wr .t{font-weight:600}.wr .s{font-size:13px;color:var(--mut)}.wr svg{width:72px;height:30px}.wr .r{text-align:right;white-space:nowrap}.wr .r b{display:block;font-weight:600}
+.sem{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:10px}
+.sem i{width:14px;height:14px;border-radius:50%;flex:none}.sem b{font-size:17px}
+.sem.normal{background:#7676801a}.sem.normal i{background:#8e8e93}
+.sem.ocasion{background:#34c7591f}.sem.ocasion i{background:#34c759}
+.sem.gran_ocasion{background:#34c75938}.sem.gran_ocasion i{background:#248a3d;box-shadow:0 0 0 4px #34c75955}
+.sem.prudencia{background:#ff950024}.sem.prudencia i{background:#ff9500}
+.ntag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#007aff1a;color:#0062cc;margin-right:6px}
+.news{display:block;padding:12px 0;border-top:.5px solid var(--line);text-decoration:none;color:var(--ink)}.news:first-child{border-top:0}
+.news b{display:block;margin:4px 0 2px;font-weight:600}.news span.r{font-size:14px;color:#3a3a3c;display:block}.news small{color:var(--mut);font-size:12px}
+.news:hover b{color:var(--blue)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -231,6 +241,8 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="qa"><button id="qAdd"><span class="qi" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button></div>
   <div class="card" id="vCard" style="cursor:pointer"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
   <div class="card" id="repC" hidden><div class="ch"><h2>Repaso semanal</h2><span class="tag" id="repF"></span></div><div id="repB"></div></div>
+  <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
+  <div class="card" id="newsC" hidden><div class="ch"><h2>Noticias y resumen</h2><span class="tag" id="newsF"></span></div><div id="newsB"></div></div>
   <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
   <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
@@ -527,7 +539,18 @@ function pintarRep(){const r=INV&&INV.repaso;$('repC').hidden=!r;if(!r)return;
   if(r.ocasion)h+=`<p style="margin:14px 0 4px"><b>¿Hay que hacer algo?</b> ${esc(r.ocasion)}</p>`;
   if(Array.isArray(r.empresas)&&r.empresas.length)h+=`<div class="tag" style="margin-top:12px">Tus empresas esta semana</div>`+r.empresas.map(e=>`<div class="row" style="display:block"><b style="display:block;text-align:left">${esc(e.nombre)}</b><span class="small" style="margin:2px 0 0;display:block;font-size:14px;color:var(--ink)">${esc(e.nota)}</span></div>`).join('');
   if(r.recordatorio)h+=`<p class="small"><b>Recuerda:</b> ${esc(r.recordatorio)}</p>`;if(r.aviso)h+=`<p class="small">${esc(r.aviso)}</p>`;$('repB').innerHTML=h}
-function renderInv(){pintarRep();const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
+function pintarMom(){const r=INV&&INV.repaso,m=r&&r.momento;$('momC').hidden=!m;if(!m)return;const lv=['normal','ocasion','gran_ocasion','prudencia'].includes(m.nivel)?m.nivel:'normal';const d=m.datos||{};
+  const fila=(l,v,k)=>`<div class="row"><span>${esc(l)}</span><b class="${k||''}">${esc(v)}</b></div>`;
+  let h=`<div class="sem ${lv}"><i></i><b>${esc(m.etiqueta||'')}</b></div>`;if(m.texto)h+=`<p style="margin:4px 0 10px">${esc(m.texto)}</p>`;
+  if(isFinite(d.precio))h+=fila('Precio VWCE',fE(+d.precio));if(isFinite(d.maximo_anio))h+=fila('Máximo del año',fE(+d.maximo_anio));
+  if(isFinite(d.caida_desde_max_pct))h+=fila('Desde el máximo',fS(+d.caida_desde_max_pct)+' %',cls(+d.caida_desde_max_pct));
+  if(isFinite(d.mes_pct))h+=fila('Último mes',fS(+d.mes_pct)+' %',cls(+d.mes_pct));if(isFinite(d.seis_meses_pct))h+=fila('Últimos 6 meses',fS(+d.seis_meses_pct)+' %',cls(+d.seis_meses_pct));
+  if(m.regla)h+=`<p class="small"><b>La regla:</b> ${esc(m.regla)}</p>`;h+=`<p class="small" style="color:var(--ink)"><b>Ojo:</b> ${esc(m.aviso||'Nadie sabe qué hará la bolsa. Esto es orientación general, no asesoramiento.')}</p>`;$('momB').innerHTML=h}
+function pintarNews(){const r=INV&&INV.repaso,n=r&&Array.isArray(r.noticias)?r.noticias:[];$('newsC').hidden=!n.length;if(!n.length)return;$('newsF').textContent=r.fecha?'Semana del '+fD(r.fecha):'';
+  const temas=[...new Set(n.map(x=>x.tema||'Otros'))];
+  $('newsB').innerHTML=temas.map(t=>n.filter(x=>(x.tema||'Otros')===t).map(x=>{const ok=/^https:\/\//.test(x.url||'');const tag=ok?'a':'div';
+    return `<${tag} class="news" ${ok?`href="${esc(x.url)}" target="_blank" rel="noopener"`:''}><span class="ntag">${esc(t)}</span><small>${esc(x.fecha?fD(x.fecha):'')}${x.fuente?' · '+esc(x.fuente):''}</small><b>${esc(x.titulo||'')}</b><span class="r">${esc(x.resumen||'')}</span></${tag}>`}).join('')).join('')}
+function renderInv(){pintarRep();pintarMom();pintarNews();const V=calcV(),C=calcC(),M=INV.metas;const tot=V.val+C.saldo,gT=V.gan+C.int,inv=V.inv+C.puesto,dT=(V.dia??0)+C.dia;
   const pills=`<span class="pill ${cls(dT)}">${fS(dT)} € hoy</span><span class="pill ${cls(gT)}">${fS(gT)} € total · ${fP(inv?gT/inv:0)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
   $('vVal').textContent=fE(V.val);$('bPrecio').hidden=!!V.live;$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
@@ -613,7 +636,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10c';
+const VER='2026-12-10d';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
