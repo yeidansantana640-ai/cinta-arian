@@ -266,6 +266,7 @@ html,body{overscroll-behavior-x:none}
 .nt{flex:none;min-width:44px;height:32px;padding:0 10px;border-radius:10px;color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;font-variant-numeric:tabular-nums}.nt.vac{background:#007aff14;color:var(--blue);font-size:13px;font-weight:600}
 .asg{padding:6px 16px 8px}.asgh{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:10px 0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}
 .asgh span:first-child{flex:1}.asgh b{display:block;font-size:17px}.asgh small{color:var(--mut);font-size:13px}.asgh .ch2{width:16px;height:16px;color:#8e8e93;transition:transform .25s var(--ease)}
+.ren{color:var(--blue);font-weight:600}
 .asg[data-cerr] .asgb{display:none}.asg[data-cerr] .ch2{transform:rotate(-90deg)}
 #nTri button[aria-pressed=true]{background:var(--ink);color:#fff}
 .npick{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px;margin:14px 0 4px;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
@@ -461,7 +462,9 @@ const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
 // ---- Exámenes: Pendientes | Hechos, por asignatura y trimestre ----
 let nVista='p',nTri=0;
 const trim=f=>{if(!f)return 0;const m=+f.slice(5,7);return m>=9?1:m<=3?2:m<=6?3:0};
-const asigDe=e=>(e.asig||'').trim()||(e.a==='Campus'?'Campus (sin asignatura)':'EVAGD (sin asignatura)');
+const asigNom=()=>{try{return JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){return{}}};
+const asigDe=e=>{const a=(e.asig||'').trim();return a?(asigNom()[a]||a):'';}
+const asigDe0=e=>asigDe(e)||(e.a==='Campus'?'Campus (sin asignatura)':'EVAGD (sin asignatura)');
 const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
 function examRow(e){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
@@ -471,19 +474,20 @@ function pintarExamenes(){const H=hoy();let es=D.estudios.filter(esExamen).filte
   document.querySelectorAll('[data-nv]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.nv===nVista);b.textContent=(b.dataset.nv==='p'?'Pendientes':'Hechos')+' · '+(b.dataset.nv==='p'?pend.length:hech.length)});
   document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tri===nTri));
   const lista=(nVista==='p'?pend:hech).sort(byF);if(nVista==='h')lista.reverse();
-  const G={};for(const e of lista)(G[asigDe(e)]||(G[asigDe(e)]=[])).push(e);
+  const G={},ORIG={};for(const e of lista){const k=asigDe0(e);(G[k]||(G[k]=[])).push(e);if(e.asig)ORIG[k]=e.asig.trim()}
   const cerr=JSON.parse(localStorage.getItem('asigCerr')||'{}');
   $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
-    return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
+    return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}${ORIG[k]?` · <span class="ren" data-ren="${esc(ORIG[k])}" role="button" tabindex="0">Cambiar nombre</span>`:''}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
     :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nTri?' en este trimestre':'')+'. 🎉':'Aún no has puesto ninguna nota'+(nTri?' en este trimestre':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
   const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
 document.querySelectorAll('[data-tri]').forEach(b=>b.onclick=()=>{nTri=+b.dataset.tri;pintarExamenes()});
-$('lEstudios').addEventListener('click',e=>{const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
+$('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
+  const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
   const r=e.target.closest('[data-nota]');if(r)ponerNota(r.dataset.nota)});
 function ponerNota(id){const ex=D.estudios.find(x=>x.id===id);if(!ex)return;const n0=num(ex.n),v0=isFinite(n0)?n0:5;let ent=Math.floor(v0),dec=Math.round((v0-ent)*10);if(dec===10){ent++;dec=0}
   const col=(id,n,sel,fmt)=>`<div class="whl" id="${id}" tabindex="0">${Array.from({length:n},(_,i)=>`<div class="wi">${fmt(i)}</div>`).join('')}</div>`;
-  custom(ex.t,`<div class="tag" style="margin-top:-4px">${esc([asigDe(ex),ex.f?fD(ex.f):''].filter(Boolean).join(' · '))}</div>
+  custom(ex.t,`<div class="tag" style="margin-top:-4px">${esc([asigDe0(ex),ex.f?fD(ex.f):''].filter(Boolean).join(' · '))}</div>
    <div class="npick"><div class="nband"></div>${col('wE',11,ent,i=>i)}<div class="ncoma">,</div>${col('wD',10,dec,i=>i)}</div>
    <div class="nbig" id="nBig"></div>
    <label for="nTxt">O escríbela</label><input id="nTxt" inputmode="decimal" placeholder="Ej. 7,25">
@@ -906,7 +910,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10t';
+const VER='2026-12-10u';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
