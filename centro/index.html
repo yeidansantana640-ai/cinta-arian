@@ -313,7 +313,7 @@ html,body{overscroll-behavior-x:none}
 
 <section id="v-inversiones" hidden>
   <div class="eyebrow">Tu dinero</div><h1>Dinero</h1>
-  <div class="seg" id="dSeg" hidden role="group" aria-label="Vista" style="max-width:360px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button></div>
+  <div class="seg" id="dSeg" role="group" aria-label="Vista" style="max-width:360px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button></div>
   <div id="dPrin">
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
@@ -337,7 +337,7 @@ html,body{overscroll-behavior-x:none}
     <p class="small" id="pTxt"></p><p class="small">El 7 % es un ejemplo de media histórica de la bolsa mundial. No está garantizado: habrá años en negativo.</p></div>
   <div class="card"><h2>Movimientos</h2><div id="movs" style="margin-top:6px"></div></div>
   </div>
-  <div id="dRep"><h2 class="sech" id="empH">Empresas que sigo</h2>
+  <div id="dRep" hidden><span id="empH"></span>
   <div class="hd2"><p class="small" style="margin:0">Toca una para ver su ficha completa. Para vigilar, no es consejo de compra: tu base es el VWCE.</p><button class="sm" id="wAdd" style="white-space:nowrap;flex:none">+ Añadir</button></div>
   <div id="wList" class="wgrid"></div>
     <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
@@ -521,10 +521,10 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${g('dinero','Dinero',EURO,it('inversiones:p','Mis inversiones',EURO)+it('inversiones:r','Empresas que sigo',BARRAS))}
+   ${g('dinero','Dinero',EURO,it('inversiones:p','Principal',EURO)+it('inversiones:r','Inversiones',BARRAS))}
    <div class="pie">${it('pc','Ajustes y mi PC',AJ)}</div>`;
   marcarDrw()}
-function marcarDrw(){const dv='p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 function drw(on){$('drw').classList.toggle('on',on);$('drwB').classList.toggle('on',on);$('drw').setAttribute('aria-hidden',!on);$('mBtn').setAttribute('aria-expanded',on);$('drw').style.transform='';$('drwB').style.background='';if(on){pintarDrw();setTimeout(()=>{const f=$('drw').querySelector('[aria-current]')||$('drwX');f&&f.focus({preventScroll:true})},50)}}
 $('mBtn').onclick=()=>{if(innerWidth>=960){const off=document.body.classList.toggle('sbOff');localStorage.setItem('sbOff',off?1:'');$('mBtn').setAttribute('aria-expanded',!off);setTimeout(()=>{draw();dibujarHoy();dibujarInv();dibujarCta()},320)}else drw(true)};if(localStorage.getItem('sbOff'))document.body.classList.add('sbOff');$('drwB').onclick=()=>drw(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drw').classList.contains('on'))drw(false)});
@@ -796,7 +796,7 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
-$('qAdd').onclick=abrirMov;function vistaD(v){requestAnimationFrame(()=>{const t=v==='r'?$('empH'):null;if(t)t.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});dibujarHoy();dibujarInv();dibujarCta()})}
+$('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{draw();dibujarHoy();dibujarInv();dibujarCta();pintarW()})}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>vistaD(b.dataset.dv));$('qRep').onclick=()=>vistaD('r');$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
@@ -844,7 +844,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10q';
+const VER='2026-12-10r';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
