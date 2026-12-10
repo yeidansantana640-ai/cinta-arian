@@ -230,6 +230,29 @@ html,body{overscroll-behavior-x:none}
 .wb svg{width:100%;height:70px;display:block;margin:8px 0}
 .wb .ft{display:flex;gap:6px;flex-wrap:wrap}.wb .ft span{font-size:12px;font-weight:600;border-radius:99px;padding:3px 8px;background:#7676801a}
 .wb .wn{margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trend b{white-space:nowrap;font-size:clamp(13px,3.6vw,17px)}
+.tl{display:inline-flex;flex-direction:column;gap:4px;padding:6px 5px;border-radius:12px;background:linear-gradient(#2c2c2e,#1c1c1e);box-shadow:inset 0 1px 0 #ffffff1f,0 6px 14px -6px #0008;margin-left:auto;flex:none}
+.tl i{width:12px;height:12px;border-radius:50%;opacity:.22;transition:opacity .4s,box-shadow .4s}
+.tl i.r{background:#ff3b30}.tl i.a{background:#ffcc00}.tl i.v{background:#30d158}
+.tl i.on{opacity:1}.tl i.r.on{box-shadow:0 0 10px 2px #ff3b30aa}.tl i.a.on{box-shadow:0 0 10px 2px #ffcc00aa}.tl i.v.on{box-shadow:0 0 10px 2px #30d158aa}
+.tl.big{flex-direction:row;padding:8px 10px;gap:8px;border-radius:16px;margin:0}.tl.big i{width:22px;height:22px}
+.tl i.on{animation:brillo 2.4s ease-in-out infinite}@keyframes brillo{50%{filter:brightness(1.18)}}
+.lz{margin-top:12px;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:2px}.lz b{font-size:15px}.lz span{font-size:13px;color:var(--mut);line-height:1.35}
+.lz.v{background:#30d1581c}.lz.v b{color:#248a3d}.lz.a{background:#ffcc0024}.lz.a b{color:#a05a00}.lz.r{background:#ff3b301a}.lz.r b{color:#d70015}
+.semB{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;margin-bottom:8px}.semB b{display:block;font-size:19px}.semB span{font-size:14px;color:var(--mut)}
+.semB.v{background:#30d1581c}.semB.v b{color:#248a3d}.semB.a{background:#ffcc0024}.semB.a b{color:#a05a00}.semB.r{background:#ff3b301a}.semB.r b{color:#d70015}
+/* Acabado premium de los bloques */
+.wb{position:relative;overflow:hidden;box-shadow:0 1px 1px #0000000a,0 18px 40px -22px #0000003d;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}.ini .wb{animation:sube .5s var(--ease) both}
+.wb:nth-child(2){animation-delay:.05s}.wb:nth-child(3){animation-delay:.1s}.wb:nth-child(4){animation-delay:.15s}.wb:nth-child(5){animation-delay:.2s}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}}
+.wb::before{content:"";position:absolute;inset:0 0 auto;height:90px;background:radial-gradient(120% 100% at 0 0,#007aff12,transparent 70%);pointer-events:none}
+@media (hover:hover){.wb:hover{transform:translateY(-2px);box-shadow:0 1px 1px #0000000a,0 26px 50px -24px #00000052}}
+.wb .wl{width:44px;height:44px;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff40,0 4px 10px -4px #0006;font-weight:700}
+.wb .p b{letter-spacing:-.02em;font-size:30px}
+.ini .wb svg path:last-child{stroke-dasharray:1200;stroke-dashoffset:1200;animation:traza 1.1s var(--ease) .15s forwards}@keyframes traza{to{stroke-dashoffset:0}}
+.mbtn{transition:transform .15s var(--ease)}.mbtn:active{transform:scale(.92)}
+.drw a{transition:background-color .2s}.drw a:active{background:#0000000d}
+@media (prefers-reduced-motion:reduce){.wb,.wb svg path:last-child,.tl i.on{animation:none!important;stroke-dashoffset:0}}
 .wb .sem{margin:10px 0 0;padding:8px 10px}.wb .sem b{font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
@@ -568,17 +591,23 @@ function semaforo(cl,p){if(!cl||cl.length<20||!(p>0))return null;const max=Math.
   const ch=n=>(p/at(n)-1)*100;const r={max,caida,s:ch(5),m:ch(21),a:(p/cl[0]-1)*100};
   r.nivel=caida<=-20?'gran_ocasion':caida<=-10?'ocasion':(caida>-2&&r.a>25)?'prudencia':'normal';
   r.etq={normal:'Momento normal',ocasion:'Posible ocasión',gran_ocasion:'Gran caída: posible ocasión',prudencia:'Muy cerca de máximos: prudencia'}[r.nivel];return r}
+// Semáforo de 3 luces: verde = buen precio (cae claro desde máximos), amarillo = normal, rojo = ahora no (en máximos tras subir mucho, o cayendo en picado)
+function luz(sm){if(!sm)return null;const picado=sm.s<=-6&&sm.m<=-12;
+  if(sm.nivel==='prudencia'||picado)return{c:'r',t:'Ahora no',d:picado?'Está cayendo en picado. Mejor esperar a que se calme antes de mirarla.':'Está casi en su máximo después de subir mucho. Ahora está cara.'};
+  if(sm.nivel==='ocasion'||sm.nivel==='gran_ocasion')return{c:'v',t:'Buen precio',d:`Está un ${fS(sm.caida,1)} % por debajo de su máximo del año. Puede ser buen momento para mirarla.`};
+  return{c:'a',t:'Ni fu ni fa',d:'Precio normal: ni barata ni cara respecto a su último año.'}}
+const SEMH=(l,big)=>`<span class="tl${big?' big':''}" role="img" aria-label="Semáforo: ${l?esc(l.t):'sin datos'}"><i class="r${l&&l.c==='r'?' on':''}"></i><i class="a${l&&l.c==='a'?' on':''}"></i><i class="v${l&&l.c==='v'?' on':''}"></i></span>`;
 async function anual(sym){if(WY[sym]&&WY[sym].length>20)return WY[sym];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1y');if(r&&r.timestamp){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}return WY[sym]}
 const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
-function pintarW(){if(!INV)return;const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
+function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VWCE.DE']){L0.dataset.vis=1;L0.classList.add('ini');setTimeout(()=>L0.classList.remove('ini'),1600)}const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
   $('wList').innerHTML=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body=`<div class="tag" style="margin-top:12px">${wIntento?'No se pudo cargar ahora. Lo reintento en un minuto.':'Cargando precio…'}</div>`;const nt=SNAP&&SNAP.news&&SNAP.news[w.s]&&SNAP.news[w.s][0];
     if(d&&d.p){const ch=d.p/d.prev-1,sm=semaforo(y,d.p),col=ch>=0?'#34c759':'#ff3b30';
       const serie=(y&&y.length>5?y.slice(-22):[]).concat([d.p]);let sp='';
       if(serie.length>2){const lo=Math.min(...serie),hi=Math.max(...serie),k=hi-lo||1,up=serie[serie.length-1]>=serie[0],c2=up?'#34c759':'#ff3b30';const X=i=>(i/(serie.length-1)*300).toFixed(1),Y=v=>(66-(v-lo)/k*60).toFixed(1);const ln=serie.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
         sp=`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="${ln}L300 70L0 70Z" fill="${c2}" opacity=".12"/><path d="${ln}" fill="none" stroke="${c2}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
       const ft=sm?[['Semana',sm.s],['Mes',sm.m],['Año',sm.a]].map(([l,v])=>`<span class="${cls(v)}">${l} ${v>=0?'▲':'▼'} ${esc(fS(v,1))} %</span>`).join(''):'';
-      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div>`:''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
-    return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div></div>${body}</div>`}).join('')}
+      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?(()=>{const l=luz(sm);return `<div class="lz ${l.c}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></div>`})():''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
+    const lw=d&&d.p?luz(semaforo(y,d.p)):null;return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div>${SEMH(lw)}</div>${body}</div>`}).join('')}
 let wIntento=0;
 async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList()].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
   if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));wIntento=1;pintarW()}
@@ -600,7 +629,7 @@ async function cargarDet(){if(!detS||!$('dG'))return;const[iv,rg]=RANG[detR];con
   if(sm&&$('dTr')){const ar=v=>(v>=0?'▲ ':'▼ ')+fS(v,1)+' %';const hoyc=(p/+(m.chartPreviousClose||m.previousClose)-1)*100;
     $('dTr').innerHTML=[['Hoy',hoyc],['1 semana',sm.s],['1 mes',sm.m],['1 año',sm.a]].map(([l,v])=>`<div><small>${l}</small><b class="${cls(v)}">${esc(ar(v))}</b></div>`).join('');
     const tend=sm.m>=0?(sm.s>=0?'Está subiendo: sube en la semana y en el mes.':'Sube en el mes, pero esta semana ha bajado.'):(sm.s>=0?'Viene de bajar en el mes, pero esta semana rebota.':'Está bajando: baja en la semana y en el mes.');
-    $('dSem').innerHTML=`<div class="sem ${sm.nivel}"><i></i><b>${esc(sm.etq)}</b></div><p style="margin:4px 0 0">${esc(tend)} Está un ${esc(fS(sm.caida,1))} % respecto a su máximo del año (${esc(fE(sm.max))}).</p><p class="small">Regla: 0-10 % por debajo del máximo, normal; 10-20 %, posible ocasión; más del 20 %, gran caída. Una empresa sola puede seguir cayendo: no es consejo de compra.</p>`}
+    const lz=luz(sm);$('dSem').innerHTML=`<div class="semB ${lz.c}">${SEMH(lz,1)}<div><b>${esc(lz.t)}</b><span>${esc(lz.d)}</span></div></div><p style="margin:4px 0 0">${esc(tend)} Está un ${esc(fS(sm.caida,1))} % respecto a su máximo del año (${esc(fE(sm.max))}).</p><p class="small">Verde: más de un 10 % por debajo de su máximo del año. Amarillo: normal. Rojo: casi en máximos tras subir más de un 25 % en el año, o cayendo en picado. Es una guía de precio, no un consejo de compra: una empresa sola puede seguir cayendo.</p>`}
   const rp=INV&&INV.repaso,nom=((wList().find(x=>x.s===detS)||{}).n||(detS==='VWCE.DE'?'vwce':'')).toLowerCase();
   const nota=rp&&nom?(rp.empresas||[]).find(e=>(e.nombre||'').toLowerCase()===nom):null,nwR=rp&&nom?(rp.noticias||[]).filter(x=>(x.tema||'').toLowerCase()===nom):[];
   const nwS=(SNAP&&SNAP.news&&SNAP.news[detS]||[]).slice(0,5),nw=nwR.concat(nwS.filter(a=>!nwR.some(b=>b.url===a.url)));
@@ -746,7 +775,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10n';
+const VER='2026-12-10o';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
