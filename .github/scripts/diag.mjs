@@ -1,3 +1,0 @@
-const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'};
-for(const s of ['IBE-ES','BBVA-ES','ITX-ES','FER-ES','VWCE-DE','.VWCE-DE','VWCE-XE'])for(const r of ['1D','5D','1M','6M','1Y','5Y']){try{const x=await (await fetch(`https://ts-api.cnbc.com/harmony/app/charts/${r}.json?symbol=${encodeURIComponent(s)}`,{headers:UA})).json();const b=x?.barData?.priceBars||[];
- console.log('DIAG',s,r,b.length,b[0]?.tradeTime,b[0]?.close,b.at(-1)?.tradeTime,b.at(-1)?.close,JSON.stringify(x).slice(0,0)+Object.keys(x||{}).join(','), r==='1D'?JSON.stringify(x.barData||{}).replace(/"priceBars":\[.*?\]/,'').slice(0,300):'')}catch(e){console.log('DIAG',s,r,'ERR',e.message)}}

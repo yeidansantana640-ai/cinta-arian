@@ -306,6 +306,7 @@ a.pri,label.pri{background:var(--blue)!important}
 
 <div class="sheet" id="sForm" role="dialog" aria-modal="true" aria-labelledby="fT"><form class="panel" id="fForm"><h2 id="fT"></h2><div id="fBody"></div><div class="err" id="fErr"></div><div class="acts"><button type="button" id="fDel" hidden>Borrar</button><button type="button" id="fX">Cancelar</button><button class="pri">Guardar</button></div></form></div>
 
+<script src="cnbc.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -458,8 +459,9 @@ let SNAP=null,snapT=0,snapP=null,proxMal=0;
 function cargarSnap(force){if(snapP&&!force&&Date.now()-snapT<5*60e3)return snapP;snapT=Date.now();
   snapP=(async()=>{for(const u of ['https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/precios.json?_='+Date.now(),'precios.json?_='+Date.now()]){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.c){if(!SNAP||j.t>=SNAP.t)SNAP=j;return SNAP}}}catch(e){}}return SNAP})();return snapP}
 function snapDe(u){const m=u.match(/chart\/([^?]+)\?interval=([^&]+)&range=([^&]+)/);if(!m||!SNAP)return null;const k=decodeURIComponent(m[1])+'|'+m[2]+'|'+m[3];return SNAP.c[k]||null}
-async function fetchY(u){await cargarSnap();const sn=snapDe(u),fresca=SNAP&&Date.now()-new Date(SNAP.t)<25*60e3;
-  if(sn&&(fresca||Date.now()-proxMal<10*60e3))return sn;
+async function fetchY(u){const m=u.match(/chart\/([^?]+)\?interval=([^&]+)&range=([^&]+)/);
+  if(m&&window.cnbcChart){try{const r=await cnbcChart(decodeURIComponent(m[1]),m[2],m[3]);if(r&&r.timestamp&&r.timestamp.length)return r}catch(e){}}
+  await cargarSnap();const sn=snapDe(u);if(sn)return sn;if(Date.now()-proxMal<10*60e3)return null;
   for(const px of PROX){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);const r=await fetch(px(u+'&_='+Date.now()),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!r.ok)continue;const j=await r.json();if(j&&j.chart&&j.chart.result)return j.chart.result[0]}catch(e){}}
   proxMal=Date.now();return sn}
 const GD={hoy:null,prev:null,dia:null,per:0};
@@ -681,7 +683,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10k';
+const VER='2026-12-10l';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
