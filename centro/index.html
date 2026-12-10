@@ -86,6 +86,18 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px;font-weigh
 .status{font-size:13px;color:var(--mut);min-height:1em}
 .link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
 .link:first-child{border-top:0}.link span{color:var(--mut);font-weight:400}
+.lock{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 80% at 50% 0%,#2a2a30 0%,#111114 60%);color:#fff;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+.lk-in{width:100%;max-width:320px;text-align:center}
+.lk-logo{width:56px;height:56px;margin:0 auto 18px;border-radius:18px;background:#ffffff14;display:grid;place-items:center}.lk-logo svg{width:28px;height:28px}
+.lk-t{font:700 22px Manrope,Inter,sans-serif;letter-spacing:-.01em}.lk-s{color:#ffffffa0;font-size:15px;margin-top:4px;min-height:1.5em}
+.dots{display:flex;justify-content:center;gap:18px;margin:28px 0 36px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;transition:background .15s}.dots i.on{background:#fff}
+.dots.bad{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,78px);gap:18px 26px;justify-content:center}
+.pad button{width:78px;height:78px;border-radius:50%;background:#ffffff1f;color:#fff;font:500 30px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;backdrop-filter:blur(10px)}
+.pad button small{font-size:10px;letter-spacing:.15em;font-weight:600;opacity:.7;margin-top:3px}
+.pad button:active{background:#ffffff59}.pad .ghost{background:none;font-size:16px;font-weight:600}
+.hero{background:linear-gradient(160deg,#1b1b20,#0d0d10);color:#fff;border:0;box-shadow:0 20px 40px -18px #0008}
+.hero .tag{color:#ffffffa0}.hero .pill{background:#ffffff1a;color:#fff}.hero .pill.up{color:#5ee0a8}.hero .pill.down{color:#ff8a7d}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -98,10 +110,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px;font-weigh
   <div class="status" id="status">Cargando tus datos…</div>
   <div class="card"><div class="ch"><h2>Hoy</h2><a href="#agenda" class="tag">Ver agenda</a></div><div id="iHoy"></div></div>
   <div class="card"><div class="ch"><h2>Tareas pendientes</h2><a href="#tareas" class="tag">Ver todas</a></div><div id="iTar"></div></div>
-  <a class="card" href="#inversiones" style="display:block;text-decoration:none;color:inherit"><div class="ch"><h2>Inversiones</h2><span class="tag">Ver detalle</span></div><div class="big" id="iInv">—</div><div class="chg" id="iInvC"></div></a>
+  <a class="card hero" href="#inversiones" style="display:block;text-decoration:none"><div class="ch"><h2>Inversiones</h2><span class="tag">Ver detalle</span></div><div class="big" id="iInv">—</div><div class="chg" id="iInvC"></div></a>
   <div class="card s"><div class="ch"><h2>Mi PC</h2><span class="tag">Fotos, archivos y zona secreta</span></div><p class="small" style="margin:0 0 10px">Solo funciona cuando el ordenador está encendido.</p><a class="pri" id="iPc" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;text-decoration:none;font-weight:600" href="#pc">Abrir mi PC</a></div>
-  <div class="card" id="pinCard" hidden><h2>Pon tu PIN</h2><p class="small" style="margin:4px 0 12px">Tus exámenes, tareas e inversiones llegan cifrados. Pon tu PIN una vez en este dispositivo y se actualizan solos cada vez que entras.</p>
-    <div class="acts" style="margin-top:0"><input id="pinIn" inputmode="numeric" type="password" autocomplete="off" placeholder="PIN" aria-label="PIN"><button class="pri" id="pinOk">Entrar</button></div><div class="err" id="pinErr"></div></div>
   <div class="card s"><h2>Pasar mis datos a otro sitio</h2><p class="small" style="margin:4px 0 12px">Copia todo (tareas, notas, agenda, estudios e inversiones) y pégalo en la otra versión de la app. No borra nada de lo que ya haya allí.</p>
     <div class="acts" style="margin-top:0"><button id="bCopy">Copiar mis datos</button><button id="bPaste">Pegar datos</button></div><div class="err" id="cpMsg" style="color:var(--mut)"></div></div>
 </section>
@@ -160,6 +170,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px;font-weigh
 </section>
 </main></div>
 
+<div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT">
+  <div class="lk-in"><div class="lk-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+  <div id="lkT" class="lk-t">Introduce tu PIN</div><div class="lk-s" id="lkS">Para ver tus datos en este dispositivo</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div></div></div>
 <button class="add" id="bAdd" aria-label="Añadir">+</button>
 <div class="tabs"><nav id="nav"></nav></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button class="sm" id="toastUndo">Deshacer</button></div>
@@ -374,15 +389,21 @@ async function descifrar(j,pin){const k0=await crypto.subtle.importKey('raw',new
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
 let remoto=null;
 async function actualizar(pin){
-  try{if(!remoto){const r=await fetch('datos.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;remoto=await r.json()}}catch(e){return}
-  let x=remoto;if(remoto.ct){pin=pin||localStorage.getItem('centroPin');if(!pin){$('pinCard').hidden=false;return}
-    try{x=await descifrar(remoto,pin)}catch(e){$('pinCard').hidden=false;$('pinErr').textContent=pin?'PIN incorrecto.':'';localStorage.removeItem('centroPin');return}
+  try{if(!remoto){const r=await fetch('datos.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return true;remoto=await r.json()}}catch(e){return true}
+  let x=remoto;if(remoto.ct){let g=null;try{g=localStorage.getItem('centroPin')}catch(e){}pin=pin||g;if(!pin){$('lock').hidden=false;return false}
+    try{x=await descifrar(remoto,pin)}catch(e){try{localStorage.removeItem('centroPin')}catch(_){}$('lock').hidden=false;return false}
     try{localStorage.setItem('centroPin',pin)}catch(e){}}
-  $('pinCard').hidden=true;if(!INV)INV=structuredClone(SEED);
+  $('lock').hidden=true;if(!INV)INV=structuredClone(SEED);
   mezclar(x);saveLocal();render();
-  if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
-$('pinOk').onclick=()=>{const p=$('pinIn').value.trim();if(p)actualizar(p)};
-$('pinIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pinOk').click()}};
+  if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return true}
+let pinBuf='';
+const K=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
+$('pad').innerHTML=K.map(([n,l])=>n===''?'<span></span>':`<button type="button" ${n==='⌫'?'class="ghost" aria-label="Borrar"':''} data-k="${n}">${n}${l?`<small>${l}</small>`:''}</button>`).join('');
+const pintar=()=>document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length));
+function tecla(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;pintar();
+  if(pinBuf.length===4){const p=pinBuf;setTimeout(async()=>{const ok=await actualizar(p);if(!ok){$('dots').classList.remove('bad');void $('dots').offsetWidth;$('dots').classList.add('bad');$('lkS').textContent='PIN incorrecto';if(navigator.vibrate)navigator.vibrate(80)}pinBuf='';pintar()},120)}}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)tecla(b.dataset.k)});
+document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
 loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
