@@ -192,6 +192,17 @@ a.pri,label.pri{background:var(--blue)!important}
 .drw a[aria-current=page]{background:var(--blue);color:#fff}.drw a[aria-current=page] svg.i{color:#fff}
 .drw .bd{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 .drw .pie{margin-top:auto;border-top:.5px solid #0000001f;padding-top:8px}
+ @media (max-width:699px){
+ .wrap{padding-top:calc(env(safe-area-inset-top) + 18px)!important}
+ main>section>.eyebrow:first-child,main>section>.hd:first-child .eyebrow{display:flex;align-items:center;min-height:42px;padding-left:54px;margin-top:-6px}
+ main>section>.hd:first-child{align-items:flex-start}
+ h1{font-size:31px!important;line-height:1.1}
+ .add{width:54px;height:54px;font-size:26px}
+ .big{font-size:42px}
+ .card{padding:16px 16px}
+ .qa button{font-size:12px}
+ .chg{flex-wrap:wrap;row-gap:6px}
+}
 @media (max-width:959px){.tabs{display:none!important}.add{bottom:calc(env(safe-area-inset-bottom) + 22px)}.toast{bottom:calc(env(safe-area-inset-bottom) + 92px)}.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}}
 html,body{overscroll-behavior-x:none}
 @media (min-width:960px){.drw,.drwB{display:none}.wrap{padding-top:48px;transition:margin-left .3s var(--ease)}
@@ -356,7 +367,7 @@ html,body{overscroll-behavior-x:none}
   <div class="card"><h2>Movimientos</h2><div id="movs" style="margin-top:6px"></div></div>
   </div>
   <div id="dRep" hidden><span id="empH"></span>
-  <div class="hd2"><p class="small" style="margin:0">Toca una para ver su ficha completa. Para vigilar, no es consejo de compra: tu base es el VWCE.</p><button class="sm" id="wAdd" style="white-space:nowrap;flex:none">+ Añadir</button></div>
+  <div class="hd2"><p class="small" style="margin:0">Toca una para ver su ficha. El semáforo no es consejo de compra.</p><button class="sm" id="wAdd" style="white-space:nowrap;flex:none">+ Añadir</button></div>
   <div id="wList" class="wgrid"></div>
     <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
   <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
@@ -590,7 +601,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${g('dinero','Dinero',EURO,it('inversiones:p','Principal',EURO)+it('inversiones:r','Inversiones',BARRAS))}
+   ${it('inversiones:p','Dinero',EURO)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
 function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
@@ -615,7 +626,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='pc'||vista==='repaso';if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='pc'||vista==='repaso'||vista==='inversiones';if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -710,7 +721,7 @@ function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VW
       if(serie.length>2){const lo=Math.min(...serie),hi=Math.max(...serie),k=hi-lo||1,up=serie[serie.length-1]>=serie[0],c2=up?'#34c759':'#ff3b30';const X=i=>(i/(serie.length-1)*300).toFixed(1),Y=v=>(66-(v-lo)/k*60).toFixed(1);const ln=serie.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
         sp=`<svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="${ln}L300 70L0 70Z" fill="${c2}" opacity=".12"/><path d="${ln}" fill="none" stroke="${c2}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
       const ft=sm?[['Semana',sm.s],['Mes',sm.m],['Año',sm.a]].map(([l,v])=>`<span class="${cls(v)}">${l} ${v>=0?'▲':'▼'} ${esc(fS(v,1))} %</span>`).join(''):'';
-      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?(()=>{const l=luz(sm);return `<div class="lz ${l.c}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></div>`})():''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
+      body=`<div class="p"><b>${esc(fE(d.p))}</b><span class="pill ${cls(ch)}">${ch>=0?'▲':'▼'} ${esc(fS(ch*100))} % hoy</span></div>${sp}<div class="ft">${ft}</div>${sm?(()=>{const l=luz(sm);return `<div class="lz ${l.c}"><b>${esc(l.t)}</b></div>`})():''}${nt?`<p class="small wn">📰 ${esc(nt.titulo)}</p>`:''}`}
     const lw=d&&d.p?luz(semaforo(y,d.p)):null;return `<div class="wb" data-w="${esc(w.s)}"><div class="h"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s==='VWCE.DE'?'Tu fondo principal · VWCE.DE':w.s)}</div></div>${SEMH(lw)}</div>${body}</div>`}).join('')}
 let wIntento=0,wRaf=0;function pintarWpronto(){if(wRaf)return;wRaf=requestAnimationFrame(()=>{wRaf=0;if(!$('dRep').hidden)pintarW()})}
 async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList(),...[...new Set((INV.pos||[]).map(m=>m.s))].filter(x=>!wList().some(w=>w.s===x)).map(x=>({s:x}))].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
@@ -818,12 +829,12 @@ function cuandoVender(a,total,etf){if(etf)return{c:'k',t:'Mantener',d:'Es tu inv
 function pintarPos(){if(!INV||!$('posL'))return;const V=calcV(),C=calcC(),P=posAgg(),tot=V.val+C.saldo+P.reduce((x,a)=>x+a.val,0);
   const row=(k,ic,col,n,sub,val,g,gp,vd)=>`<div class="pr2" data-pk="${esc(k)}" role="button" tabindex="0"><span class="ic" style="background:${col}">${ic}</span><div class="md"><b>${esc(n)}</b><small>${esc(sub)}</small>${vd?`<br><span class="vd ${vd.c}">¿Vender? ${esc(vd.t)}</span>`:''}</div><div class="rt"><b>${esc(fE(val))}</b><small class="${cls(g)}">${esc(fS(g))} €${gp!=null?' · '+esc(fP(gp)):''}</small></div></div>`;
   $('posL').innerHTML=row('cta','€','#007aff','Cuenta Remunerada',`${INV.cuenta.tae.toLocaleString('es-ES')} % TAE · para la boda`,C.saldo,C.int,null,null)
-   +row('VWCE.DE','VW',COL['VWCE.DE'],'VWCE',`ETF mundial · ${V.part.toLocaleString('es-ES',{maximumFractionDigits:3})} part.`,V.val,V.gan,V.inv?V.gan/V.inv:0,cuandoVender(null,tot,1))
+   +row('VWCE.DE','VW',COL['VWCE.DE'],'VWCE','ETF mundial',V.val,V.gan,V.inv?V.gan/V.inv:0,cuandoVender(null,tot,1))
    +P.filter(a=>a.part>1e-9).map(a=>row(a.s,esc((a.n||a.s).slice(0,2).toUpperCase()),COL[a.s]||'#636366',a.n||a.s,`Has puesto ${fE(a.coste)}`,a.val,a.gan,a.ganP,cuandoVender(a,tot))).join('')}
 $('posL').addEventListener('click',e=>{const r=e.target.closest('[data-pk]');if(!r)return;const k=r.dataset.pk;if(k==='cta')$('ctaC').scrollIntoView({behavior:'smooth',block:'start'});else detalle(k)});
 function dibujarCta(){if(!INV||!$('gCta'))return;const ms=[...INV.cuenta.movs].sort((a,b)=>a.f<b.f?-1:1);if(!ms.length)return;const c=INV.cuenta,r=c.tae/100*(1-c.ret/100);
   const pts=[];let saldo=0,puesto=0,i=0;const d=pd(ms[0].f),fin=pd(hoy());for(;d<=fin;d.setDate(d.getDate()+1)){const k=ymd(d);while(i<ms.length&&ms[i].f<=k){saldo+=ms[i].eur;puesto+=ms[i].eur;i++}pts.push({t:d.getTime(),v:saldo,p:puesto});saldo*=1+r/365}
-  if(pts.length<2)pts.unshift({...pts[0],t:pts[0].t-864e5});const f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  const fig=$('gCta').closest('.fig');if(pts.length<2){fig.hidden=true;if($('gCtaV'))$('gCtaV').textContent='0,00 €';if(!$('gCtaN')){fig.insertAdjacentHTML('afterend','<p class="small" id="gCtaN" style="margin:4px 0 0">La gráfica empieza mañana: cada día verás cómo suben tus intereses.</p>')}return}fig.hidden=false;if($('gCtaN'))$('gCtaN').remove();const f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   const gi=pts.map(q=>({t:q.t,v:q.v-q.p,s:q.v}));const ult=gi[gi.length-1];if($('gCtaV'))$('gCtaV').textContent=fS(ult.v,2)+' €';
   linea($('gCta'),$('gCtaT'),[gi],{color:'#34c759',ticks:[[gi[0].t,f(gi[0].t)],[ult.t,'Hoy']],tip:q=>`<b>${fS(q.v,2)} € ganados</b> · ${f(q.t)}<br>Saldo ${fE(q.s)}`})}
 function renderInv(){pintarRep();pintarMom();pintarNews();const V=calcV(),C=calcC(),M=INV.metas,PT=posTot();const tot=V.val+C.saldo+PT.val,gT=V.gan+C.int+PT.gan,inv=V.inv+C.puesto+PT.inv,dT=(V.dia??0)+C.dia+PT.dia;pintarPos();requestAnimationFrame(dibujarCta);
@@ -936,7 +947,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10v';
+const VER='2026-12-10w';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
