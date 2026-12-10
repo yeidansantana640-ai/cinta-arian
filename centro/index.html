@@ -100,6 +100,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px;font-weigh
   <div class="card"><div class="ch"><h2>Tareas pendientes</h2><a href="#tareas" class="tag">Ver todas</a></div><div id="iTar"></div></div>
   <a class="card" href="#inversiones" style="display:block;text-decoration:none;color:inherit"><div class="ch"><h2>Inversiones</h2><span class="tag">Ver detalle</span></div><div class="big" id="iInv">—</div><div class="chg" id="iInvC"></div></a>
   <div class="card s"><div class="ch"><h2>Mi PC</h2><span class="tag">Fotos, archivos y zona secreta</span></div><p class="small" style="margin:0 0 10px">Solo funciona cuando el ordenador está encendido.</p><a class="pri" id="iPc" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;text-decoration:none;font-weight:600" href="#pc">Abrir mi PC</a></div>
+  <div class="card" id="pinCard" hidden><h2>Pon tu PIN</h2><p class="small" style="margin:4px 0 12px">Tus exámenes, tareas e inversiones llegan cifrados. Pon tu PIN una vez en este dispositivo y se actualizan solos cada vez que entras.</p>
+    <div class="acts" style="margin-top:0"><input id="pinIn" inputmode="numeric" type="password" autocomplete="off" placeholder="PIN" aria-label="PIN"><button class="pri" id="pinOk">Entrar</button></div><div class="err" id="pinErr"></div></div>
   <div class="card s"><h2>Pasar mis datos a otro sitio</h2><p class="small" style="margin:4px 0 12px">Copia todo (tareas, notas, agenda, estudios e inversiones) y pégalo en la otra versión de la app. No borra nada de lo que ya haya allí.</p>
     <div class="acts" style="margin-top:0"><button id="bCopy">Copiar mis datos</button><button id="bPaste">Pegar datos</button></div><div class="err" id="cpMsg" style="color:var(--mut)"></div></div>
 </section>
@@ -365,10 +367,27 @@ function desdeEnlace(){const h=location.hash;if(!h.startsWith('#d-'))return;try{
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));if(!INV)INV=structuredClone(SEED);const n=mezclar(x);render();toast(`Datos cargados (${n})`)}catch(e){toast('No se pudieron cargar los datos del enlace')}
   history.replaceState(null,'',location.pathname+'#inicio');ruta()}
 
+// ===== Datos automáticos (datos.json cifrado con PIN) =====
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function descifrar(j,pin){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.it||200000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
+let remoto=null;
+async function actualizar(pin){
+  try{if(!remoto){const r=await fetch('datos.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;remoto=await r.json()}}catch(e){return}
+  let x=remoto;if(remoto.ct){pin=pin||localStorage.getItem('centroPin');if(!pin){$('pinCard').hidden=false;return}
+    try{x=await descifrar(remoto,pin)}catch(e){$('pinCard').hidden=false;$('pinErr').textContent=pin?'PIN incorrecto.':'';localStorage.removeItem('centroPin');return}
+    try{localStorage.setItem('centroPin',pin)}catch(e){}}
+  $('pinCard').hidden=true;if(!INV)INV=structuredClone(SEED);
+  mezclar(x);saveLocal();render();
+  if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+$('pinOk').onclick=()=>{const p=$('pinIn').value.trim();if(p)actualizar(p)};
+$('pinIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pinOk').click()}};
+
 // ===== Carga =====
 loadLocal();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
-  if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();return}
+  if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();return}
   const timer=setTimeout(()=>{if(modo!=='db'){$('status').textContent='Sin conexión con la nube: lo que hagas se guarda en este dispositivo.';if(!INV){INV=structuredClone(SEED);render()}}},10000);
   try{
     db=await claude.use('db');const user=await claude.use('user');if(!db||!user)throw 0;
