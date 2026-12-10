@@ -175,10 +175,10 @@ a.pri,label.pri{background:var(--blue)!important}
 .gf{height:200px;margin-top:10px;touch-action:pan-y}
 .tip{position:absolute;top:0;pointer-events:none;background:#1c1c1e;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translateX(-50%);box-shadow:0 6px 18px #0003;font-variant-numeric:tabular-nums}
 .tip b{font-weight:600}
-.qa{display:flex;gap:22px;margin:22px 0 6px;grid-column:1/-1}
+.qa{display:flex;gap:22px;justify-content:space-between;max-width:360px;margin:22px 0 6px;grid-column:1/-1}
 .qa button{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink);min-height:0}
 .qi{width:54px;height:54px;border-radius:50%;background:#7676801f;display:grid;place-items:center}.qi svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#qAdd .qi svg{stroke:#fff}
+
 .amt{font:700 52px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;text-align:center;border:0;background:none;min-height:80px;letter-spacing:-.02em}
 .amt:focus{box-shadow:none;background:none}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chips button{min-height:36px;border-radius:99px;padding:0 16px;font-size:15px}
@@ -195,6 +195,7 @@ a.pri,label.pri{background:var(--blue)!important}
 .news{display:block;padding:12px 0;border-top:.5px solid var(--line);text-decoration:none;color:var(--ink)}.news:first-child{border-top:0}
 .news b{display:block;margin:4px 0 2px;font-weight:600}.news span.r{font-size:14px;color:#3a3a3c;display:block}.news small{color:var(--mut);font-size:12px}
 .news:hover b{color:var(--blue)}
+.rp{max-height:90vh}.rp .card{margin-top:12px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -238,7 +239,7 @@ a.pri,label.pri{background:var(--blue)!important}
   <div class="eyebrow">Tu dinero</div><h1>Inversiones</h1>
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
-  <div class="qa"><button id="qAdd"><span class="qi" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qRep"><span class="qi" style="background:#ff9500"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4"/></svg></span>Repaso</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button></div>
+  <div class="qa"><button id="qRep"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4"/></svg></span>Repaso</button><button id="qPrecio"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></svg></span>Precio</button><button id="qAj"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Metas</button><button id="qAdd"><span class="qi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Añadir dinero</button></div>
   <div class="card" id="vCard" style="cursor:pointer"><div class="ch"><h2>VWCE · ETF mundial</h2><span class="num" style="font-size:22px" id="vVal">—</span></div><div class="tag" id="vSub"></div><div style="margin-top:8px" id="vRows"></div><button class="sm" id="bPrecio" style="width:100%;margin-top:10px">Actualizar precio</button></div>
   <div class="card" id="gInvC" hidden><div class="ch"><h2>Tu inversión en el tiempo</h2></div>
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
@@ -256,17 +257,6 @@ a.pri,label.pri{background:var(--blue)!important}
     <div class="legend"><span><i style="background:var(--acc)"></i>Con 7 % anual</span><span><i style="background:#b5b5bd"></i>Solo lo que pones</span></div>
     <p class="small" id="pTxt"></p><p class="small">El 7 % es un ejemplo de media histórica de la bolsa mundial. No está garantizado: habrá años en negativo.</p></div>
   <div class="card"><h2>Movimientos</h2><div id="movs" style="margin-top:6px"></div></div>
-</section>
-
-<section id="v-repaso" hidden>
-  <a href="#inversiones" class="tag" style="display:inline-block;margin-bottom:6px;color:var(--blue);text-decoration:none;font-size:16px">‹ Dinero</a><div class="eyebrow">Cómo va el mercado</div><h1>Repaso</h1>
-  <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
-  <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
-  <div class="card" id="repC" hidden><div class="ch"><h2>Repaso semanal</h2><span class="tag" id="repF"></span></div><div id="repB"></div></div>
-  <div class="card" id="wl"><div class="ch"><h2>Empresas que sigo</h2><button class="sm" id="wAdd">Añadir</button></div>
-    <p class="small" style="margin:0 0 6px">Para vigilar, no es consejo de compra. Tu base es el VWCE, que ya lleva un poquito de casi todas. Si compras alguna suelta, que sea poco (máx. 10 % de lo que inviertes).</p>
-    <div id="wList"></div></div>
-  <div class="card" id="newsC" hidden><div class="ch"><h2>Noticias y resumen</h2><span class="tag" id="newsF"></span></div><div id="newsB"></div></div>
 </section>
 
 <section id="v-pc" hidden>
@@ -291,6 +281,15 @@ a.pri,label.pri{background:var(--blue)!important}
 <div class="tabs"><nav id="nav"></nav></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button class="sm" id="toastUndo">Deshacer</button></div>
 
+<div class="sheet" id="sRep" role="dialog" aria-modal="true" aria-labelledby="repT"><div class="panel rp"><div class="ch"><h2 id="repT" style="font-size:24px">Repaso</h2><button type="button" class="sm" id="repX">Cerrar</button></div>
+    <div class="card" id="momC" hidden><div class="ch"><h2>¿Puede ser buen momento para entrar?</h2></div><div id="momB"></div></div>
+  <div class="card" id="gHoyC" hidden><div class="ch"><h2>VWCE hoy</h2><span class="pill" id="gHoyP"></span></div><div class="tag" id="gHoyS">Precio cada 5 minutos · línea gris: cierre de ayer</div><div class="fig gf"><svg id="gHoy" role="img" aria-label="Precio del VWCE hoy"></svg><div class="tip" id="gHoyT" hidden></div></div></div>
+  <div class="card" id="repC" hidden><div class="ch"><h2>Repaso semanal</h2><span class="tag" id="repF"></span></div><div id="repB"></div></div>
+  <div class="card" id="wl"><div class="ch"><h2>Empresas que sigo</h2><button class="sm" id="wAdd">Añadir</button></div>
+    <p class="small" style="margin:0 0 6px">Para vigilar, no es consejo de compra. Tu base es el VWCE, que ya lleva un poquito de casi todas. Si compras alguna suelta, que sea poco (máx. 10 % de lo que inviertes).</p>
+    <div id="wList"></div></div>
+  <div class="card" id="newsC" hidden><div class="ch"><h2>Noticias y resumen</h2><span class="tag" id="newsF"></span></div><div id="newsB"></div></div>
+</div></div>
 <div class="sheet" id="sForm" role="dialog" aria-modal="true" aria-labelledby="fT"><form class="panel" id="fForm"><h2 id="fT"></h2><div id="fBody"></div><div class="err" id="fErr"></div><div class="acts"><button type="button" id="fDel" hidden>Borrar</button><button type="button" id="fX">Cancelar</button><button class="pri">Guardar</button></div></form></div>
 
 <script>
@@ -417,7 +416,7 @@ $('icsIn').onchange=async e=>{let nuevos=0,act=0;
 $('bExam').onclick=()=>abrirForm('estudios',null);
 // Rutas
 let vista='inicio';
-function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc'||h==='repaso')?h:'inicio';
+function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('bAdd').hidden=vista==='pc'||vista==='repaso';window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
@@ -593,7 +592,7 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
-$('qAdd').onclick=abrirMov;$('qRep').onclick=()=>{location.hash='repaso'};$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
+$('qAdd').onclick=abrirMov;$('qRep').onclick=()=>{$('sRep').classList.add('on');requestAnimationFrame(()=>{dibujarHoy();pintarW()})};$('repX').onclick=()=>$('sRep').classList.remove('on');$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
   $('iPc').textContent=PC.url?'Abrir mi PC':'Poner la dirección de mi PC'}
@@ -640,7 +639,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10f';
+const VER='2026-12-10g';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
