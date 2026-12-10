@@ -1,1 +1,0 @@
-for(const q of ['santander','nintendo','ferrari']){const r=await fetch('https://symlookup.cnbc.com/symservice/symlookup.do?prefix='+q+'&partnerid=20064&pgok=1&pgsize=6');const j=await r.json();console.log('DIAG',q,JSON.stringify(j[0]).slice(0,300));for(const x of (j[0].results||j.slice(1)||[]).slice(0,6))console.log('DIAG  ',JSON.stringify(x).slice(0,300))}

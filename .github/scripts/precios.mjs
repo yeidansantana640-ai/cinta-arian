@@ -2,8 +2,9 @@
 import fs from 'node:fs';
 const OUT='centro/precios.json';
 eval(fs.readFileSync('centro/cnbc.js','utf8'));
-const SYMS={'VWCE.DE':'Vanguard FTSE All-World','BBVA.MC':'BBVA','IBE.MC':'Iberdrola','ITX.MC':'Inditex','FER.MC':'Ferrovial'};
-const NQ={'VWCE.DE':'Vanguard FTSE All-World ETF','BBVA.MC':'BBVA bolsa','IBE.MC':'Iberdrola bolsa','ITX.MC':'Inditex bolsa','FER.MC':'Ferrovial bolsa'};
+const SYMS={'VWCE.DE':'Vanguard FTSE All-World'};
+try{const E=JSON.parse(fs.readFileSync('centro/empresas.json','utf8'));for(const w of E.seguir||[])SYMS[w.s]=w.n}catch(e){console.log('empresas.json',e.message)}
+const NQ=s=>s==='VWCE.DE'?'Vanguard FTSE All-World ETF':SYMS[s]+' bolsa';
 const RANGES=[['5m','1d'],['15m','1d'],['30m','5d'],['1d','5d'],['1d','1mo'],['1d','6mo'],['1d','1y'],['1wk','5y']];
 const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'};
 const fet=(u,o={})=>fetch(u,{...o,headers:UA});
@@ -15,6 +16,6 @@ async function noticias(q){try{const r=await fetch('https://news.google.com/rss/
 const out={t:new Date().toISOString(),c:{},news:{},nombres:SYMS};let ok=0;
 for(const s of Object.keys(SYMS)){for(const [iv,rg] of [...RANGES,...(s==='VWCE.DE'?[['1d','2y']]:[])]){const k=`${s}|${iv}|${rg}`;const r=await globalThis.cnbcChart(s,iv,rg,fet);
     if(r&&r.timestamp.length){out.c[k]=r;ok++}else{console.log('fallo',k);if(old.c?.[k])out.c[k]=old.c[k]}}
-  const n=await noticias(NQ[s]);out.news[s]=n&&n.length?n:(old.news?.[s]||[])}
+  const n=await noticias(NQ(s));out.news[s]=n&&n.length?n:(old.news?.[s]||[])}
 console.log('series ok',ok);if(!ok&&old.t)out.t=old.t;
 fs.writeFileSync(OUT,JSON.stringify(out));

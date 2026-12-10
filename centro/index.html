@@ -274,6 +274,10 @@ html,body{overscroll-behavior-x:none}
 .whl{position:relative;width:84px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;box-sizing:border-box;outline:none}.whl::-webkit-scrollbar{display:none}
 .wi{height:40px;line-height:40px;text-align:center;font-size:26px;font-weight:600;scroll-snap-align:start;font-variant-numeric:tabular-nums;cursor:pointer}
 .ncoma{font-size:30px;font-weight:700}.nbig{text-align:center;font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.resu{margin:6px 0 0;color:var(--mut);font-size:16px;line-height:1.4;max-width:560px}
+.pill.est{font-size:15px;padding:6px 12px}.dhoy{font-size:13px;color:var(--mut);margin-left:4px;align-self:center}
+.wres{margin-top:8px}.wr2{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:.5px solid var(--line);padding:10px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:56px;border-radius:0}.wr2:first-child{border-top:0}
+.wr2 .md{flex:1;min-width:0}.wr2 .md b{display:block;font-size:16px}.wr2 .md small{color:var(--mut);font-size:13px}.wr2 .ad{color:var(--blue);font-weight:600;font-size:15px}.wr2:disabled .ad{color:var(--mut)}.wr2:disabled{opacity:1}
 .pr2{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:.5px solid var(--line);cursor:pointer;border-radius:12px;transition:background-color .2s}.pr2:first-child{border-top:0}.pr2:active{background:#0000000a}
 .pr2 .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none;box-shadow:inset 0 1px 0 #ffffff40}
 .pr2 .md{flex:1;min-width:0}.pr2 .md b{display:block;font-size:16px}.pr2 .md small{color:var(--mut);font-size:13px}
@@ -294,7 +298,7 @@ html,body{overscroll-behavior-x:none}
 <section id="v-inicio">
   <div class="eyebrow" id="hoyTxt">Hoy</div>
   <h1 id="saludo">Hola</h1>
-  <div class="status" id="status">Cargando tus datos…</div>
+  <p class="resu" id="resu"></p><div class="status" id="status">Cargando tus datos…</div>
   <div class="card"><div class="ch"><h2>Hoy</h2><a href="#agenda" class="tag">Ver agenda</a></div><div id="iHoy"></div></div>
   <div class="card"><div class="ch"><h2>Tareas pendientes</h2><a href="#tareas" class="tag">Ver todas</a></div><div id="iTar"></div></div>
   <a class="card hero" href="#inversiones" style="display:block;text-decoration:none"><div class="ch"><h2>Inversiones</h2><span class="tag">Ver detalle</span></div><div class="big" id="iInv">—</div><div class="chg" id="iInvC"></div></a>
@@ -505,6 +509,14 @@ function ponerNota(id){const ex=D.estudios.find(x=>x.id===id);if(!ex)return;cons
   $('nNo').onclick=()=>{ex.e=ex.e==='no'?'':'no';$('nNo').setAttribute('aria-pressed',ex.e==='no');$('nRecu').setAttribute('aria-pressed',false);ex.u=Date.now();putItem('estudios',ex);render();if(ex.e==='no'){$('sForm').classList.remove('on');toast('Movido a Hechos')}};
   $('nQuitar').onclick=()=>{ex.n='';ex.u=Date.now();putItem('estudios',ex);$('sForm').classList.remove('on');render();toast('Nota quitada')};
   $('nEdit').onclick=()=>abrirForm('estudios',ex)}
+function resumenDia(){if(!$('resu'))return;const H=hoy(),p=[];const nPend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no')].filter(t=>!t.ok).length;
+  const exHoy=D.estudios.filter(e=>esExamen(e)&&e.f===H).length,exProx=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&dias(H,e.f)<=7).sort(byF)[0];
+  if(exHoy)p.push(`hoy tienes ${exHoy===1?'un examen':exHoy+' exámenes'}`);else if(exProx)p.push(`tu próximo examen es ${cuando(exProx.f).toLowerCase()}`);
+  p.push(nPend?`${nPend} ${nPend===1?'tarea pendiente':'tareas pendientes'}`:'ninguna tarea pendiente');
+  if(INV){const V=calcV(),C=calcC(),PT=posTot(),g=V.gan+C.int+PT.gan,inv=V.inv+C.puesto+PT.inv,e=estado(g,inv);p.push(e.c==='mut'?'tu dinero está igual que lo que pusiste':(e.c==='up'?`vas ganando ${fS(g)} €`:`vas ${fS(g)} € por debajo`))}
+  const t=p.join(', ');$('resu').textContent=t.charAt(0).toUpperCase()+t.slice(1)+'.'}
+// Estado general: ganando / perdiendo / igual (margen ±0,5 %)
+function estado(g,inv){const r=inv?g/inv:0;if(Math.abs(r)<.005||Math.abs(g)<.5)return{c:'mut',t:'Estás igual',i:'＝'};return g>0?{c:'up',t:'Vas ganando',i:'▲'}:{c:'down',t:'Vas perdiendo',i:'▼'}}
 function render(){
   const H=hoy();
   // Tareas
@@ -521,13 +533,14 @@ function render(){
   pintarExamenes();
   // Inicio
   const d=new Date();$('hoyTxt').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
-  const h=d.getHours();$('saludo').textContent=(h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches');
+  const h=d.getHours();$('saludo').textContent=(h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches')+', Yeidan';
   const hoyEv=[...D.agenda.filter(e=>e.f===H),...D.estudios.filter(e=>e.f===H)].sort(byF);
   const prox=D.agenda.filter(e=>e.f>H).sort(byF).slice(0,2);
   $('iHoy').innerHTML=hoyEv.length?hoyEv.map(e=>eventoRow(e,e.a?'estudios':'agenda')).join(''):`<div class="tag" style="padding:6px 0">Nada apuntado para hoy.${prox.length?' Lo próximo:':''}</div>${prox.map(e=>eventoRow(e)).join('')}`;
   const pend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no').map(e=>({...e,_l:'estudios'}))].filter(t=>!t.ok).sort(byF).slice(0,4);
   $('iTar').innerHTML=pend.length?pend.map(tareaRow).join(''):'<div class="tag" style="padding:6px 0">Todo hecho.</div>';
   if(INV){if(autoAportes())setTimeout(saveInv,0);renderInv()}
+  resumenDia();
   pcLinks();
 }
 $('qNotas').oninput=render;
@@ -686,6 +699,10 @@ function luz(sm){if(!sm)return null;const picado=sm.s<=-6&&sm.m<=-12;
 const SEMH=(l,big)=>`<span class="tl${big?' big':''}" role="img" aria-label="Semáforo: ${l?esc(l.t):'sin datos'}"><i class="r${l&&l.c==='r'?' on':''}"></i><i class="a${l&&l.c==='a'?' on':''}"></i><i class="v${l&&l.c==='v'?' on':''}"></i></span>`;
 async function anual(sym){if(WY[sym]&&WY[sym].length>20)return WY[sym];const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1y');if(r&&r.timestamp){WY[sym]=r.indicators.quote[0].close.filter(v=>v>0)}return WY[sym]}
 const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
+let EMP=null;try{EMP=JSON.parse(localStorage.getItem('centroEmp')||'null')}catch(e){}
+async function cargarEmp(){try{const r=await fetch('https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/empresas.json?_='+Date.now(),{cache:'no-store'}).catch(()=>null)||await fetch('empresas.json?_='+Date.now(),{cache:'no-store'});const j=r&&r.ok?await r.json():null;if(j&&j.catalogo){EMP=j;localStorage.setItem('centroEmp',JSON.stringify(j))}}catch(e){}
+  if(!EMP||!INV)return;const off=INV.wOff||[];let n=0;for(const w of EMP.seguir||[])if(!wList().some(x=>x.s===w.s)&&!off.includes(w.s)){wList().push(w);n++}if(n){saveLocal();cargarW()}}
+function seguir(s,n,c){if(wList().some(w=>w.s===s))return false;wList().push({s,n,c});INV.wOff=(INV.wOff||[]).filter(x=>x!==s);saveLocal();cargarW();return true}
 function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VWCE.DE']){L0.dataset.vis=1;L0.classList.add('ini');setTimeout(()=>L0.classList.remove('ini'),1600)}const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
   $('wList').innerHTML=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body=`<div class="tag" style="margin-top:12px">${wIntento?'No se pudo cargar ahora. Lo reintento en un minuto.':'Cargando precio…'}</div>`;const nt=SNAP&&SNAP.news&&SNAP.news[w.s]&&SNAP.news[w.s][0];
     if(d&&d.p){const ch=d.p/d.prev-1,sm=semaforo(y,d.p),col=ch>=0?'#34c759':'#ff3b30';
@@ -698,9 +715,18 @@ function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VW
 let wIntento=0,wRaf=0;function pintarWpronto(){if(wRaf)return;wRaf=requestAnimationFrame(()=>{wRaf=0;if(!$('dRep').hidden)pintarW()})}
 async function cargarW(){if(!INV)return;pintarW();await Promise.all([{s:'VWCE.DE'},...wList(),...[...new Set((INV.pos||[]).map(m=>m.s))].filter(x=>!wList().some(w=>w.s===x)).map(x=>({s:x}))].map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
   if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl,vivo:1};pintarWpronto();if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}await anual(w.s)}));wIntento=1;pintarW();if(INV.pos&&INV.pos.length)renderInv()}
-$('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
-  const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
-  wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
+$('wAdd').onclick=()=>{custom('Añadir empresa',`<input id="wS" type="search" placeholder="Busca: Santander, Apple, Nintendo…" autocomplete="off" aria-label="Buscar empresa"><div id="wRes" class="wres"></div><p class="small" style="margin-top:10px">Sale sola con su gráfica, semáforo y noticias. Para vigilar, no es consejo de compra.</p>`,()=>$('sForm').classList.remove('on'));
+  $('fForm').querySelector('.pri').textContent='Listo';const cat=(EMP&&EMP.catalogo||[]).map(([s,n,c])=>({s,n,c,x:''}));let tq;
+  const pinta=(arr,msg)=>{$('wRes').innerHTML=arr.length?arr.slice(0,12).map(r=>{const ya=wList().some(w=>w.s===r.s)||r.s==='VWCE.DE';return `<button type="button" class="wr2" data-add="${esc(r.s)}" data-n="${esc(r.n)}" data-c="${esc(r.c||'')}" ${ya?'disabled':''}><span class="wl" style="background:${esc(r.c||'#636366')}">${esc(r.n.slice(0,2).toUpperCase())}</span><span class="md"><b>${esc(r.n)}</b><small>${esc(r.x||r.s)}</small></span><span class="ad">${ya?'Ya la sigues':'Añadir'}</span></button>`}).join(''):`<p class="small">${esc(msg||'')}</p>`};
+  const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const busca=()=>{const q=norm($('wS').value.trim());if(!q){pinta(cat.filter(r=>r.s.endsWith('.MC')).slice(0,10));return}
+    const loc=cat.filter(r=>norm(r.n).includes(q)||norm(r.s).includes(q));pinta(loc,'Buscando…');clearTimeout(tq);
+    tq=setTimeout(async()=>{if(q.length<2)return;try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);const j=await (await fetch('https://symlookup.cnbc.com/symservice/symlookup.do?prefix='+encodeURIComponent(q)+'&partnerid=20064&pgok=1&pgsize=20',{signal:ctl.signal})).json();
+      const PRI={ES:0,US:1,DE:2,FR:2,NL:2,IT:2,GB:3};const rs=(j.slice(1)||[]).filter(x=>/STOCK|ETF|FUND/.test(x.issueType||'')&&!/OTC|Frankfurt/.test(x.exchangeName||'')).sort((a,b)=>(PRI[a.countryCode]??5)-(PRI[b.countryCode]??5));
+      const vis=new Set(loc.map(r=>norm(r.n)));const ext=[];for(const x of rs){const k=norm(x.companyName);if(vis.has(k))continue;vis.add(k);ext.push({s:x.symbolName,n:x.companyName.replace(/,? (S\.?A\.?|Inc\.?|N\.V\.|PLC|Co\., Ltd\.|SE|AG)$/i,''),x:x.symbolName+' · '+x.exchangeName})}
+      if(norm($('wS').value.trim())===q)pinta([...loc,...ext],'No encuentro esa empresa. Prueba con otro nombre.')}catch(e){if(!loc.length)pinta([],'No encuentro esa empresa ahora mismo.')}},350)};
+  $('wS').oninput=busca;busca();setTimeout(()=>$('wS').focus(),60);
+  $('wRes').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||b.disabled)return;if(seguir(b.dataset.add,b.dataset.n,b.dataset.c||undefined)){b.disabled=true;b.querySelector('.ad').textContent='Añadida ✓';toast(b.dataset.n+' añadida')}}};
 $('wList').addEventListener('click',e=>{const r=e.target.closest('[data-w]');if(r)detalle(r.dataset.w)});
 const RANG={'1D':['5m','1d'],'1S':['30m','5d'],'1M':['1d','1mo'],'6M':['1d','6mo'],'1A':['1d','1y'],'5A':['1wk','5y']};
 let detT=null,detS=null,detR='1D';
@@ -731,7 +757,7 @@ function detalle(sym){detS=sym;detR='1D';const pm=(INV.pos||[]).find(m=>m.s===sy
   $('fForm').querySelector('.pri').textContent='Cerrar';$('fX').hidden=true;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{detR=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));cargarDet()});
   $('dBuy').onclick=()=>sym==='VWCE.DE'?abrirMov():compraVenta(sym,w.n||sym,'c');if($('dSell'))$('dSell').onclick=()=>compraVenta(sym,w.n||sym,'v');if($('dIrP'))$('dIrP').onclick=()=>{$('sForm').classList.remove('on');ir('inversiones');vistaD('p')};pintarMiPos(sym);
-  if($('dQ'))$('dQ').onclick=()=>{INV.watch=wList().filter(x=>x.s!==sym);$('sForm').classList.remove('on');saveLocal();pintarW()};
+  if($('dQ'))$('dQ').onclick=()=>{INV.watch=wList().filter(x=>x.s!==sym);INV.wOff=[...new Set([...(INV.wOff||[]),sym])];$('sForm').classList.remove('on');saveLocal();pintarW()};
   cargarDet();clearInterval(detT);detT=setInterval(()=>{if(!$('sForm').classList.contains('on')||!$('dG')){clearInterval(detT);detS=null;return}if(!document.hidden)cargarDet()},30000)}
 async function graficas(full){cargarW();const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
   if(r&&r.timestamp){const cl=r.indicators.quote[0].close;GD.hoy=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);GD.prev=+(r.meta.chartPreviousClose||r.meta.previousClose);if(GD.hoy.length)dibujarHoy()}
@@ -801,7 +827,7 @@ function dibujarCta(){if(!INV||!$('gCta'))return;const ms=[...INV.cuenta.movs].s
   const gi=pts.map(q=>({t:q.t,v:q.v-q.p,s:q.v}));const ult=gi[gi.length-1];if($('gCtaV'))$('gCtaV').textContent=fS(ult.v,2)+' €';
   linea($('gCta'),$('gCtaT'),[gi],{color:'#34c759',ticks:[[gi[0].t,f(gi[0].t)],[ult.t,'Hoy']],tip:q=>`<b>${fS(q.v,2)} € ganados</b> · ${f(q.t)}<br>Saldo ${fE(q.s)}`})}
 function renderInv(){pintarRep();pintarMom();pintarNews();const V=calcV(),C=calcC(),M=INV.metas,PT=posTot();const tot=V.val+C.saldo+PT.val,gT=V.gan+C.int+PT.gan,inv=V.inv+C.puesto+PT.inv,dT=(V.dia??0)+C.dia+PT.dia;pintarPos();requestAnimationFrame(dibujarCta);
-  const pills=`<span class="pill ${cls(dT)}">${fS(dT)} € hoy</span><span class="pill ${cls(gT)}">${fS(gT)} € total · ${fP(inv?gT/inv:0)}</span>`;
+  const es=estado(gT,inv),pills=`<span class="pill est ${es.c}">${es.i} ${es.t}${es.c==='mut'?'':` ${fS(gT)} € · ${fP(inv?gT/inv:0)}`}</span><span class="dhoy">Has puesto ${fE(inv)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
   $('vVal').textContent=fE(V.val);$('bPrecio').hidden=!!V.live;$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
   $('vRows').innerHTML=`<div class="row"><span>${V.live?'Hoy':'Cambio desde el último precio'}</span>${V.dia==null?'<b class="mut">Esperando precio</b>':`<b class="${cls(V.dia)}">${fS(V.dia)} € (${fP(V.diaP)})</b>`}</div><div class="row"><span>Ganancia total</span><b class="${cls(V.gan)}">${fS(V.gan)} € (${fP(V.inv?V.gan/V.inv:0)})</b></div><div class="row"><span>Has invertido</span><b>${fE(V.inv)}</b></div><div class="row"><span>Participaciones</span><b>${V.part.toLocaleString('es-ES',{maximumFractionDigits:4})}</b></div><div class="row"><span>Precio medio</span><b>${V.part?fE(V.inv/V.part):'—'}</b></div>`;
@@ -838,7 +864,7 @@ function compraVenta(sym,n,tipo){if(!INV)return;const d=WD[sym],pa=d&&d.p>0?d.p:
     const eur=$('kE').dataset.todo?a.val:num($('kE').value),pr=num($('kP').value),f=$('kF').value,com=tipo==='c'?(num($('kC').value)||0):0;
     if(!(eur>0)||!(pr>0)||!f)return err('Pon el importe, la fecha y el precio.');if(tipo==='c'&&eur<=com)return err('El importe tiene que ser mayor que la comisión.');
     let part=tipo==='c'?(eur-com)/pr:eur/pr;if(tipo==='v')part=Math.min(part,a.part);
-    (INV.pos||(INV.pos=[])).push({id:uid(),s:sym,n,f,tipo,eur:+eur.toFixed(2),com,pr:+pr.toFixed(4),part,u:Date.now()});
+    if(sym!=='VWCE.DE')seguir(sym,n,COL[sym]);(INV.pos||(INV.pos=[])).push({id:uid(),s:sym,n,f,tipo,eur:+eur.toFixed(2),com,pr:+pr.toFixed(4),part,u:Date.now()});
     $('sForm').classList.remove('on');saveInv();cargarW();ir('inversiones');vistaD('p');toast(tipo==='c'?n+' añadida a tus inversiones':'Venta guardada')});
   document.querySelectorAll('[data-kq]').forEach(b=>b.onclick=()=>{if(b.dataset.kq==='todo'){$('kE').value=fE(a.val);$('kE').dataset.todo=1}else{$('kE').value=b.dataset.kq;delete $('kE').dataset.todo}});
   $('kE').oninput=()=>delete $('kE').dataset.todo;setTimeout(()=>$('kE').focus(),60)}
@@ -898,7 +924,7 @@ async function actualizar(pin){
     try{x=await descifrar(remoto,pin)}catch(e){try{localStorage.removeItem('centroPin')}catch(_){}$('lock').hidden=false;return false}
     try{localStorage.setItem('centroPin',pin)}catch(e){}}
   $('lock').hidden=true;if(!INV)INV=structuredClone(SEED);
-  mezclar(x);saveLocal();render();if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)}
+  mezclar(x);saveLocal();render();if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
   if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return true}
 let pinBuf='';
 const K=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
@@ -910,11 +936,11 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-10u';
+const VER='2026-12-10v';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
-loadLocal();primeSnap();if(!window.claude)cargarSnap();if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
+loadLocal();primeSnap();if(!window.claude){cargarSnap();setTimeout(cargarEmp,1500)}if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
   if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();arrancarVivo();return}
   const timer=setTimeout(()=>{if(modo!=='db'){$('status').textContent='Sin conexión con la nube: lo que hagas se guarda en este dispositivo.';if(!INV){INV=structuredClone(SEED);render()}}},10000);
