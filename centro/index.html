@@ -181,6 +181,9 @@ a.pri,label.pri{background:var(--blue)!important}
 .amt{font:700 52px -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;text-align:center;border:0;background:none;min-height:80px;letter-spacing:-.02em}
 .amt:focus{box-shadow:none;background:none}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.chips button{min-height:36px;border-radius:99px;padding:0 16px;font-size:15px}
+.wr{display:grid;grid-template-columns:40px minmax(0,1fr) 72px auto;gap:12px;align-items:center;padding:11px 0;border-top:.5px solid var(--line)}
+.wr:first-child{border-top:0}.wl{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.wr .t{font-weight:600}.wr .s{font-size:13px;color:var(--mut)}.wr svg{width:72px;height:30px}.wr .r{text-align:right;white-space:nowrap}.wr .r b{display:block;font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){main>section{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}.bar i{transition:width .6s ease}}
 </style>
@@ -233,6 +236,9 @@ a.pri,label.pri{background:var(--blue)!important}
     <div class="seg" role="group" aria-label="Periodo"><button data-gp="30" aria-pressed="false">1 mes</button><button data-gp="90" aria-pressed="false">3 meses</button><button data-gp="0" aria-pressed="true">Todo</button></div>
     <div class="fig gf"><svg id="gInv" role="img" aria-label="Valor de tu inversión y dinero aportado"></svg><div class="tip" id="gInvT" hidden></div></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>Lo que vale</span><span><i style="background:#aeaeb2"></i>Lo que has puesto</span></div></div>
+  <div class="card" id="wl"><div class="ch"><h2>Empresas que sigo</h2><button class="sm" id="wAdd">Añadir</button></div>
+    <p class="small" style="margin:0 0 6px">Para vigilar, no es consejo de compra. Tu base es el VWCE, que ya lleva un poquito de casi todas. Si compras alguna suelta, que sea poco (máx. 10 % de lo que inviertes).</p>
+    <div id="wList"></div></div>
   <div class="card"><div class="ch"><h2>Cuenta Remunerada</h2><span class="num" style="font-size:22px" id="cVal">—</span></div><div class="tag" id="cSub"></div><div style="margin-top:8px" id="cRows"></div></div>
   <div class="card"><h2>Metas</h2>
     <div class="ch" style="margin-top:12px"><span>Llegar a <span id="mMeta"></span> en el ETF</span><b class="num" id="mPct"></b></div><div class="bar"><i id="mBar" style="width:0"></i></div><div class="tag" id="mTxt"></div>
@@ -309,7 +315,7 @@ const aviso=()=>{$('status').textContent='No se pudo guardar en la nube. Queda e
 // Formulario
 let fCtx=null;
 function abrirForm(list,item){
-  const L=LIST[list];fCtx={list,item};
+  const L=LIST[list];fCtx={list,item};$('fForm').querySelector('.pri').textContent='Guardar';
   $('fT').textContent=(item?'Editar ':'Nueva ')+L.t.toLowerCase();if(list==='estudios')$('fT').textContent=item?'Editar':'Nuevo en estudios';
   $('fBody').innerHTML=L.f.map(f=>`<label for="ff-${f.k}">${esc(f.l)}</label>${f.type==='area'?`<textarea id="ff-${f.k}"></textarea>`:f.type==='select'?`<select id="ff-${f.k}">${f.opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`:`<input id="ff-${f.k}" type="${f.type||'text'}" ${f.mode?`inputmode="${f.mode}"`:''}>`}`).join('');
   L.f.forEach(f=>{$('ff-'+f.k).value=item?(item[f.k]??''):(f.def?f.def():'')});
@@ -450,7 +456,22 @@ function dibujarInv(){if(!GD.dia||!INV)return;const movs=[...INV.vwce.movs].sort
   $('gInvC').hidden=false;const up=pts[pts.length-1].v>=pts[pts.length-1].eur;
   const f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   linea($('gInv'),$('gInvT'),[pts,ap],{color:up?'#34c759':'#ff3b30',ticks:[[pts[0].t,f(pts[0].t)],[pts[pts.length-1].t,'Hoy']],tip:p=>`<b>${fE(p.v)}</b> · ${f(p.t)}<br>Puesto ${fE(p.eur)} · ${fS(p.v-p.eur)} €`})}
-async function graficas(full){const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
+// ---- Empresas que sigo ----
+const WDEF=[{s:'BBVA.MC',n:'BBVA',c:'#004481'},{s:'IBE.MC',n:'Iberdrola',c:'#2e9b3a'},{s:'ITX.MC',n:'Inditex',c:'#1c1c1e'},{s:'FER.MC',n:'Ferrovial',c:'#e2001a'}];
+const WD={};
+const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
+function pintarW(){if(!INV)return;$('wList').innerHTML=wList().map(w=>{const d=WD[w.s];let sp='',pr='<span class="s">—</span>';
+  if(d&&d.p){const ch=d.p/d.prev-1,col=ch>=0?'#34c759':'#ff3b30';pr=`<b>${esc(fE(d.p))}</b><span class="${ch>=0?'up':'down'}" style="font-size:13px;font-weight:600">${esc(fS(ch*100))} %</span>`;
+    if(d.pts&&d.pts.length>1){const lo=Math.min(...d.pts,d.prev),hi=Math.max(...d.pts,d.prev),k=hi-lo||1;const x=i=>(i/(d.pts.length-1)*70+1).toFixed(1),y=v=>(28-(v-lo)/k*26).toFixed(1);
+      sp=`<svg viewBox="0 0 72 30"><line x1="0" x2="72" y1="${y(d.prev)}" y2="${y(d.prev)}" stroke="#c7c7cc" stroke-dasharray="2 3"/><path d="${d.pts.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`}}
+  return `<div class="wr"><span class="wl" style="background:${esc(w.c||'#636366')}">${esc((w.n||w.s).slice(0,2).toUpperCase())}</span><div><div class="t">${esc(w.n||w.s)}</div><div class="s">${esc(w.s)}</div></div>${sp||'<span></span>'}<div class="r">${pr}</div></div>`}).join('')}
+async function cargarW(){if(!INV)return;pintarW();await Promise.all(wList().map(async w=>{const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(w.s)+'?interval=15m&range=1d');
+  if(r&&r.meta){const cl=(r.indicators.quote[0].close||[]).filter(v=>v>0);WD[w.s]={p:+r.meta.regularMarketPrice,prev:+(r.meta.chartPreviousClose||r.meta.previousClose),pts:cl};if(!w.n&&r.meta.shortName)w.n=r.meta.shortName}}));pintarW()}
+$('wAdd').onclick=()=>custom('Seguir una empresa',`<label for="wS" style="margin-top:0">Código en bolsa</label><input id="wS" placeholder="Ej. SAN.MC, AAPL, MSFT" autocapitalize="characters"><p class="small">Las españolas terminan en .MC (Santander SAN.MC, Telefónica TEF.MC). Las de EE. UU. van sin nada (Apple AAPL).</p>`,async()=>{
+  const v=$('wS').value.trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,15}$/.test(v))return err('Escribe un código válido.');if(wList().some(w=>w.s===v))return err('Ya la sigues.');
+  wList().push({s:v});$('sForm').classList.remove('on');saveLocal();cargarW()});
+$('wList').addEventListener('click',e=>{const r=e.target.closest('.wr');if(!r)return;const s=r.querySelector('.s').textContent;custom('Dejar de seguir '+s,'<p class="small">Se quita de tu lista.</p>',()=>{INV.watch=wList().filter(w=>w.s!==s);$('sForm').classList.remove('on');saveLocal();pintarW()});$('fForm').querySelector('.pri').textContent='Quitar';setTimeout(()=>{},0)});
+async function graficas(full){if(full)cargarW();else if(Math.random()<.34)cargarW();const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
   if(r&&r.timestamp){const cl=r.indicators.quote[0].close;GD.hoy=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);GD.prev=+(r.meta.chartPreviousClose||r.meta.previousClose);if(GD.hoy.length)dibujarHoy()}
   if(full||!GD.dia){const d=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=1d&range=2y');if(d&&d.timestamp){const cl=d.indicators.quote[0].close;GD.dia=d.timestamp.map((t,i)=>[t*1000,cl[i]]).filter(p=>p[1]>0)}}
   dibujarInv()}
@@ -498,7 +519,7 @@ const ro=new ResizeObserver(draw);ro.observe($('chart'));
 let invT;function saveInv(){saveLocal();renderInv();if(modo!=='db')return;clearTimeout(invT);invT=setTimeout(async()=>{try{await invRef.set(JSON.parse(JSON.stringify(INV)))}catch(e){aviso()}},400)}
 $('p20').onclick=()=>{pm=20;$('p20').setAttribute('aria-pressed',true);$('p50').setAttribute('aria-pressed',false);renderInv()};
 $('p50').onclick=()=>{pm=50;$('p50').setAttribute('aria-pressed',true);$('p20').setAttribute('aria-pressed',false);renderInv()};
-function custom(title,html,fn){fCtx={custom:fn};$('fT').textContent=title;$('fBody').innerHTML=html;$('fDel').hidden=true;$('fErr').textContent='';$('sForm').classList.add('on')}
+function custom(title,html,fn){fCtx={custom:fn};$('fForm').querySelector('.pri').textContent='Guardar';$('fT').textContent=title;$('fBody').innerHTML=html;$('fDel').hidden=true;$('fErr').textContent='';$('sForm').classList.add('on')}
 const err=t=>{$('fErr').textContent=t};
 function abrirMov(){if(!INV)return;let dest='v';
   custom('Añadir dinero',`<div class="seg" role="group"><button type="button" id="aV" aria-pressed="true">VWCE</button><button type="button" id="aC" aria-pressed="false">Cuenta Remunerada</button></div><input id="iE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe en euros"><div class="chips"><button type="button" data-q="10">10 €</button><button type="button" data-q="20">20 €</button><button type="button" data-q="50">50 €</button><button type="button" data-q="100">100 €</button></div><label for="iF">Fecha</label><input type="date" id="iF" value="${hoy()}"><details style="margin-top:10px"><summary class="small" style="cursor:pointer">Precio exacto de compra (opcional)</summary><div id="vF"><label for="iP">Precio de compra (€ por participación)</label><input id="iP" inputmode="decimal" placeholder="Lo ves en Revolut al comprar"><label for="iU">o participaciones compradas</label><input id="iU" inputmode="decimal" placeholder="Ej. 0,1203"></div></details><p class="small" id="cH" hidden>Para sacar dinero, pon el importe en negativo (ej. -50).</p>`,()=>{
