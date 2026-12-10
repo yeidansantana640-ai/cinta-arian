@@ -349,8 +349,8 @@ function render(){
   const ns=D.notas.filter(n=>!q||(n.t+' '+n.x).toLowerCase().includes(q)).sort((a,b)=>(b.u||0)-(a.u||0));
   $('lNotas').innerHTML=ns.length?ns.map(n=>`<button class="note" data-ed="notas:${esc(n.id)}"><b>${esc(n.t||'Sin título')}</b><span>${esc(n.x)}</span></button>`).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No hay notas con eso.':'Sin notas todavía. Pulsa + para escribir una.'}</div>`;
   // Agenda
-  const ev=D.agenda.filter(e=>e.f>=H).sort(byF),pas=D.agenda.filter(e=>e.f<H).sort(byF).reverse().slice(0,5);
-  $('lAgenda').innerHTML=(ev.length?ev.map(e=>eventoRow(e)).join(''):'<div class="empty">No tienes nada próximo. Pulsa + para apuntar algo.</div>')+(pas.length?`<div class="tag" style="margin-top:14px">Pasados</div>`+pas.map(e=>eventoRow(e)).join(''):'');
+  const ag=[...D.agenda.map(e=>({...e,_l:'agenda'})),...D.estudios.filter(e=>e.f&&e.e!=='no').map(e=>({...e,_l:'estudios'}))];const ev=ag.filter(e=>e.f>=H).sort(byF),pas=ag.filter(e=>e.f<H).sort(byF).reverse().slice(0,5);
+  $('lAgenda').innerHTML=(ev.length?ev.map(e=>eventoRow(e,e._l)).join(''):'<div class="empty">No tienes nada próximo. Pulsa + para apuntar algo.</div>')+(pas.length?`<div class="tag" style="margin-top:14px">Pasados</div>`+pas.map(e=>eventoRow(e,e._l)).join(''):'');
   // Estudios
   const es=D.estudios.filter(esExamen).sort(byF),sec=(t,a,rev)=>a.length?`<div class="card"><h2 style="margin-bottom:4px">${t} <span class="tag">${a.length}</span></h2>${(rev?a.reverse():a).map(e=>eventoRow(e,'estudios')).join('')}</div>`:'';
   const g={prox:[],nota:[],sin:[],recu:[],no:[]};
