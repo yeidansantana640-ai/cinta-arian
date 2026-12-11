@@ -279,7 +279,7 @@ html,body{overscroll-behavior-x:none}
 .asgh span:first-child{flex:1}.asgh b{display:block;font-size:17px}.asgh small{color:var(--mut);font-size:13px}.asgh .ch2{width:16px;height:16px;color:#8e8e93;transition:transform .25s var(--ease)}
 .ren{color:var(--blue);font-weight:600}
 .asg[data-cerr] .asgb{display:none}.asg[data-cerr] .ch2{transform:rotate(-90deg)}
-#nTri button[aria-pressed=true]{background:var(--ink);color:#fff}
+#nAsg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .npick{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px;margin:14px 0 4px;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .nband{position:absolute;left:12%;right:12%;top:80px;height:40px;border-radius:10px;background:#7676801f;pointer-events:none}
 .whl{position:relative;width:84px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;box-sizing:border-box;outline:none}.whl::-webkit-scrollbar{display:none}
@@ -376,6 +376,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .pr2{border-radius:0!important}.pr2:active{background:#0000000a}
 .hs i{box-shadow:none!important}
 #posC .ch .tag{display:none}
+.asgc{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 0 2px}.asgc::-webkit-scrollbar{display:none}.asgc button{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -401,7 +402,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 <section id="v-notas" hidden>
   <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div></div>
   <div class="seg" id="nSeg" role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div>
-  <div class="chips" id="nTri" role="group" aria-label="Trimestre" style="margin-top:10px"><button type="button" data-tri="0" aria-pressed="true">Todo el curso</button><button type="button" data-tri="1" aria-pressed="false">1.º trimestre</button><button type="button" data-tri="2" aria-pressed="false">2.º</button><button type="button" data-tri="3" aria-pressed="false">3.º</button></div>
+  <div class="chips asgc" id="nAsg" role="group" aria-label="Asignatura" style="margin-top:10px"></div>
   <div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
   <div id="lEstudios"></div>
   <div class="eyebrow" style="margin:26px 0 10px">Mis notas</div>
@@ -562,8 +563,8 @@ const esExamen=e=>e.e==='recu'||/exam|prueba|recuperaci|test|cuestionario|evalua
 function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${t.src?`<div class="s">${esc(t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
-// ---- Exámenes: Pendientes | Hechos, por asignatura y trimestre ----
-let nVista='p',nTri=0;
+// ---- Exámenes: Pendientes | Hechos, separados por asignatura ----
+let nVista='p',nAsg=localStorage.getItem('nAsg')||'';
 const trim=f=>{if(!f)return 0;const m=+f.slice(5,7);return m>=9?1:m<=3?2:m<=6?3:0};
 const asigNom=()=>{try{return JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){return{}}};
 const asigDe=e=>{const a=(e.asig||'').trim();return a?(asigNom()[a]||a):'';}
@@ -572,19 +573,20 @@ const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
 function examRow(e){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
   return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
-function pintarExamenes(){const H=hoy();let es=D.estudios.filter(esExamen).filter(e=>!nTri||trim(e.f)===nTri);
+function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
+  $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc(k||'Todas')}</button>`).join('');
+  let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
   const pend=es.filter(e=>!hecho(e)),hech=es.filter(hecho);
   document.querySelectorAll('[data-nv]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.nv===nVista);b.textContent=(b.dataset.nv==='p'?'Pendientes':'Hechos')+' · '+(b.dataset.nv==='p'?pend.length:hech.length)});
-  document.querySelectorAll('[data-tri]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tri===nTri));
   const lista=(nVista==='p'?pend:hech).sort(byF);if(nVista==='h')lista.reverse();
   const G={},ORIG={};for(const e of lista){const k=asigDe0(e);(G[k]||(G[k]=[])).push(e);if(e.asig)ORIG[k]=e.asig.trim()}
   const cerr=JSON.parse(localStorage.getItem('asigCerr')||'{}');
   $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
     return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}${ORIG[k]?` · <span class="ren" data-ren="${esc(ORIG[k])}" role="button" tabindex="0">Cambiar nombre</span>`:''}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
-    :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nTri?' en este trimestre':'')+'. 🎉':'Aún no has puesto ninguna nota'+(nTri?' en este trimestre':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
+    :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nAsg?' en esta asignatura':'')+'.':'Aún no has puesto ninguna nota'+(nAsg?' en esta asignatura':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
   const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
-document.querySelectorAll('[data-tri]').forEach(b=>b.onclick=()=>{nTri=+b.dataset.tri;pintarExamenes()});
+$('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
 $('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
   const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
   const r=e.target.closest('[data-nota]');if(r)ponerNota(r.dataset.nota)});
@@ -1099,7 +1101,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-11a';
+const VER='2026-12-11b';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
