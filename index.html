@@ -155,6 +155,14 @@ body.opened .tabs { opacity: 1; transform: none; }
 .sl .eq i { width: 2px; height: 100%; background: var(--brass2); transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
 .sl .eq i:nth-child(2) { animation-delay: -.35s; } .sl .eq i:nth-child(3) { animation-delay: -.7s; }
 @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.arrow { position: absolute; top: 35%; z-index: 4; width: 34px; height: 34px; margin-top: -17px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(180deg, #fbe7b4, #c99848); box-shadow: 0 6px 14px -6px rgba(60,35,10,.8), inset 0 1px 0 rgba(255,255,255,.75), 0 0 0 1px rgba(156,111,44,.5);
+  opacity: 0; transform: scale(.9); transition: opacity .5s ease .9s, transform .16s var(--out); }
+body.opened .arrow { opacity: 1; transform: none; }
+.arrow:active { transform: scale(.9); }
+.arrow svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.arrow.prev { left: 3px; } .arrow.next { right: 3px; }
+.arrow::before { content: ""; position: absolute; inset: -6px; } /* más área para el dedo */
 .cap { position: absolute; left: 0; right: 0; bottom: 4%; z-index: 2; text-align: center; color: var(--ink); pointer-events: none; }
 .cap .t { margin: 0 auto; max-width: 88%; font: 600 clamp(12px, 3.9vw, 16px)/1.15 var(--f-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s, filter .25s; }
 .cap .a { margin: 1px 0 0; font: 9px var(--f-m); letter-spacing: .16em; text-transform: uppercase; color: var(--gold3); transition: opacity .25s; }
@@ -277,6 +285,8 @@ body.opened .now { opacity: 1; transform: none; }
       <img src="denver-tapa.webp" alt="" width="718" height="466">
       <div class="panel">
         <div class="ring" id="ring" role="tabpanel" aria-labelledby="tab0" aria-roledescription="discos en la tapa"></div>
+        <button class="arrow prev" id="prev" type="button" aria-label="Disco anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="arrow next" id="next" type="button" aria-label="Disco siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
         <div class="cap" id="cap" aria-live="polite"><p class="t" id="capT"></p><p class="a" id="capA"></p></div>
       </div>
       <div class="shine" aria-hidden="true"></div>
@@ -599,6 +609,8 @@ ring.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { rotateTo(Math.round(goal) - 1); e.preventDefault(); }
 });
 
+$("prev").addEventListener("click", () => items.length && rotateTo(Math.round(goal) - 1));
+$("next").addEventListener("click", () => items.length && rotateTo(Math.round(goal) + 1));
 // pestañas: las fundas bajan y suben las de la otra caja
 const tabBtns = [0, 1, 2].map(i => $("tab" + i));
 async function selectTab(i, focus) {
@@ -626,23 +638,38 @@ tabBtns.forEach((b, i) => {
 
 // ================= Poner un disco =================
 function flyFromSleeve(r) {
-  // todo ocurre dentro del tocadiscos (coordenadas del propio tocadiscos): el scroll no lo descoloca
-  if (reduce || !r.el) return Promise.resolve();
-  const U = unit.getBoundingClientRect(), from = r.el.querySelector(".vy").getBoundingClientRect(), to = disc.getBoundingClientRect();
-  if (!from.width) return Promise.resolve();
-  const D = to.width, cx = to.left - U.left + to.width / 2, cy = to.top - U.top + to.height / 2, flat = to.height / to.width;
-  const f = document.createElement("div"); f.className = "flyv";
-  if (r.cover) f.style.setProperty("--lc", `url("${r.cover}")`);
-  Object.assign(f.style, { left: cx - D / 2 + "px", top: cy - D / 2 + "px", width: D + "px", height: D + "px" });
-  unit.appendChild(f);
-  const s0 = from.width / D, fx = from.left - U.left + from.width / 2 - cx, fy = from.top - U.top + from.height / 2 - cy;
-  const an = f.animate([
-    { transform: `translate(${fx}px, ${fy}px) scale(${s0})`, easing: "cubic-bezier(.45,0,.2,1)" },
-    { transform: `translate(${fx}px, ${fy + from.height * .55}px) scale(${s0 * 1.06}) rotate(10deg)`, offset: .26, easing: "cubic-bezier(.4,0,.3,1)" },
-    { transform: `translate(${fx * .2}px, ${-D * .16}px) scale(1.04, ${1.04 * (flat + (1 - flat) * .15)}) rotate(60deg)`, offset: .8, easing: "cubic-bezier(.3,.6,.3,1)" },
-    { transform: `translate(0, 0) scale(1, ${flat}) rotate(80deg)` }
-  ], { duration: 1900, fill: "forwards" });
-  return an.finished.then(() => f.remove()).catch(() => f.remove());
+  // 1) el vinilo asoma y se desliza fuera de su funda (dentro de la tapa, detrás de la carátula)
+  // 2) ya fuera, se suelta y baja flotando hasta posarse en el plato
+  // todo en coordenadas del propio tocadiscos: el scroll no lo descoloca
+  const vy = r.el && r.el.querySelector(".vy");
+  const hide = () => { if (vy) { vy.style.transition = "none"; r.el.classList.add("out"); void vy.offsetWidth; vy.style.transition = ""; } };
+  if (reduce || !vy || !vy.getBoundingClientRect().width) { hide(); return Promise.resolve(); }
+  const slide = vy.animate([{ transform: getComputedStyle(vy).transform }, { transform: "translateY(64%)" }], { duration: 650, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+  return slide.finished.catch(() => {}).then(() => {
+    const U = unit.getBoundingClientRect(), from = vy.getBoundingClientRect(), cvB = r.el.querySelector(".cv").getBoundingClientRect().bottom, to = disc.getBoundingClientRect();
+    const D = to.width, cx = to.left - U.left + to.width / 2, cy = to.top - U.top + to.height / 2, flat = to.height / to.width;
+    const f = document.createElement("div"); f.className = "flyv";
+    if (r.cover) f.style.setProperty("--lc", `url("${r.cover}")`);
+    Object.assign(f.style, { left: cx - D / 2 + "px", top: cy - D / 2 + "px", width: D + "px", height: D + "px" });
+    // la parte que aún está dentro de la funda se recorta, así no aparece de golpe delante de la carátula
+    const hid = Math.max(0, Math.min(.95, (cvB - from.top) / from.height));
+    const s0 = from.width / D, fx = from.left - U.left + from.width / 2 - cx, fy = from.top - U.top + from.height / 2 - cy;
+    f.style.transform = `translate(${fx}px, ${fy}px) scale(${s0})`;
+    f.style.clipPath = `inset(${(hid * 100).toFixed(1)}% 0 0 0)`;
+    unit.appendChild(f);
+    slide.cancel(); hide();
+    const drop = from.height * .7, T = 1900;
+    const an = f.animate([
+      { transform: `translate(${fx}px, ${fy}px) scale(${s0})`, easing: "cubic-bezier(.45,0,.2,1)" },
+      { transform: `translate(${fx}px, ${fy + drop}px) scale(${s0 * 1.06}) rotate(0deg)`, offset: .26, easing: "cubic-bezier(.4,0,.3,1)" },
+      { transform: `translate(${fx * .2}px, ${-D * .16}px) scale(1.04, ${1.04 * (flat + (1 - flat) * .15)}) rotate(50deg)`, offset: .8, easing: "cubic-bezier(.3,.6,.3,1)" },
+      { transform: `translate(0, 0) scale(1, ${flat}) rotate(70deg)` }
+    ], { duration: T, fill: "forwards" });
+    // el recorte se abre al mismo ritmo que el disco sale por debajo de la carátula
+    if (hid > 0) f.animate([{ clipPath: `inset(${(hid * 100).toFixed(1)}% 0 0 0)` }, { clipPath: "inset(0 0 0 0)" }],
+      { duration: T * .26 * Math.min(1, hid / .7) * 1.15, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    return an.finished.then(() => f.remove()).catch(() => f.remove());
+  });
 }
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function setTitle(text) {
@@ -661,7 +688,7 @@ async function put(r, track) {
   if (cur === p) return toggle();
   const my = ++token, sameRecord = cur && cur.rec === r;
   document.querySelectorAll(".sl.out").forEach(el => el.classList.remove("out", "playing", "x"));
-  if (r.el) r.el.classList.add("out");
+  if (r.el && sameRecord) r.el.classList.add("out");
   cur = p;
   setTitle(p.t); $("npA").textContent = p.a; $("tm").textContent = "";
   setNote(p.n);
