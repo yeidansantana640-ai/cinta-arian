@@ -67,11 +67,11 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
 .lede { margin: 12px 0 0; color: var(--dim); max-width: 34ch; }
 
 /* ---------- Tocadiscos ---------- */
-.deck { position: relative; aspect-ratio: 400 / 320; border-radius: 18px; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+.deck { position: relative; aspect-ratio: 400 / 340; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
 .deck > svg, .deck > .disc, .deck > .shine { position: absolute; }
 .deck > svg { inset: 0; width: 100%; height: 100%; }
-/* el disco ocupa el círculo (152,160) r=128 del dibujo */
-.disc, .shine { left: 6%; top: 10%; width: 64%; height: 80%; border-radius: 50%; }
+/* el disco ocupa el círculo (160,187) r=98 del dibujo */
+.disc, .shine { left: 15.5%; top: 26.18%; width: 49%; height: 57.65%; border-radius: 50%; }
 .disc {
   background:
     radial-gradient(circle, transparent 0 34%, #0a0a0a 34% 35.2%, transparent 35.6% 96%, #050505 97%),
@@ -96,13 +96,13 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
           mask: radial-gradient(circle, transparent 0 34%, #000 35% 96%, transparent 97%);
 }
 .deck.loaded .shine { opacity: 1; }
-#arm { transform-box: view-box; transform-origin: 338px 62px; transform: rotate(0deg); transition: transform 1.1s var(--ease-move); }
-#lift { transition: transform .35s var(--ease-out); transform-box: view-box; transform-origin: 338px 62px; }
+#arm { transform-box: view-box; transform-origin: 330px 110px; transform: rotate(0deg); transition: transform 1.1s var(--ease-move); }
+#lift { transition: transform .35s var(--ease-out); transform-box: view-box; transform-origin: 330px 110px; }
 .deck.raised #lift { transform: scale(1.015); }
 #led { transition: fill .4s, filter .4s; }
 .deck.playing #led { fill: var(--ember); filter: drop-shadow(0 0 3px var(--ember)); }
 .deck button.hit { position: absolute; border: 0; background: none; cursor: pointer; border-radius: 50%; }
-.deck .hit-disc { left: 6%; top: 10%; width: 64%; height: 80%; }
+.deck .hit-disc { left: 15.5%; top: 26.18%; width: 49%; height: 57.65%; }
 
 /* ---------- Ahora suena ---------- */
 .now { margin-top: 22px; display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; }
@@ -143,6 +143,32 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
 .spot:active { transform: scale(.97); }
 .spot[hidden] { display: none; }
 .liner .fine { margin: 10px 0 0; font-size: 13px; color: #8a7766; }
+
+
+/* ---------- El disco de verdad ---------- */
+.real { margin-top: 54px; }
+.real .sleeve { position: relative; width: 74%; aspect-ratio: 1; }
+.real .sleeve .vy { position: absolute; top: 3%; left: 8%; width: 94%; height: 94%; border-radius: 50%;
+  background: radial-gradient(circle, #e9e1d4 0 16%, #0e0e0e 16.5% 18%, transparent 18.5%), repeating-radial-gradient(circle, #151515 0 .8%, #1e1e1e 1% 1.4%);
+  transform: translateX(26%) rotate(-20deg); transition: transform .9s var(--ease-out); }
+.real .sleeve .cv { position: absolute; inset: 0; border-radius: 3px; background: #222 url("https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg") center / cover;
+  box-shadow: 0 24px 40px -18px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.06); }
+.real .sleeve .cv::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(120deg, rgba(255,255,255,.16), transparent 35%); }
+.real.on .sleeve .vy { transform: translateX(32%) rotate(30deg); }
+.real .tag { display: inline-block; margin-top: 22px; font: 700 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--brass); padding: 5px 9px; border-radius: 4px; }
+.real h2 { margin: 12px 0 0; font: italic 500 34px/1.05 var(--f-display); letter-spacing: -.02em; }
+.real .sub2 { margin: 8px 0 0; color: var(--dim); max-width: 36ch; }
+.picks { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.picks li { border-bottom: 1px solid var(--line); }
+.pick { all: unset; box-sizing: border-box; width: 100%; min-height: 56px; display: grid; grid-template-columns: 28px 1fr 22px; align-items: center; gap: 10px; cursor: pointer; padding: 6px 2px; }
+.pick .n { font: 12px var(--f-mono); color: var(--dim); }
+.pick .t2 { font: 800 18px/1.2 var(--f-display); }
+.pick svg { width: 18px; height: 18px; color: var(--brass); opacity: .7; transition: transform .2s var(--ease-out), opacity .2s; }
+@media (hover: hover) { .pick:hover svg { opacity: 1; transform: translateX(2px); } }
+.pick:active { transform: scale(.99); }
+.pick.sel .t2 { color: var(--brass); }
+.pick.sel svg { opacity: 1; }
+.pick:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- Caja de discos ---------- */
 .crate { margin-top: 54px; }
@@ -202,67 +228,80 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
   </header>
 
   <section class="deck" id="deck" aria-label="Tocadiscos">
-    <svg viewBox="0 0 400 320" aria-hidden="true">
+    <svg viewBox="0 0 400 340" aria-hidden="true">
       <defs>
-        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#5a3320"/><stop offset=".55" stop-color="#40220f"/><stop offset="1" stop-color="#2c170b"/>
-        </linearGradient>
-        <filter id="grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency=".006 .22" numOctaves="3" seed="21"/>
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.05"/>
+        <filter id="tex" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/>
+          <feColorMatrix values="0 0 0 0 .25  0 0 0 0 .2  0 0 0 0 .15  0 0 0 -.9 .62"/>
         </filter>
-        <radialGradient id="lamp" cx=".35" cy=".1" r=".9"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
-        <radialGradient id="mat" cx=".5" cy=".5" r=".5"><stop offset=".85" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>
-        <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e4dc"/><stop offset=".5" stop-color="#9c968d"/><stop offset="1" stop-color="#d7d1c7"/></linearGradient>
-        <linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="334" y1="0" x2="342" y2="0"><stop offset="0" stop-color="#8e877d"/><stop offset=".45" stop-color="#f4efe7"/><stop offset="1" stop-color="#7c756b"/></linearGradient>
+        <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc4b2"/><stop offset="1" stop-color="#e9e0d0"/></linearGradient>
+        <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e9dc"/><stop offset="1" stop-color="#ddd1bd"/></linearGradient>
+        <radialGradient id="lamp" cx=".3" cy=".15" r=".9"><stop offset="0" stop-color="#fff3df" stop-opacity=".35"/><stop offset="1" stop-color="#fff3df" stop-opacity="0"/></radialGradient>
+        <radialGradient id="mat" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#262626"/><stop offset="1" stop-color="#151515"/></radialGradient>
+        <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1ede6"/><stop offset=".5" stop-color="#9c968d"/><stop offset="1" stop-color="#dcd6cc"/></linearGradient>
+        <linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="326" y1="0" x2="334" y2="0"><stop offset="0" stop-color="#0c0c0c"/><stop offset=".45" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+        <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#1b1b1b"/><circle cx="2" cy="2" r=".9" fill="#2e2e2e"/></pattern>
       </defs>
-      <!-- base de madera -->
-      <rect x="0" y="0" width="400" height="320" rx="18" fill="url(#wood)"/>
-      <rect x="0" y="0" width="400" height="320" rx="18" filter="url(#grain)" opacity=".5"/>
-      <rect x="0" y="0" width="400" height="320" rx="18" fill="url(#lamp)"/>
-      <rect x="1" y="1" width="398" height="318" rx="17" fill="none" stroke="rgba(255,230,200,.12)"/>
+      <!-- tapa abierta, vista desde arriba (se inclina hacia atrás) -->
+      <path d="M30 2 H370 Q378 2 380 10 L392 60 H8 L20 10 Q22 2 30 2 Z" fill="url(#lid)"/>
+      <path d="M30 2 H370 Q378 2 380 10 L392 60 H8 L20 10 Q22 2 30 2 Z" filter="url(#tex)" opacity=".45"/>
+      <path d="M44 12 H356 L366 52 H34 Z" fill="#e8dfcf" stroke="rgba(120,100,80,.25)"/>
+      <rect x="8" y="57" width="384" height="6" fill="#bcae98"/>
+      <rect x="120" y="56" width="26" height="8" rx="2" fill="url(#alu)"/><rect x="254" y="56" width="26" height="8" rx="2" fill="url(#alu)"/>
+      <!-- maleta -->
+      <rect x="0" y="62" width="400" height="276" rx="16" fill="url(#case)"/>
+      <rect x="0" y="62" width="400" height="276" rx="16" filter="url(#tex)" opacity=".55"/>
+      <rect x="0" y="62" width="400" height="276" rx="16" fill="url(#lamp)"/>
+      <rect x="4" y="66" width="392" height="268" rx="13" fill="none" stroke="rgba(110,90,70,.28)" stroke-dasharray="3 3"/>
+      <!-- pletina negra -->
+      <rect x="18" y="76" width="364" height="214" rx="8" fill="#161616"/>
+      <rect x="18" y="76" width="364" height="214" rx="8" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
       <!-- plato -->
-      <circle cx="152" cy="160" r="142" fill="#0b0807" opacity=".55"/>
-      <circle cx="152" cy="160" r="139" fill="url(#alu)"/>
+      <circle cx="160" cy="187" r="108" fill="#000" opacity=".5"/>
+      <circle cx="160" cy="187" r="106" fill="#2b2b2b"/>
       <g id="strobe"></g>
-      <circle cx="152" cy="160" r="133" fill="url(#mat)"/>
-      <circle cx="152" cy="160" r="5" fill="#cfc8bd"/>
-      <!-- mandos -->
-      <circle cx="30" cy="292" r="9" fill="#1d1613" stroke="rgba(255,230,200,.18)"/>
-      <circle id="led" cx="30" cy="292" r="3.2" fill="#4a2a20"/>
-      <g font-family="Space Mono, monospace" font-size="8.5" letter-spacing="1">
-        <rect x="48" y="284" width="30" height="16" rx="8" fill="#e9e1d4"/><text x="63" y="295" text-anchor="middle" fill="#241a15">33</text>
-        <rect x="84" y="284" width="30" height="16" rx="8" fill="#2a201b" stroke="rgba(255,230,200,.2)"/><text x="99" y="295" text-anchor="middle" fill="#a8988a">45</text>
-        <text x="376" y="300" text-anchor="end" fill="rgba(255,230,200,.35)" font-size="7.5" letter-spacing="2">MODELO 21·06</text>
+      <circle cx="160" cy="187" r="101" fill="url(#mat)"/>
+      <circle cx="160" cy="187" r="4" fill="#cfc8bd"/>
+      <!-- mandos: volumen y velocidad -->
+      <circle cx="300" cy="268" r="11" fill="#0c0c0c" stroke="url(#alu)" stroke-width="2"/>
+      <line x1="300" y1="268" x2="300" y2="259" stroke="#d6cfc4" stroke-width="2" stroke-linecap="round"/>
+      <g font-family="Space Mono, monospace" font-size="7" fill="#8f877c" text-anchor="middle" letter-spacing=".5">
+        <text x="300" y="288">VOL</text>
+        <rect x="324" y="262" width="44" height="12" rx="6" fill="#0c0c0c" stroke="#3a3a3a"/>
+        <rect x="326" y="264" width="14" height="8" rx="4" fill="#e9e1d4"/>
+        <text x="346" y="288">33 · 45 · 78</text>
       </g>
-      <!-- palanca y reposabrazos -->
-      <rect x="362" y="104" width="9" height="34" rx="4.5" fill="#1d1613" stroke="rgba(255,230,200,.18)"/>
-      <rect x="363.5" y="108" width="6" height="12" rx="3" fill="url(#alu)"/>
-      <path d="M346 226 h12 v14 h-12 z" fill="#1d1613" stroke="rgba(255,230,200,.18)"/>
+      <circle id="led" cx="36" cy="276" r="3" fill="#3a2a24"/>
+      <!-- frente: rejillas de altavoz y cierres -->
+      <rect x="22" y="300" width="74" height="30" rx="6" fill="url(#mesh)"/>
+      <rect x="304" y="300" width="74" height="30" rx="6" fill="url(#mesh)"/>
+      <g fill="url(#alu)" stroke="rgba(0,0,0,.35)" stroke-width=".8">
+        <rect x="142" y="304" width="22" height="22" rx="3"/><rect x="236" y="304" width="22" height="22" rx="3"/>
+        <rect x="186" y="308" width="28" height="12" rx="3"/>
+      </g>
+      <g fill="rgba(0,0,0,.35)"><rect x="149" y="310" width="8" height="10" rx="1"/><rect x="243" y="310" width="8" height="10" rx="1"/></g>
+      <!-- reposabrazos -->
+      <rect x="342" y="232" width="14" height="18" rx="3" fill="#0c0c0c" stroke="#333"/>
     </svg>
     <div class="disc" id="disc"><div class="lbl" id="lbl"></div></div>
     <div class="shine"></div>
-    <svg viewBox="0 0 400 320" aria-hidden="true">
+    <svg viewBox="0 0 400 340" aria-hidden="true">
       <!-- base del brazo -->
-      <circle cx="338" cy="62" r="25" fill="#0b0807" opacity=".5"/>
-      <circle cx="338" cy="62" r="22" fill="url(#alu)"/>
-      <circle cx="338" cy="62" r="15" fill="#2a2420"/>
+      <rect x="306" y="86" width="48" height="48" rx="8" fill="#0d0d0d" stroke="#2c2c2c"/>
+      <circle cx="330" cy="110" r="16" fill="url(#alu)"/>
+      <circle cx="330" cy="110" r="11" fill="#151515"/>
+      <rect x="362" y="96" width="8" height="26" rx="4" fill="#0d0d0d" stroke="#333"/><rect x="363.5" y="99" width="5" height="9" rx="2.5" fill="url(#alu)"/>
       <g id="arm"><g id="lift">
-        <!-- sombra del brazo -->
-        <path d="M341 66 L341 244 L345 266" stroke="rgba(0,0,0,.45)" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(4 5)"/>
-        <!-- contrapeso -->
-        <rect x="327" y="18" width="22" height="28" rx="4" fill="url(#alu)"/>
-        <rect x="327" y="27" width="22" height="3" fill="rgba(0,0,0,.25)"/>
-        <!-- tubo -->
-        <path d="M338 50 L338 240 L333 262" stroke="url(#tube)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- cápsula -->
-        <g transform="rotate(14 333 268)">
-          <rect x="324" y="256" width="18" height="24" rx="3" fill="#191919" stroke="#cfc8bd" stroke-width="1.1"/>
-          <rect x="328" y="276" width="10" height="6" rx="1.5" fill="#b8402a"/>
-          <path d="M342 262 l9 -3" stroke="#cfc8bd" stroke-width="2" stroke-linecap="round"/>
+        <path d="M333 114 L333 246 L329 262" stroke="rgba(0,0,0,.55)" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(4 5)"/>
+        <rect x="322" y="78" width="16" height="22" rx="3" fill="#121212" stroke="#3a3a3a"/>
+        <path d="M330 98 L330 246 L326 262" stroke="url(#tube)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="rotate(14 326 268)">
+          <rect x="318" y="256" width="16" height="22" rx="3" fill="#0c0c0c" stroke="#555" stroke-width="1"/>
+          <rect x="321" y="273" width="10" height="6" rx="1.5" fill="#c23a2a"/>
+          <path d="M334 262 l8 -3" stroke="#777" stroke-width="2" stroke-linecap="round"/>
         </g>
       </g></g>
-      <circle cx="338" cy="62" r="7" fill="url(#alu)"/>
+      <circle cx="330" cy="110" r="5" fill="url(#alu)"/>
     </svg>
     <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
   </section>
@@ -290,6 +329,14 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
     <p class="fine" id="fine">En la página suena un trocito de 30 segundos de cada una.</p>
   </article>
 
+  <section class="real" id="real" aria-labelledby="realT">
+    <div class="sleeve" aria-hidden="true"><span class="vy"></span><span class="cv"></span></div>
+    <span class="tag">Vinilo de verdad</span>
+    <h2 id="realT">El que tienes en las manos</h2>
+    <p class="sub2"><i>Ultraviolence</i>, de Lana Del Rey, para tu tocadiscos. Este no se queda en la pantalla. Aquí tienes por dónde empezar:</p>
+    <ul class="picks" id="listU"></ul>
+  </section>
+
   <section class="crate" id="caja" aria-labelledby="cajaT">
     <h2 id="cajaT">La caja</h2>
     <div class="tabs" role="tablist" aria-label="Caras">
@@ -310,22 +357,22 @@ h1 em { font-style: normal; font-weight: 800; color: var(--brass); }
 
 <script>
 // Canciones: dz = número de la canción en Deezer (de ahí sale el trocito que suena)
-const SONGS = [{"side": "A", "t": "Mystery of Love", "a": "Sufjan Stevens", "n": "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo.", "dz": 423589402, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Futile Devices (Doveman Remix)", "a": "Sufjan Stevens", "n": "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual.", "dz": 423589362, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Cannock Chase", "a": "Labi Siffre", "n": "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso.", "dz": 93329610, "cover": "https://cdn-images.dzcdn.net/images/cover/7c6b55e8f83276097d4d0727775cf890/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Como Un Pájaro", "a": "Silvana Estrada", "n": "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto».", "dz": 3348636891, "cover": "https://cdn-images.dzcdn.net/images/cover/8e9c7324ffebf6f038415f398e63998d/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Une Barque Sur L'océan", "a": "Maurice Ravel · André Laplante", "n": "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos.", "dz": 1426625, "cover": "https://cdn-images.dzcdn.net/images/cover/40ec22a79cbdfceb5f5ac42602e46a77/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Mrs Magic", "a": "Strawberry Guy", "n": "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia.", "dz": 1567152892, "cover": "https://cdn-images.dzcdn.net/images/cover/6ae0ef2a1a71dbc4ed15c25ca13773d5/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "All of Me Wants All of You", "a": "Sufjan Stevens", "n": "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas.", "dz": 96861534, "cover": "https://cdn-images.dzcdn.net/images/cover/122a6ace3852ad75a05aa435d17b38b3/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Lazy Calm", "a": "Cocteau Twins", "n": "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días.", "dz": 105427674, "cover": "https://cdn-images.dzcdn.net/images/cover/1380fbdb4294063da6532aa38fc07714/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Clair de Lune, L. 32", "a": "Claude Debussy · Martin Jones", "n": "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora.", "dz": 468264462, "cover": "https://cdn-images.dzcdn.net/images/cover/7955f16edf7e57a01b375e8cf6356106/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Those Years Are Over", "a": "The Sha La Das", "n": "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos.", "dz": 779454602, "cover": "https://cdn-images.dzcdn.net/images/cover/e57e258a4468ba92689ad229caa6933f/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Rosyln", "a": "Bon Iver, St. Vincent", "n": "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero.", "dz": 14616851, "cover": null}, {"side": "A", "t": "Lady Love", "a": "Piero Piccioni", "n": "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist.", "dz": 71685004, "cover": "https://cdn-images.dzcdn.net/images/cover/0d10bebc4c3f16f7d4cbd445d94e99fc/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Easy Lovers", "a": "Piero Piccioni", "n": "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo.", "dz": 126494305, "cover": "https://cdn-images.dzcdn.net/images/cover/3f52cb14c03e3df2edfa3ece02bd4659/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Ladyfingers", "a": "Herb Alpert & The Tijuana Brass", "n": "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos.", "dz": 1064027142, "cover": "https://cdn-images.dzcdn.net/images/cover/75d378356e4a161557d6d21124b9e892/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Lujon", "a": "Henry Mancini", "n": "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también.", "dz": 66738710, "cover": "https://cdn-images.dzcdn.net/images/cover/0c743f694374046107877acef17185b6/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "L'amore dice ciao", "a": "Armando Trovajoli", "n": "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana».", "dz": 78821486, "cover": "https://cdn-images.dzcdn.net/images/cover/dbcfbe74f65aef39db25eea37a2239d4/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Wicked Game", "a": "Chris Isaak", "n": "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte.", "dz": 788457, "cover": "https://cdn-images.dzcdn.net/images/cover/294ee6ca1fce766b4e4e33799e18d231/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Far From Any Road", "a": "The Handsome Family", "n": "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero.", "dz": 134819392, "cover": "https://cdn-images.dzcdn.net/images/cover/2d131cfcaa950a96f29f36e9e030b3e2/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Paris Latino", "a": "Bandolero", "n": "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste.", "dz": 14750330, "cover": "https://cdn-images.dzcdn.net/images/cover/57bfed37f22ecfdb1189e2fe0390e471/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "deep in it", "a": "berlioz, Ted Jasper", "n": "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca.", "dz": 2168378347, "cover": "https://cdn-images.dzcdn.net/images/cover/0e017054f3d8a4f450b9db111a7d38e2/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Hey Lover", "a": "The Daughters Of Eve", "n": "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días.", "dz": 1243010502, "cover": "https://cdn-images.dzcdn.net/images/cover/9f1ce580d7dbe14fd6265b01cf3cedef/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Playground Love", "a": "Air, Gordon Tracks", "n": "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí».", "dz": 3354289351, "cover": "https://cdn-images.dzcdn.net/images/cover/7e6072c677326f29944415f6b7612f04/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Dream A Little Dream Of Me", "a": "The Mamas & The Papas", "n": "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio.", "dz": 538670442, "cover": "https://cdn-images.dzcdn.net/images/cover/ca96dd4e5a7e598625e23f55c7e60afa/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Love In Portofino", "a": "Dalida", "n": "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia.", "dz": 1582028, "cover": "https://cdn-images.dzcdn.net/images/cover/8efed3211cae2c6cab91932fade2d836/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Video Games", "a": "Lana Del Rey", "n": "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más.", "dz": 15425694, "cover": "https://cdn-images.dzcdn.net/images/cover/5b00b6bf2a353dc0bfd6ff6846708d0e/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Summertime Sadness", "a": "Lana Del Rey", "n": "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año.", "dz": 16149860, "cover": "https://cdn-images.dzcdn.net/images/cover/4c2c6143c3e83a01ea73517c57d1d138/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Die With A Smile", "a": "Lady Gaga, Bruno Mars", "n": "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores.", "dz": 2947516331, "cover": "https://cdn-images.dzcdn.net/images/cover/4bd5903f4ce8f2601916bfadb44efe8a/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Her", "a": "La Fúmiga", "n": "La que mejor describe lo que somos tú y yo.", "dz": 3234564831, "cover": "https://cdn-images.dzcdn.net/images/cover/1015079da7b52ed4ce5be52e781d30f1/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Canciones de amor", "a": "El Scadarri, La Fúmiga", "n": "Otra que cuenta nuestra historia de principio a fin.", "dz": null, "cover": null}];
+const SONGS = [{"side": "A", "t": "Mystery of Love", "a": "Sufjan Stevens", "n": "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo.", "dz": 423589402, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Futile Devices (Doveman Remix)", "a": "Sufjan Stevens", "n": "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual.", "dz": 423589362, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Cannock Chase", "a": "Labi Siffre", "n": "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso.", "dz": 93329610, "cover": "https://cdn-images.dzcdn.net/images/cover/7c6b55e8f83276097d4d0727775cf890/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Como Un Pájaro", "a": "Silvana Estrada", "n": "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto».", "dz": 3348636891, "cover": "https://cdn-images.dzcdn.net/images/cover/8e9c7324ffebf6f038415f398e63998d/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Une Barque Sur L'océan", "a": "Maurice Ravel · André Laplante", "n": "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos.", "dz": 1426625, "cover": "https://cdn-images.dzcdn.net/images/cover/40ec22a79cbdfceb5f5ac42602e46a77/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Mrs Magic", "a": "Strawberry Guy", "n": "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia.", "dz": 1567152892, "cover": "https://cdn-images.dzcdn.net/images/cover/6ae0ef2a1a71dbc4ed15c25ca13773d5/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "All of Me Wants All of You", "a": "Sufjan Stevens", "n": "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas.", "dz": 96861534, "cover": "https://cdn-images.dzcdn.net/images/cover/122a6ace3852ad75a05aa435d17b38b3/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Lazy Calm", "a": "Cocteau Twins", "n": "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días.", "dz": 105427674, "cover": "https://cdn-images.dzcdn.net/images/cover/1380fbdb4294063da6532aa38fc07714/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Clair de Lune, L. 32", "a": "Claude Debussy · Martin Jones", "n": "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora.", "dz": 468264462, "cover": "https://cdn-images.dzcdn.net/images/cover/7955f16edf7e57a01b375e8cf6356106/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Those Years Are Over", "a": "The Sha La Das", "n": "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos.", "dz": 779454602, "cover": "https://cdn-images.dzcdn.net/images/cover/e57e258a4468ba92689ad229caa6933f/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Rosyln", "a": "Bon Iver, St. Vincent", "n": "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero.", "dz": 14616851, "cover": null}, {"side": "A", "t": "Lady Love", "a": "Piero Piccioni", "n": "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist.", "dz": 71685004, "cover": "https://cdn-images.dzcdn.net/images/cover/0d10bebc4c3f16f7d4cbd445d94e99fc/500x500-000000-80-0-0.jpg"}, {"side": "A", "t": "Easy Lovers", "a": "Piero Piccioni", "n": "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo.", "dz": 126494305, "cover": "https://cdn-images.dzcdn.net/images/cover/3f52cb14c03e3df2edfa3ece02bd4659/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Ladyfingers", "a": "Herb Alpert & The Tijuana Brass", "n": "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos.", "dz": 1064027142, "cover": "https://cdn-images.dzcdn.net/images/cover/75d378356e4a161557d6d21124b9e892/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Lujon", "a": "Henry Mancini", "n": "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también.", "dz": 66738710, "cover": "https://cdn-images.dzcdn.net/images/cover/0c743f694374046107877acef17185b6/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "L'amore dice ciao", "a": "Armando Trovajoli", "n": "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana».", "dz": 78821486, "cover": "https://cdn-images.dzcdn.net/images/cover/dbcfbe74f65aef39db25eea37a2239d4/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Wicked Game", "a": "Chris Isaak", "n": "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte.", "dz": 788457, "cover": "https://cdn-images.dzcdn.net/images/cover/294ee6ca1fce766b4e4e33799e18d231/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Far From Any Road", "a": "The Handsome Family", "n": "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero.", "dz": 134819392, "cover": "https://cdn-images.dzcdn.net/images/cover/2d131cfcaa950a96f29f36e9e030b3e2/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Paris Latino", "a": "Bandolero", "n": "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste.", "dz": 14750330, "cover": "https://cdn-images.dzcdn.net/images/cover/57bfed37f22ecfdb1189e2fe0390e471/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "deep in it", "a": "berlioz, Ted Jasper", "n": "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca.", "dz": 2168378347, "cover": "https://cdn-images.dzcdn.net/images/cover/0e017054f3d8a4f450b9db111a7d38e2/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Hey Lover", "a": "The Daughters Of Eve", "n": "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días.", "dz": 1243010502, "cover": "https://cdn-images.dzcdn.net/images/cover/9f1ce580d7dbe14fd6265b01cf3cedef/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Playground Love", "a": "Air, Gordon Tracks", "n": "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí».", "dz": 3354289351, "cover": "https://cdn-images.dzcdn.net/images/cover/7e6072c677326f29944415f6b7612f04/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Dream A Little Dream Of Me", "a": "The Mamas & The Papas", "n": "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio.", "dz": 538670442, "cover": "https://cdn-images.dzcdn.net/images/cover/ca96dd4e5a7e598625e23f55c7e60afa/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Love In Portofino", "a": "Dalida", "n": "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia.", "dz": 1582028, "cover": "https://cdn-images.dzcdn.net/images/cover/8efed3211cae2c6cab91932fade2d836/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Video Games", "a": "Lana Del Rey", "n": "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más.", "dz": 15425694, "cover": "https://cdn-images.dzcdn.net/images/cover/5b00b6bf2a353dc0bfd6ff6846708d0e/500x500-000000-80-0-0.jpg"}, {"side": "B", "t": "Summertime Sadness", "a": "Lana Del Rey", "n": "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año.", "dz": 16149860, "cover": "https://cdn-images.dzcdn.net/images/cover/4c2c6143c3e83a01ea73517c57d1d138/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Die With A Smile", "a": "Lady Gaga, Bruno Mars", "n": "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores.", "dz": 2947516331, "cover": "https://cdn-images.dzcdn.net/images/cover/4bd5903f4ce8f2601916bfadb44efe8a/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Her", "a": "La Fúmiga", "n": "La que mejor describe lo que somos tú y yo.", "dz": 3234564831, "cover": "https://cdn-images.dzcdn.net/images/cover/1015079da7b52ed4ce5be52e781d30f1/500x500-000000-80-0-0.jpg"}, {"side": "C", "t": "Canciones de amor", "a": "El Scadarri, La Fúmiga", "n": "Otra que cuenta nuestra historia de principio a fin.", "dz": null, "cover": null}, {"side": "U", "t": "Old Money", "a": "Lana Del Rey", "dz": 79363303, "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "n": "Empieza por esta. Va de que, si te llaman, vas. Si me llamas tú, voy, aunque haya 1920 km en medio."}, {"side": "U", "t": "West Coast", "a": "Lana Del Rey", "dz": 79363293, "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "n": "Para bailarla en tu cuarto, descalza, con tu tocadiscos nuevo sonando de verdad."}, {"side": "U", "t": "Shades Of Cool", "a": "Lana Del Rey", "dz": 79363289, "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "n": "Para las noches de verano que todavía nos quedan por vivir juntos."}, {"side": "U", "t": "Brooklyn Baby", "a": "Lana Del Rey", "dz": 79363291, "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "n": "Tu lado más tuyo: el de la música que no escucha nadie más y que a mí me encanta."}];
 
 const $ = id => document.getElementById(id);
 const deck = $("deck"), disc = $("disc"), lbl = $("lbl"), arm = $("arm"), playBtn = $("play"), ico = $("ico");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ICON_PLAY = '<path d="M7 4.5v15l12.5-7.5z"/>', ICON_PAUSE = '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>';
-const REST = 0, LAND = 29, INNER = 34;   // ángulos del brazo: reposo, borde del disco, hacia dentro
+const REST = 0, LAND = 37, INNER = 43;   // ángulos del brazo: reposo, borde del disco, hacia dentro
 const audio = new Audio(); audio.preload = "auto";
 let cur = null, state = "idle", fetchedAt = 0, token = 0;
 
 // marcas estroboscópicas del borde del plato
 (() => {
   const g = $("strobe"); let s = "";
-  for (let i = 0; i < 90; i++) {
-    const a = i / 90 * Math.PI * 2, x = 152 + Math.cos(a) * 136.2, y = 160 + Math.sin(a) * 136.2;
-    s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".9" fill="rgba(40,36,32,.55)"/>`;
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, x = 160 + Math.cos(a) * 104.6, y = 187 + Math.sin(a) * 104.6;
+    s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".8" fill="rgba(255,255,255,.18)"/>`;
   }
   g.innerHTML = s;
 })();
@@ -412,7 +459,7 @@ async function choose(s) {
   if (cur === s) return toggle();
   const my = ++token;
   // ficha
-  document.querySelectorAll(".rec.sel").forEach(b => b.classList.remove("sel"));
+  document.querySelectorAll(".rec.sel, .pick.sel").forEach(b => b.classList.remove("sel"));
   s.el.classList.add("sel");
   cur = s;
   $("npT").textContent = s.t; $("npA").textContent = s.a;
@@ -483,11 +530,27 @@ audio.addEventListener("error", async () => {   // enlace caducado: se pide otro
 function paintCover(s) {
   if (!s.el) return;
   const cv = s.el.querySelector(".cv");
-  if (s.cover) { cv.classList.remove("plain"); cv.style.backgroundImage = `url("${s.cover}")`; cv.innerHTML = ""; }
+  if (cv && s.cover) { cv.classList.remove("plain"); cv.style.backgroundImage = `url("${s.cover}")`; cv.innerHTML = ""; }
   if (s === cur && s.cover) lbl.style.backgroundImage = `url("${s.cover}")`;
 }
+const PLAYI = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+let un = 0;
 for (const s of SONGS) {
   const li = document.createElement("li");
+  if (s.side === "U") {
+    li.innerHTML = `<button class="pick" type="button"><span class="n">${String(++un).padStart(2, "0")}</span><span class="t2"></span>${PLAYI}</button>`;
+    li.querySelector(".t2").textContent = s.t;
+    s.el = li.querySelector(".pick");
+    s.el.setAttribute("aria-label", `Poner ${s.t}, del vinilo Ultraviolence`);
+    s.el.addEventListener("click", () => {
+      $("real").classList.add("on");
+      const top = deck.getBoundingClientRect().top;
+      if (top < -40 || top > innerHeight * .5) deck.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      choose(s);
+    });
+    $("listU").appendChild(li);
+    continue;
+  }
   li.innerHTML = `<button class="rec" type="button"><span class="sl"><span class="vy"></span><span class="cv plain"><b></b></span></span><span class="tt"></span><span class="ar"></span></button>`;
   li.querySelector("b").textContent = s.t;
   li.querySelector(".tt").textContent = s.t;
