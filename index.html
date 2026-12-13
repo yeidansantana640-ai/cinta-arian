@@ -218,6 +218,7 @@ body.opened .now { opacity: 1; transform: none; }
 .npT .c { display: inline-block; animation: char .9s var(--out) both; animation-delay: calc(var(--i) * 22ms); }
 @keyframes char { from { opacity: 0; filter: blur(8px); transform: translateY(40%); } }
 .npA { margin: 2px 0 0; font-size: 14px; color: var(--dim); display: flex; gap: 10px; align-items: baseline; }
+#npA { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .npA .tm { margin-left: auto; font: 11px var(--f-m); color: #8a7c70; letter-spacing: .05em; flex: none; }
 
 /* ---------- La nota ---------- */
@@ -235,52 +236,85 @@ body.opened .now { opacity: 1; transform: none; }
 .tracks button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(156,111,44,.45); background: rgba(255,255,255,.4); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); transition: background-color .2s, color .2s, transform .15s var(--out); }
 .tracks button:active { transform: scale(.97); }
 .tracks button[aria-pressed="true"] { background: var(--ink); color: var(--brass2); border-color: var(--ink); }
-/* ---------- El disco entero ---------- */
-.lp { position: relative; margin-top: 18px; padding: 20px 18px 8px; border-radius: 18px; overflow: hidden; isolation: isolate;
-  background: linear-gradient(180deg, rgba(34,24,19,.92), rgba(16,11,9,.96)); box-shadow: 0 30px 60px -30px rgba(0,0,0,.95), inset 0 0 0 1px rgba(214,169,92,.28), inset 0 1px 0 rgba(255,240,210,.08); }
-.lp[hidden] { display: none; }
-.lp-bg { position: absolute; inset: -30%; z-index: -1; background: var(--lc) center / cover; filter: blur(50px) saturate(1.4) brightness(.45); opacity: .55; }
-.lp-head { display: flex; gap: 18px; align-items: center; }
-.lp-art { position: relative; flex: none; width: 104px; height: 104px; margin-right: 30px; }
-.lp-cov { position: absolute; inset: 0; border-radius: 3px; background: var(--lc) center / cover, #2a1f1a; box-shadow: 0 14px 24px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.1); }
-.lp-cov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, rgba(255,255,255,.22), transparent 35%); }
-.lp-vin { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; border-radius: 50%; transform: translateX(34%); transition: transform 1s var(--out);
-  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #121212 0 1.6%, #212121 2.2% 3%);
-  box-shadow: 0 8px 18px -6px rgba(0,0,0,.9), 0 0 0 1px rgba(255,240,215,.1); }
-.lp-vin::before { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: var(--lc) center / cover; box-shadow: 0 0 0 1.5px rgba(214,169,92,.9); }
-.lp-vin::after { content: ""; position: absolute; inset: 47.5%; border-radius: 50%; background: #e9dfcf; }
-.lp.on .lp-vin { transform: translateX(42%); }
-.playing-now .lp.on .lp-vin { animation: spinX 2.2s linear infinite; }
-@keyframes spinX { from { transform: translateX(42%) rotate(0); } to { transform: translateX(42%) rotate(360deg); } }
-.lp-meta { min-width: 0; }
-.lp-meta .k { margin: 0; font: 9px var(--f-m); letter-spacing: .28em; text-transform: uppercase; }
-.lp-t { margin: 6px 0 0; font: 600 22px/1.1 var(--f-d); letter-spacing: -.015em; color: var(--paper); overflow-wrap: anywhere; }
-.lp-a { margin: 3px 0 0; font-size: 14px; color: #cdbda9; }
-.lp-n { margin: 6px 0 0; font: 10px var(--f-m); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-.lp-actions { display: flex; gap: 10px; margin-top: 18px; }
-.lp-play { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; font-size: 15px; }
-.lp-play svg { width: 16px; height: 16px; }
-.lp-more { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(214,169,92,.45); background: rgba(255,240,210,.04); color: var(--brass2); font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color .2s, transform .16s var(--out); }
-.lp-more:active { transform: scale(.97); }
-.lp-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--out); }
-.lp-more[aria-expanded="true"] svg { transform: rotate(180deg); }
-.tl-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--out); }
-.tl-wrap.open { grid-template-rows: 1fr; }
-.tracklist { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 0 10px; }
+/* ---------- El disco entero: su propia pantalla ---------- */
+.alb-btn { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font-weight: 700; font-size: 14px; transition: background-color .2s, transform .16s var(--out); }
+.alb-btn[hidden] { display: none; }
+.alb-btn:active { transform: scale(.96); }
+.alb-btn .mini-v { width: 32px; height: 32px; }
+.mini-v { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #141414 0 3%, #232323 4% 6%);
+  box-shadow: 0 4px 10px -3px rgba(0,0,0,.8), 0 0 0 1px rgba(255,240,215,.1); transition: box-shadow .3s; }
+.mini-v::before { content: ""; position: absolute; inset: 31%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(214,169,92,.8); }
+.mini-v::after { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: #e9dfcf; }
+.playing-now .alb-btn .mini-v, .playing-now .alv-bar .mini-v { animation: spin 1.8s linear infinite; }
+
+.alv { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0b0807; visibility: hidden; opacity: 0;
+  transition: opacity .55s ease, visibility 0s linear .6s; }
+.alv[hidden] { display: none; }
+.alv.open { visibility: visible; opacity: 1; transition: opacity .45s ease; }
+.alv-bg { position: absolute; inset: -20%; background: var(--lc) center / cover; filter: blur(60px) saturate(1.5) brightness(.42); transform: scale(1.15); transition: transform 1.6s var(--out); }
+.alv.open .alv-bg { transform: none; }
+.alv-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,8,7,.25), rgba(11,8,7,.75) 55%, #0b0807); }
+.alv-scroll { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.alv-in { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 20px 120px; }
+.alv-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 6px; margin-left: -6px; border: 0; border-radius: 999px; background: rgba(255,240,210,.06); color: var(--paper); font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color .2s, transform .16s var(--out); }
+.alv-back:active { transform: scale(.96); }
+.alv-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.alv-hero { text-align: center; padding-top: 14px; }
+.alv-art { position: relative; width: min(58vw, 250px); aspect-ratio: 1; margin: 8px auto 26px; transform: translateX(-12%); }
+.alv-cov { position: absolute; inset: 0; z-index: 1; border-radius: 4px; background: var(--lc) center / cover, #2a1f1a; box-shadow: 0 30px 50px -20px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.12); }
+.alv-cov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, rgba(255,255,255,.2), transparent 38%); }
+.alv-vin { position: absolute; top: 3%; left: 3%; width: 94%; height: 94%; border-radius: 50%; transform: translateX(0) rotate(0);
+  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #111 0 .8%, #1f1f1f 1.1% 1.5%);
+  box-shadow: 0 18px 30px -10px rgba(0,0,0,.9), 0 0 0 1px rgba(255,240,215,.1); }
+.alv-vin::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc) center / cover; box-shadow: 0 0 0 2px rgba(214,169,92,.9); }
+.alv-vin::after { content: ""; position: absolute; inset: 48%; border-radius: 50%; background: #e9dfcf; }
+.alv.open .alv-vin { animation: vinOut 1.4s var(--out) .35s both; }
+.playing-now .alv.open .alv-vin { animation: vinOut 1.4s var(--out) .35s both, vinSpin 2.4s linear 1.75s infinite; }
+@keyframes vinOut { from { transform: translateX(0) rotate(-40deg); } to { transform: translateX(30%) rotate(0); } }
+@keyframes vinSpin { from { transform: translateX(30%) rotate(0); } to { transform: translateX(30%) rotate(360deg); } }
+.alv.open .alv-cov { animation: covIn .9s var(--out) both; }
+@keyframes covIn { from { transform: scale(.86) translateY(16px); opacity: 0; filter: blur(8px); } }
+.alv-hero .k { margin: 0; font: 9px var(--f-m); letter-spacing: .3em; text-transform: uppercase; }
+.alv-t { margin: 8px 0 0; font: 600 clamp(26px, 7.5vw, 34px)/1.08 var(--f-d); letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+.alv-a { margin: 6px 0 0; font-size: 15px; color: #cdbda9; }
+.alv-n { margin: 8px 0 0; font: 10px var(--f-m); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.alv.open .alv-hero > :not(.alv-art) { animation: up .9s var(--out) both; }
+.alv.open .alv-hero > .k { animation-delay: .2s; } .alv.open .alv-t { animation-delay: .26s; } .alv.open .alv-a { animation-delay: .32s; } .alv.open .alv-n { animation-delay: .36s; } .alv.open .alv-play { animation-delay: .42s; }
+.alv-play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 300px); min-height: 52px; margin-top: 20px; font-size: 16px; }
+.alv-play svg { width: 16px; height: 16px; }
+.alv .tracklist { margin-top: 18px; }
+.alv.open .tracklist button { animation: row .7s var(--out) both; animation-delay: calc(min(var(--i), 12) * 30ms + 450ms); }
+.alv-bar { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 536px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 18px; overflow: hidden;
+  background: rgba(26,18,14,.78); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 20px 40px -16px rgba(0,0,0,.9), inset 0 0 0 1px rgba(214,169,92,.3);
+  transform: translateY(140%); transition: transform .7s var(--out); }
+.alv.open.has-cur .alv-bar { transform: none; transition-delay: .5s; }
+.alv-bar-m { flex: 1; min-width: 0; }
+.alv-bar-t { margin: 0; font: 600 15px/1.2 var(--f-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alv-bar-a { margin: 2px 0 0; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alv-bar-p { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: linear-gradient(180deg, var(--brass2), var(--brass)); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); transition: transform .16s var(--out); }
+.alv-bar-p:active { transform: scale(.92); }
+.alv-bar-p svg { width: 18px; height: 18px; }
+.alv-bar-prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, #9c6f2c, #fff2cc, #c99848); transform-origin: left; transform: scaleX(var(--p, 0)); }
+@media (min-width: 980px) {
+  .alv-in { max-width: 1080px; padding: 32px 48px 120px; display: grid; grid-template-columns: 380px minmax(0, 1fr); column-gap: 72px; align-items: start; }
+  .alv-back { grid-column: 1 / -1; justify-self: start; }
+  .alv-hero { position: sticky; top: 24px; padding-top: 30px; }
+  .alv-art { width: 300px; }
+  .alv .tracklist { margin-top: 30px; }
+  .alv-bar { max-width: 560px; }
+  .alb-btn:hover, .alv-back:hover { background: rgba(214,169,92,.14); }
+}
+.tracklist { list-style: none; margin: 0; padding: 0 0 10px; }
 .tracklist .side { display: flex; align-items: center; gap: 12px; padding: 18px 2px 8px; font: 9px var(--f-m); letter-spacing: .3em; text-transform: uppercase; color: var(--brass); }
 .tracklist .side::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214,169,92,.45), transparent); }
 .tracklist button { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 6px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left; color: var(--paper); transition: background-color .25s, transform .16s var(--out); }
-.tl-wrap.open .tracklist button { animation: row .7s var(--out) both; animation-delay: calc(var(--i) * 30ms + 120ms); }
 @keyframes row { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 .tracklist button:active { transform: scale(.985); background: rgba(255,240,210,.05); }
 .tracklist button::after { content: ""; position: absolute; left: 62px; right: 8px; bottom: 4px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9c6f2c, #fff2cc, #c99848); transform-origin: left; transform: scaleX(var(--p, 0)); opacity: 0; transition: opacity .3s; }
 .tracklist button[aria-current="true"] { background: linear-gradient(90deg, rgba(214,169,92,.14), rgba(214,169,92,.03)); box-shadow: inset 0 0 0 1px rgba(214,169,92,.25); }
 .tracklist button[aria-current="true"]::after { opacity: 1; }
-.tracklist .mini-v { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%;
-  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #141414 0 3%, #232323 4% 6%);
-  box-shadow: 0 4px 10px -3px rgba(0,0,0,.8), 0 0 0 1px rgba(255,240,215,.1); transition: box-shadow .3s; }
-.tracklist .mini-v::before { content: ""; position: absolute; inset: 31%; border-radius: 50%; background: var(--lc) center / cover; box-shadow: 0 0 0 1px rgba(214,169,92,.8); }
-.tracklist .mini-v::after { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: #e9dfcf; }
 .tracklist .mini-v i { position: absolute; right: -5px; bottom: -3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--night); font: 9px var(--f-m); font-style: normal; color: var(--dim); box-shadow: 0 0 0 1px rgba(214,169,92,.35); }
 .tracklist button[aria-current="true"] .mini-v { box-shadow: 0 0 0 2px var(--brass), 0 0 18px rgba(214,169,92,.55); }
 .tracklist button[aria-current="true"] .mini-v i { display: none; }
@@ -327,7 +361,6 @@ body.opened .now { opacity: 1; transform: none; }
   .tracklist button:hover { background: rgba(255,240,210,.05); }
   .tracklist button:hover .mini-v { transform: rotate(40deg); }
   .tracklist .mini-v { transition: box-shadow .3s, transform .6s var(--out); }
-  .lp-more:hover { background: rgba(214,169,92,.12); }
   .btn-gold:hover, .play:hover { filter: brightness(1.06); }
   .tabs button:hover { color: var(--paper); }
   .tabs button[aria-selected="true"]:hover { color: var(--ink); }
@@ -413,6 +446,7 @@ body.opened .now { opacity: 1; transform: none; }
       <p class="npT" id="npT">Elige un disco</p>
       <p class="npA"><span id="npA">Gira las fundas de la tapa y toca una</span><span class="tm" id="tm"></span></p>
     </div>
+    <button class="alb-btn" id="albBtn" type="button" aria-haspopup="dialog" aria-controls="album" hidden><span class="mini-v" aria-hidden="true"></span>Álbum</button>
   </section>
 
   <div class="rule" aria-hidden="true"></div>
@@ -430,30 +464,36 @@ body.opened .now { opacity: 1; transform: none; }
     <p class="fine" id="fine">Aquí suena un trocito de 30 segundos de cada una.</p>
   </article>
 
-  <section class="lp" id="album" aria-label="El disco entero" hidden>
-    <div class="lp-bg" aria-hidden="true"></div>
-    <div class="lp-head">
-      <div class="lp-art" aria-hidden="true"><span class="lp-vin"></span><span class="lp-cov"></span></div>
-      <div class="lp-meta">
-        <p class="k foil">El disco entero</p>
-        <h2 class="lp-t" id="alT"></h2>
-        <p class="lp-a" id="alA"></p>
-        <p class="lp-n" id="paN"></p>
-      </div>
-    </div>
-    <div class="lp-actions">
-      <button class="btn-gold lp-play" id="playAlbum" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="paTxt">Tocar álbum</span></button>
-      <button class="lp-more" id="moreAlbum" type="button" aria-expanded="false" aria-controls="tracklist"><span id="moreTxt">Ver canciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    </div>
-    <div class="tl-wrap" id="tlWrap"><ol class="tracklist" id="tracklist"></ol></div>
-  </section>
-
   <footer class="end">
     <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, <span class="foil">bandida</span>.</p>
     <small>Yeidan · 1920 km más cerca</small>
   </footer>
   </div>
 </main>
+
+<div class="alv" id="album" role="dialog" aria-modal="true" aria-labelledby="alT" hidden>
+  <div class="alv-bg" aria-hidden="true"></div>
+  <div class="alv-scroll" id="alvScroll">
+    <div class="alv-in">
+      <button class="alv-back" id="albClose" type="button" aria-label="Volver al tocadiscos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Tocadiscos</span></button>
+      <div class="alv-hero">
+        <div class="alv-art" aria-hidden="true"><span class="alv-vin"></span><span class="alv-cov"></span></div>
+        <p class="k foil">El disco entero</p>
+        <h2 class="alv-t" id="alT"></h2>
+        <p class="alv-a" id="alA"></p>
+        <p class="alv-n" id="paN"></p>
+        <button class="btn-gold alv-play" id="playAlbum" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>Tocar álbum</span></button>
+      </div>
+      <ol class="tracklist" id="tracklist"></ol>
+    </div>
+  </div>
+  <div class="alv-bar" id="alvBar">
+    <span class="mini-v" aria-hidden="true"></span>
+    <div class="alv-bar-m"><p class="alv-bar-t" id="barT"></p><p class="alv-bar-a" id="barA"></p></div>
+    <button class="alv-bar-p" id="barPlay" type="button" aria-label="Pausar o seguir"><svg viewBox="0 0 24 24" fill="currentColor" id="barIco"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <i class="alv-bar-prog" id="barProg"></i>
+  </div>
+</div>
 
 <script>
 const RECORDS = [{"tab": "V", "t": "Mystery of Love", "a": "Sufjan Stevens", "n": "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo.", "dz": 423589402, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Futile Devices (Doveman Remix)", "a": "Sufjan Stevens", "n": "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual.", "dz": 423589362, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Cannock Chase", "a": "Labi Siffre", "n": "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso.", "dz": 93329610, "cover": "https://cdn-images.dzcdn.net/images/cover/7c6b55e8f83276097d4d0727775cf890/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Como Un Pájaro", "a": "Silvana Estrada", "n": "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto».", "dz": 3348636891, "cover": "https://cdn-images.dzcdn.net/images/cover/8e9c7324ffebf6f038415f398e63998d/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Une Barque Sur L'océan", "a": "Maurice Ravel · André Laplante", "n": "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos.", "dz": 1426625, "cover": "https://cdn-images.dzcdn.net/images/cover/40ec22a79cbdfceb5f5ac42602e46a77/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Mrs Magic", "a": "Strawberry Guy", "n": "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia.", "dz": 1567152892, "cover": "https://cdn-images.dzcdn.net/images/cover/6ae0ef2a1a71dbc4ed15c25ca13773d5/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "All of Me Wants All of You", "a": "Sufjan Stevens", "n": "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas.", "dz": 96861534, "cover": "https://cdn-images.dzcdn.net/images/cover/122a6ace3852ad75a05aa435d17b38b3/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Lazy Calm", "a": "Cocteau Twins", "n": "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días.", "dz": 105427674, "cover": "https://cdn-images.dzcdn.net/images/cover/1380fbdb4294063da6532aa38fc07714/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Clair de Lune, L. 32", "a": "Claude Debussy · Martin Jones", "n": "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora.", "dz": 468264462, "cover": "https://cdn-images.dzcdn.net/images/cover/7955f16edf7e57a01b375e8cf6356106/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Those Years Are Over", "a": "The Sha La Das", "n": "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos.", "dz": 779454602, "cover": "https://cdn-images.dzcdn.net/images/cover/e57e258a4468ba92689ad229caa6933f/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Rosyln", "a": "Bon Iver, St. Vincent", "n": "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero.", "dz": 14616851, "cover": null}, {"tab": "V", "t": "Lady Love", "a": "Piero Piccioni", "n": "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist.", "dz": 71685004, "cover": "https://cdn-images.dzcdn.net/images/cover/0d10bebc4c3f16f7d4cbd445d94e99fc/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Easy Lovers", "a": "Piero Piccioni", "n": "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo.", "dz": 126494305, "cover": "https://cdn-images.dzcdn.net/images/cover/3f52cb14c03e3df2edfa3ece02bd4659/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Ladyfingers", "a": "Herb Alpert & The Tijuana Brass", "n": "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos.", "dz": 1064027142, "cover": "https://cdn-images.dzcdn.net/images/cover/75d378356e4a161557d6d21124b9e892/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Lujon", "a": "Henry Mancini", "n": "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también.", "dz": 66738710, "cover": "https://cdn-images.dzcdn.net/images/cover/0c743f694374046107877acef17185b6/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "L'amore dice ciao", "a": "Armando Trovajoli", "n": "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana».", "dz": 78821486, "cover": "https://cdn-images.dzcdn.net/images/cover/dbcfbe74f65aef39db25eea37a2239d4/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Wicked Game", "a": "Chris Isaak", "n": "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte.", "dz": 788457, "cover": "https://cdn-images.dzcdn.net/images/cover/294ee6ca1fce766b4e4e33799e18d231/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Far From Any Road", "a": "The Handsome Family", "n": "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero.", "dz": 134819392, "cover": "https://cdn-images.dzcdn.net/images/cover/2d131cfcaa950a96f29f36e9e030b3e2/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Paris Latino", "a": "Bandolero", "n": "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste.", "dz": 14750330, "cover": "https://cdn-images.dzcdn.net/images/cover/57bfed37f22ecfdb1189e2fe0390e471/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "deep in it", "a": "berlioz, Ted Jasper", "n": "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca.", "dz": 2168378347, "cover": "https://cdn-images.dzcdn.net/images/cover/0e017054f3d8a4f450b9db111a7d38e2/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Hey Lover", "a": "The Daughters Of Eve", "n": "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días.", "dz": 1243010502, "cover": "https://cdn-images.dzcdn.net/images/cover/9f1ce580d7dbe14fd6265b01cf3cedef/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Playground Love", "a": "Air, Gordon Tracks", "n": "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí».", "dz": 3354289351, "cover": "https://cdn-images.dzcdn.net/images/cover/7e6072c677326f29944415f6b7612f04/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Dream A Little Dream Of Me", "a": "The Mamas & The Papas", "n": "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio.", "dz": 538670442, "cover": "https://cdn-images.dzcdn.net/images/cover/ca96dd4e5a7e598625e23f55c7e60afa/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Love In Portofino", "a": "Dalida", "n": "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia.", "dz": 1582028, "cover": "https://cdn-images.dzcdn.net/images/cover/8efed3211cae2c6cab91932fade2d836/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Video Games", "a": "Lana Del Rey", "n": "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más.", "dz": 15425694, "cover": "https://cdn-images.dzcdn.net/images/cover/5b00b6bf2a353dc0bfd6ff6846708d0e/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Summertime Sadness", "a": "Lana Del Rey", "n": "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año.", "dz": 16149860, "cover": "https://cdn-images.dzcdn.net/images/cover/4c2c6143c3e83a01ea73517c57d1d138/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Ultraviolence", "a": "Lana Del Rey", "real": true, "album": [[79363285,"Cruel World",398],[79363287,"Ultraviolence",249],[79363289,"Shades Of Cool",340],[79363291,"Brooklyn Baby",349],[79363293,"West Coast",255],[79363295,"Sad Girl",317],[79363297,"Pretty When You Cry",232],[79363299,"Money Power Glory",268],[79363301,"Fucked My Way Up To The Top",210],[79363303,"Old Money",269],[79363305,"The Other Woman",178]], "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "tracks": [{"t": "Old Money", "dz": 79363303, "n": "Empieza por esta. Va de que, si te llaman, vas. Si me llamas tú, voy, aunque haya 1920 km en medio."}, {"t": "West Coast", "dz": 79363293, "n": "Para bailarla en tu cuarto, descalza, con tu tocadiscos nuevo sonando de verdad."}, {"t": "Shades Of Cool", "dz": 79363289, "n": "Para las noches de verano que todavía nos quedan por vivir juntos."}, {"t": "Brooklyn Baby", "dz": 79363291, "n": "Tu lado más tuyo: el de la música que no escucha nadie más y que a mí me encanta."}]}, {"tab": "N", "t": "Die With A Smile", "a": "Lady Gaga, Bruno Mars", "n": "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores.", "dz": 2947516331, "cover": "https://cdn-images.dzcdn.net/images/cover/4bd5903f4ce8f2601916bfadb44efe8a/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Her", "a": "La Fúmiga", "n": "La que mejor describe lo que somos tú y yo.", "dz": 3234564831, "cover": "https://cdn-images.dzcdn.net/images/cover/1015079da7b52ed4ce5be52e781d30f1/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Canciones de amor", "a": "El Scadarri, La Fúmiga", "n": "Otra que cuenta nuestra historia de principio a fin.", "dz": null, "cover": null}];
@@ -651,7 +691,7 @@ function build() {
 }
 function tapSleeve(i) {
   const d = wrapDist(i - pos), r = list()[i];
-  if (Math.abs(d) < .5) { albumMode = false; $("album").classList.remove("on"); put(r); } else rotateTo(Math.round(pos + d));
+  if (Math.abs(d) < .5) { albumMode = false; put(r); } else rotateTo(Math.round(pos + d));
 }
 function paintCover(r) {
   if (!r.el) return;
@@ -738,7 +778,7 @@ $("prev").addEventListener("click", () => items.length && rotateTo(Math.round(go
 $("next").addEventListener("click", () => items.length && rotateTo(Math.round(goal) + 1));
 // en el ordenador, las flechas del teclado también giran las fundas
 document.addEventListener("keydown", e => {
-  if (!opened || !items.length || e.target.closest && e.target.closest('[role="tab"], .tracks, .tracklist, #ring')) return;
+  if (!opened || !items.length || $("album").classList.contains("open") || e.target.closest && e.target.closest('[role="tab"], .tracks, .tracklist, #ring')) return;
   if (e.key === "ArrowRight") { rotateTo(Math.round(goal) + 1); e.preventDefault(); }
   if (e.key === "ArrowLeft") { rotateTo(Math.round(goal) - 1); e.preventDefault(); }
 });
@@ -874,14 +914,16 @@ function loadAlbum(r) {
 }
 function renderAlbum(r, p) {
   const box = $("album"), ol = $("tracklist");
+  const btn = $("albBtn");
   if (!r.album) {
-    box.hidden = true;
+    btn.hidden = true;
     if (r.album === undefined && r.albumId) loadAlbum(r).then(() => { if (cur && cur.rec === r && r.album) renderAlbum(r, cur); });
     return;
   }
-  const wasHidden = box.hidden;
-  box.hidden = false; box.classList.toggle("on", albumMode);
-  box.style.setProperty("--lc", r.cover ? `url("${r.cover}")` : "none");
+  if (btn.hidden) { btn.hidden = false; if (!reduce) btn.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: "cubic-bezier(.34,1.4,.64,1)" }); }
+  const lc = r.cover ? `url("${r.cover}")` : "none";
+  box.style.setProperty("--lc", lc); btn.style.setProperty("--lc", lc);
+  box.classList.add("has-cur"); syncBar();
   if (ol.dataset.rec !== r.t) {
     ol.dataset.rec = r.t; ol.innerHTML = "";
     // "(Original Motion Picture Soundtrack)" y similares, en pequeño debajo
@@ -890,7 +932,6 @@ function renderAlbum(r, p) {
     $("alA").textContent = (r.albumArtist || r.a) + (m ? " · " + m[2].replace(/Original Motion Picture Soundtrack/i, "Banda sonora") : "");
     const mins = Math.round(r.album.reduce((s, t) => s + (t.dur || 0), 0) / 60);
     $("paN").textContent = `${r.album.length} canciones · ${mins} min`;
-    setOpen(false);
     let side = "";
     r.album.forEach((t, i) => {
       if (t.side !== side) { side = t.side; const li = document.createElement("li"); li.className = "side"; li.textContent = "Cara " + side; ol.appendChild(li); }
@@ -900,25 +941,48 @@ function renderAlbum(r, p) {
       b.querySelector(".tt").textContent = t.t;
       if (t === r || (r.tracks && r.tracks.includes(t))) b.querySelector(".tt").insertAdjacentHTML("beforeend", "<em>Elegida para ti</em>");
       b.setAttribute("aria-label", `${t.no}. ${t.t}`);
-      b.addEventListener("click", () => { albumMode = true; box.classList.add("on"); put(r, t); });
+      b.addEventListener("click", () => { albumMode = true; put(r, t); });
       t.row = b; li.appendChild(b); ol.appendChild(li);
     });
-    if (wasHidden && !reduce) box.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 800, easing: "cubic-bezier(.23,1,.32,1)" });
   }
   r.album.forEach(t => { if (t.row) { t.row.setAttribute("aria-current", t === p); if (t !== p) t.row.style.setProperty("--p", 0); } });
 }
-function setOpen(open) {
-  $("tlWrap").classList.toggle("open", open);
-  $("moreAlbum").setAttribute("aria-expanded", open);
-  $("moreTxt").textContent = open ? "Ocultar" : "Ver canciones";
+// abrir y cerrar la pantalla del disco
+let lastFocus = null;
+function openAlbum() {
+  const r = cur && cur.rec, box = $("album");
+  if (!r || !r.album) return;
+  lastFocus = document.activeElement;
+  box.hidden = false; void box.offsetWidth; box.classList.add("open");
+  document.body.classList.add("lock");
+  $("alvScroll").scrollTop = 0;
+  setTimeout(() => { $("albClose").focus({ preventScroll: true }); }, reduce ? 0 : 700);
+  history.pushState({ album: 1 }, "");
 }
-$("moreAlbum").addEventListener("click", () => setOpen(!$("tlWrap").classList.contains("open")));
+function closeAlbum(fromHistory) {
+  const box = $("album");
+  if (!box.classList.contains("open")) return;
+  box.classList.remove("open"); document.body.classList.remove("lock");
+  setTimeout(() => { if (!box.classList.contains("open")) box.hidden = true; }, reduce ? 0 : 600);
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+  if (!fromHistory && history.state && history.state.album) history.back();
+}
+$("albBtn").addEventListener("click", openAlbum);
+$("albClose").addEventListener("click", () => closeAlbum());
+addEventListener("popstate", () => closeAlbum(true));
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeAlbum(); });
 $("playAlbum").addEventListener("click", () => {
   const r = cur && cur.rec;
   if (!r || !r.album) return;
-  setOpen(true); albumMode = true; $("album").classList.add("on");
-  put(r, r.album[0]);
+  albumMode = true; put(r, r.album[0]);
 });
+$("barPlay").addEventListener("click", toggle);
+function syncBar() {
+  if (!cur) return;
+  $("barT").textContent = cur.t; $("barA").textContent = cur.a;
+  $("alvBar").style.setProperty("--lc", cur.rec.cover ? `url("${cur.rec.cover}")` : "none");
+  $("barIco").innerHTML = state === "playing" ? ICON_PAUSE : ICON_PLAY;
+}
 function renderTracks(r, p) {
   renderAlbum(r, p);
   const box = $("tracks");
@@ -927,7 +991,7 @@ function renderTracks(r, p) {
   r.tracks.forEach(t => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = t.t;
     b.setAttribute("aria-pressed", t === p);
-    b.addEventListener("click", () => { albumMode = false; $("album").classList.remove("on"); put(r, t); });
+    b.addEventListener("click", () => { albumMode = false; put(r, t); });
     box.appendChild(b);
   });
 }
@@ -947,7 +1011,7 @@ function toggle() {
   motor(true);
   setTimeout(start, reduce ? 0 : 350);
 }
-function setIcon(on) { ico.innerHTML = on ? ICON_PAUSE : ICON_PLAY; playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir"); }
+function setIcon(on) { ico.innerHTML = on ? ICON_PAUSE : ICON_PLAY; $("barIco").innerHTML = ico.innerHTML; playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir"); }
 const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:30";
 const ringProg = $("ringProg");
 function progress() {
@@ -955,6 +1019,7 @@ function progress() {
   ringProg.style.strokeDashoffset = (100 * (1 - Math.min(1, c / d))).toFixed(2);
   if (cur && cur.preview) $("tm").textContent = fmt(c) + " / " + fmt(d);
   if (cur && cur.row) cur.row.style.setProperty("--p", Math.min(1, c / d).toFixed(3));
+  $("alvBar").style.setProperty("--p", Math.min(1, c / d).toFixed(3));
 }
 playBtn.addEventListener("click", toggle);
 $("hitDisc").addEventListener("click", toggle);
