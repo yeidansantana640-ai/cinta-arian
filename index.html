@@ -216,20 +216,42 @@ body.opened .after:nth-of-type(2) { transition-delay: .08s; }
 .bar i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass2)); transform-origin: left; transform: scaleX(0); }
 
 /* ---------- Rueda de discos ---------- */
-.wheel { position: relative; margin-top: 30px; }
-.ring { position: relative; height: calc(min(46vw, 210px) * 1.22); perspective: 1100px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.wheel { position: relative; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 1.4s var(--move); }
+.wheel .wi { min-height: 0; }
+body:not(.opened) .wheel { grid-template-rows: 0fr; }
+body:not(.opened) .wheel .wi { overflow: hidden; }
+.rail { /* la barra de latón de la que cuelgan */
+  position: absolute; left: -2%; right: -2%; top: 6px; height: 5px; border-radius: 3px; z-index: 0;
+  background: linear-gradient(180deg, #f6dea4, #b88a3d 55%, #6e4f1f); box-shadow: 0 6px 10px -4px rgba(0,0,0,.8);
+}
+.ring { --s: min(38vw, 176px); position: relative; height: calc(var(--s) * 1.52); perspective: 1100px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .ring.drag { cursor: grabbing; }
 .sl {
-  --s: min(46vw, 210px); position: absolute; left: 50%; top: 14%; width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2);
+  position: absolute; left: 50%; top: calc(var(--s) * .3); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2);
   transform-style: preserve-3d; will-change: transform, opacity; border: 0; padding: 0; background: none; cursor: inherit;
+}
+.sl .hg { position: absolute; inset: 0; transform-origin: 50% calc(var(--s) * -.28); animation: sway 5.5s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+@keyframes sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+.sl .hg::before { /* el hilo */
+  content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: calc(var(--s) * .28); margin-left: -.5px;
+  background: linear-gradient(180deg, rgba(240,220,180,.25), rgba(240,220,180,.75));
+}
+.sl .hg::after { /* la pinza */
+  content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 16px; margin-left: -6px; border-radius: 2px; z-index: 3;
+  background: linear-gradient(90deg, #c9b79c, #efe4d1 45%, #b9a585); box-shadow: 0 2px 3px rgba(0,0,0,.5);
 }
 .sl .vy {
   position: absolute; left: 4%; top: 2%; width: 92%; height: 92%; border-radius: 50%;
-  background: radial-gradient(circle, var(--lc, var(--brass)) 0 17%, #0c0c0c 17.5% 19%, transparent 19.5%), repeating-radial-gradient(circle, #141414 0 1%, #1d1d1d 1.25% 1.7%);
+  background: radial-gradient(circle closest-side, transparent 0 34%, #0c0c0c 35% 37%, transparent 38% 97%, #050505 98%), repeating-radial-gradient(circle closest-side, #141414 0 1.4%, #1e1e1e 1.8% 2.4%);
   box-shadow: 0 0 0 1px rgba(0,0,0,.6);
-  transform: translateY(calc(var(--f, 0) * -21%)); transition: transform .5s var(--out);
+  transform: translateY(calc(var(--f, 0) * 24%)); transition: transform .5s var(--out);
 }
-.sl.out .vy { transform: translateY(-21%) scale(.92); opacity: 0; transition: transform .3s var(--out), opacity .2s; }
+.sl .vy::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.sl .vy::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 160deg, transparent 0 8%, rgba(255,240,215,.22) 14%, transparent 20% 52%, rgba(255,240,215,.14) 60%, transparent 66%);
+  -webkit-mask: radial-gradient(circle, transparent 0 20%, #000 21%); mask: radial-gradient(circle, transparent 0 20%, #000 21%); }
+.sl .vy { box-shadow: 0 0 0 1px rgba(255,240,215,.14), 0 10px 18px -6px rgba(0,0,0,.9); }
+.sl.out .vy { transform: translateY(30%); opacity: 0; transition: transform .3s var(--out), opacity .2s; }
 .sl .cv {
   position: absolute; inset: 0; border-radius: 4px; overflow: hidden; background: #2a1f1a center / cover no-repeat;
   box-shadow: 0 22px 30px -16px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.07);
@@ -244,7 +266,7 @@ body.opened .after:nth-of-type(2) { transition-delay: .08s; }
 .sl .eq i { width: 3px; height: 100%; background: var(--brass2); transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
 .sl .eq i:nth-child(2) { animation-delay: -.35s; } .sl .eq i:nth-child(3) { animation-delay: -.7s; }
 @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-.cap { text-align: center; margin-top: 4px; min-height: 64px; }
+.cap { text-align: center; margin-top: 0; min-height: 56px; }
 .cap .t { margin: 0; font: 800 22px/1.2 var(--f-d); letter-spacing: -.01em; transition: opacity .25s; }
 .cap .a { margin: 2px 0 0; color: var(--dim); transition: opacity .25s; }
 .cap.fade .t, .cap.fade .a { opacity: 0; }
@@ -297,9 +319,9 @@ body.opened .after:nth-of-type(2) { transition-delay: .08s; }
 .end small { display: block; margin-top: 12px; font: 11px var(--f-m); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
 
 .fly { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, var(--lc, var(--brass)) 0 17%, #0c0c0c 17.5% 19%, transparent 19.5%), repeating-radial-gradient(circle, #141414 0 .6%, #1d1d1d .8% 1.1%);
+  background: radial-gradient(circle closest-side, transparent 0 34%, #0c0c0c 35% 37%, transparent 38% 97%, #050505 98%), repeating-radial-gradient(circle closest-side, #141414 0 .9%, #1e1e1e 1.2% 1.6%);
   box-shadow: 0 18px 30px rgba(0,0,0,.6); }
-.fly::after { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; }
+.fly::after { content: ""; position: absolute; inset: 33%; box-shadow: 0 0 0 1px rgba(0,0,0,.4); border-radius: 50%; background: var(--lc, var(--brass)) center / cover; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
@@ -320,6 +342,18 @@ body.opened .after:nth-of-type(2) { transition-delay: .08s; }
     <button role="tab" id="tab1" aria-selected="false" aria-controls="rueda" tabindex="-1">Canarias</button>
     <button role="tab" id="tab2" aria-selected="false" aria-controls="rueda" tabindex="-1">Nuestras</button>
   </div>
+
+  <section class="wheel" id="rueda" role="tabpanel" aria-labelledby="tab0" aria-roledescription="rueda de discos">
+    <div class="wi">
+    <div class="ring" id="ring"><span class="rail" aria-hidden="true"></span></div>
+    <div class="cap" id="cap" aria-live="polite"><p class="t" id="capT"></p><p class="a" id="capA"></p></div>
+    <div class="nav">
+      <button id="prev" aria-label="Disco anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="put" id="put"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Ponerlo</button>
+      <button id="next" aria-label="Disco siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    </div>
+  </section>
 
   <section class="unit stage intro" id="unit" aria-label="Tocadiscos">
     <div class="box" id="box">
@@ -401,16 +435,6 @@ body.opened .after:nth-of-type(2) { transition-delay: .08s; }
     </div>
   </section>
 
-  <section class="wheel after" id="rueda" role="tabpanel" aria-labelledby="tab0" aria-roledescription="rueda de discos">
-    <div class="ring" id="ring"></div>
-    <div class="cap" id="cap" aria-live="polite"><p class="t" id="capT"></p><p class="a" id="capA"></p></div>
-    <div class="nav">
-      <button id="prev" aria-label="Disco anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="put" id="put"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Ponerlo</button>
-      <button id="next" aria-label="Disco siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <p class="hint">Desliza para girar · toca el de delante</p>
-  </section>
 
   <article class="liner after" aria-live="polite">
     <p class="q wait" id="note">Saca cualquiera. Cada funda trae dentro algo que quería decirte.</p>
@@ -575,7 +599,8 @@ function build() {
   list().forEach((r, i) => {
     const b = document.createElement("button");
     b.className = "sl"; b.type = "button"; b.tabIndex = -1;
-    b.innerHTML = `<span class="vy"></span><span class="cv plain"><em></em></span>${r.real ? '<span class="real">Vinilo de verdad</span>' : ""}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    b.innerHTML = `<span class="hg"><span class="vy"></span><span class="cv plain"><em></em></span>${r.real ? '<span class="real">Vinilo de verdad</span>' : ""}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
+    b.style.setProperty("--dl", (-(i * 1.7) % 5.5).toFixed(2) + "s");
     b.querySelector("em").textContent = r.t;
     b.setAttribute("aria-label", `${r.t}, de ${r.a}`);
     r.el = b; paintCover(r);
@@ -689,7 +714,7 @@ tabBtns.forEach((b, i) => {
 
 // ================= Poner un disco =================
 function flyFromSleeve(r) {
-  // el vinilo sale de la funda y vuela hasta el plato (que se ve inclinado: aterriza achatándose)
+  // el vinilo se desliza fuera de la funda colgada y baja despacio, flotando, hasta posarse en el plato
   if (reduce || !r.el) return Promise.resolve();
   const from = r.el.querySelector(".vy").getBoundingClientRect(), to = disc.getBoundingClientRect();
   if (!from.width || to.bottom < 0 || to.top > innerHeight) return Promise.resolve();
@@ -700,11 +725,11 @@ function flyFromSleeve(r) {
   document.body.appendChild(f);
   const s0 = from.width / D, fx = from.left + from.width / 2 - cx, fy = from.top + from.height / 2 - cy;
   const an = f.animate([
-    { transform: `translate(${fx}px, ${fy}px) scale(${s0})` },
-    { transform: `translate(${fx}px, ${fy - from.height * .5}px) scale(${s0 * 1.05}) rotate(30deg)`, offset: .25 },
-    { transform: `translate(0, ${-D * .28}px) scale(1.06, ${1.06 * (flat + (1 - flat) * .5)}) rotate(200deg)`, offset: .78 },
-    { transform: `translate(0, 0) scale(1, ${flat}) rotate(250deg)` }
-  ], { duration: 1100, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" });
+    { transform: `translate(${fx}px, ${fy}px) scale(${s0})`, easing: "cubic-bezier(.45,0,.2,1)" },
+    { transform: `translate(${fx}px, ${fy + from.height * .45}px) scale(${s0})`, offset: .2, easing: "cubic-bezier(.45,0,.35,1)" },
+    { transform: `translate(${fx * .15}px, ${-D * .12}px) scale(1.02, ${1.02 * (flat + (1 - flat) * .3)}) rotate(50deg)`, offset: .82, easing: "cubic-bezier(.25,.6,.3,1)" },
+    { transform: `translate(0, 0) scale(1, ${flat}) rotate(70deg)` }
+  ], { duration: 2600, fill: "forwards" });
   return an.finished.then(() => f.remove()).catch(() => f.remove());
 }
 async function put(r, track) {
