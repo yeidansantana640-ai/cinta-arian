@@ -234,31 +234,61 @@ body.opened .now { opacity: 1; transform: none; }
 .tracks button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(156,111,44,.45); background: rgba(255,255,255,.4); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); transition: background-color .2s, color .2s, transform .15s var(--out); }
 .tracks button:active { transform: scale(.97); }
 .tracks button[aria-pressed="true"] { background: var(--ink); color: var(--brass2); border-color: var(--ink); }
-.album { margin-top: 18px; }
-.album[hidden], .tracklist[hidden] { display: none; }
-.play-album { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 18px 0 10px; border-radius: 14px; font-size: 16px; text-align: left; }
-.play-album #paTxt { white-space: nowrap; }
-.play-album small { margin-left: auto; white-space: nowrap; font: 10px var(--f-m); letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-.mini-v { flex: none; width: 36px; height: 36px; border-radius: 50%; position: relative;
-  background: radial-gradient(circle closest-side, transparent 0 33%, #0a0a0a 34% 36%, transparent 37% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #141414 0 3%, #232323 4% 6%);
-  box-shadow: 0 3px 6px -2px rgba(0,0,0,.6), 0 0 0 1px rgba(156,111,44,.35); }
-.mini-v::before { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(214,169,92,.9); }
-.mini-v::after { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: #efe5d3; }
-.tracklist { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid rgba(156,111,44,.3); }
-.tracklist .side { padding: 14px 4px 6px; font: 10px var(--f-m); letter-spacing: .26em; text-transform: uppercase; color: #9c6f2c; }
-.tracklist button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px 4px; border: 0; border-bottom: 1px solid rgba(156,111,44,.16); background: none; cursor: pointer; text-align: left; color: var(--ink); border-radius: 0;
-  animation: row .6s var(--out) both; animation-delay: calc(var(--i) * 35ms); transition: background-color .2s; }
-@keyframes row { from { opacity: 0; transform: translateY(8px); } }
-.tracklist button:active { background: rgba(156,111,44,.1); }
-.tracklist .no { width: 20px; font: 11px var(--f-m); color: #8a7462; text-align: right; flex: none; }
-.tracklist .tt { flex: 1; min-width: 0; font: 600 16px/1.25 var(--f-d); }
-.tracklist .tt em { display: block; font: italic 400 12px var(--f-b); color: #9c6f2c; }
-.tracklist .du { font: 11px var(--f-m); color: #8a7462; flex: none; }
-.tracklist .mini-v { width: 34px; height: 34px; transition: transform .5s var(--spring); }
-.tracklist button[aria-current="true"] .tt { color: #7a531c; }
-.tracklist button[aria-current="true"] .mini-v { box-shadow: 0 0 0 2px var(--brass), 0 0 14px rgba(214,169,92,.6); }
+/* ---------- El disco entero ---------- */
+.lp { position: relative; margin-top: 18px; padding: 20px 18px 8px; border-radius: 18px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, rgba(34,24,19,.92), rgba(16,11,9,.96)); box-shadow: 0 30px 60px -30px rgba(0,0,0,.95), inset 0 0 0 1px rgba(214,169,92,.28), inset 0 1px 0 rgba(255,240,210,.08); }
+.lp[hidden] { display: none; }
+.lp-bg { position: absolute; inset: -30%; z-index: -1; background: var(--lc) center / cover; filter: blur(50px) saturate(1.4) brightness(.45); opacity: .55; }
+.lp-head { display: flex; gap: 18px; align-items: center; }
+.lp-art { position: relative; flex: none; width: 104px; height: 104px; margin-right: 30px; }
+.lp-cov { position: absolute; inset: 0; border-radius: 3px; background: var(--lc) center / cover, #2a1f1a; box-shadow: 0 14px 24px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.1); }
+.lp-cov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, rgba(255,255,255,.22), transparent 35%); }
+.lp-vin { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; border-radius: 50%; transform: translateX(34%); transition: transform 1s var(--out);
+  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #121212 0 1.6%, #212121 2.2% 3%);
+  box-shadow: 0 8px 18px -6px rgba(0,0,0,.9), 0 0 0 1px rgba(255,240,215,.1); }
+.lp-vin::before { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: var(--lc) center / cover; box-shadow: 0 0 0 1.5px rgba(214,169,92,.9); }
+.lp-vin::after { content: ""; position: absolute; inset: 47.5%; border-radius: 50%; background: #e9dfcf; }
+.lp.on .lp-vin { transform: translateX(42%); }
+.playing-now .lp.on .lp-vin { animation: spinX 2.2s linear infinite; }
+@keyframes spinX { from { transform: translateX(42%) rotate(0); } to { transform: translateX(42%) rotate(360deg); } }
+.lp-meta { min-width: 0; }
+.lp-meta .k { margin: 0; font: 9px var(--f-m); letter-spacing: .28em; text-transform: uppercase; }
+.lp-t { margin: 6px 0 0; font: 600 22px/1.1 var(--f-d); letter-spacing: -.015em; color: var(--paper); overflow-wrap: anywhere; }
+.lp-a { margin: 3px 0 0; font-size: 14px; color: #cdbda9; }
+.lp-n { margin: 6px 0 0; font: 10px var(--f-m); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.lp-actions { display: flex; gap: 10px; margin-top: 18px; }
+.lp-play { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; font-size: 15px; }
+.lp-play svg { width: 16px; height: 16px; }
+.lp-more { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(214,169,92,.45); background: rgba(255,240,210,.04); color: var(--brass2); font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color .2s, transform .16s var(--out); }
+.lp-more:active { transform: scale(.97); }
+.lp-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--out); }
+.lp-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tl-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--out); }
+.tl-wrap.open { grid-template-rows: 1fr; }
+.tracklist { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 0 10px; }
+.tracklist .side { display: flex; align-items: center; gap: 12px; padding: 18px 2px 8px; font: 9px var(--f-m); letter-spacing: .3em; text-transform: uppercase; color: var(--brass); }
+.tracklist .side::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214,169,92,.45), transparent); }
+.tracklist button { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 6px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left; color: var(--paper); transition: background-color .25s, transform .16s var(--out); }
+.tl-wrap.open .tracklist button { animation: row .7s var(--out) both; animation-delay: calc(var(--i) * 30ms + 120ms); }
+@keyframes row { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.tracklist button:active { transform: scale(.985); background: rgba(255,240,210,.05); }
+.tracklist button::after { content: ""; position: absolute; left: 62px; right: 8px; bottom: 4px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #9c6f2c, #fff2cc, #c99848); transform-origin: left; transform: scaleX(var(--p, 0)); opacity: 0; transition: opacity .3s; }
+.tracklist button[aria-current="true"] { background: linear-gradient(90deg, rgba(214,169,92,.14), rgba(214,169,92,.03)); box-shadow: inset 0 0 0 1px rgba(214,169,92,.25); }
+.tracklist button[aria-current="true"]::after { opacity: 1; }
+.tracklist .mini-v { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #141414 0 3%, #232323 4% 6%);
+  box-shadow: 0 4px 10px -3px rgba(0,0,0,.8), 0 0 0 1px rgba(255,240,215,.1); transition: box-shadow .3s; }
+.tracklist .mini-v::before { content: ""; position: absolute; inset: 31%; border-radius: 50%; background: var(--lc) center / cover; box-shadow: 0 0 0 1px rgba(214,169,92,.8); }
+.tracklist .mini-v::after { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: #e9dfcf; }
+.tracklist .mini-v i { position: absolute; right: -5px; bottom: -3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--night); font: 9px var(--f-m); font-style: normal; color: var(--dim); box-shadow: 0 0 0 1px rgba(214,169,92,.35); }
+.tracklist button[aria-current="true"] .mini-v { box-shadow: 0 0 0 2px var(--brass), 0 0 18px rgba(214,169,92,.55); }
+.tracklist button[aria-current="true"] .mini-v i { display: none; }
 .playing-now .tracklist button[aria-current="true"] .mini-v { animation: spin 1.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.tracklist .tt { flex: 1; min-width: 0; font: 600 16px/1.25 var(--f-d); letter-spacing: -.005em; }
+.tracklist button[aria-current="true"] .tt { background: var(--foil); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: foil 6s ease-in-out infinite; }
+.tracklist .tt em { display: block; margin-top: 2px; font: italic 400 12px var(--f-d); color: var(--brass); -webkit-text-fill-color: var(--brass); }
+.tracklist .du { flex: none; font: 11px var(--f-m); color: #8a7c70; }
 .liner .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .sig { font: italic 600 18px var(--f-d); color: #5e5045; }
 .spot { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #1a1412; color: #f1e7d6; text-decoration: none; font-weight: 700; font-size: 14px; transition: transform .16s var(--out); }
@@ -351,12 +381,6 @@ body.opened .now { opacity: 1; transform: none; }
     <p class="k">Dentro de la funda</p>
     <p class="q" id="note">Cada disco trae una nota mía. Pon uno y léela mientras suena.</p>
     <div class="tracks" id="tracks" hidden></div>
-    <div class="album" id="album" hidden>
-      <button class="btn-gold play-album" id="playAlbum" type="button" aria-expanded="false" aria-controls="tracklist">
-        <span class="mini-v" aria-hidden="true"></span><span id="paTxt">Tocar álbum entero</span><small id="paN"></small>
-      </button>
-      <ol class="tracklist" id="tracklist" hidden></ol>
-    </div>
     <div class="row">
       <span class="sig">— Yeidan</span>
       <a class="spot" id="spot" href="#" target="_blank" rel="noopener" hidden>
@@ -366,6 +390,24 @@ body.opened .now { opacity: 1; transform: none; }
     </div>
     <p class="fine" id="fine">Aquí suena un trocito de 30 segundos de cada una.</p>
   </article>
+
+  <section class="lp" id="album" aria-label="El disco entero" hidden>
+    <div class="lp-bg" aria-hidden="true"></div>
+    <div class="lp-head">
+      <div class="lp-art" aria-hidden="true"><span class="lp-vin"></span><span class="lp-cov"></span></div>
+      <div class="lp-meta">
+        <p class="k foil">El disco entero</p>
+        <h2 class="lp-t" id="alT"></h2>
+        <p class="lp-a" id="alA"></p>
+        <p class="lp-n" id="paN"></p>
+      </div>
+    </div>
+    <div class="lp-actions">
+      <button class="btn-gold lp-play" id="playAlbum" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="paTxt">Tocar álbum</span></button>
+      <button class="lp-more" id="moreAlbum" type="button" aria-expanded="false" aria-controls="tracklist"><span id="moreTxt">Ver canciones</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    </div>
+    <div class="tl-wrap" id="tlWrap"><ol class="tracklist" id="tracklist"></ol></div>
+  </section>
 
   <footer class="end">
     <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, <span class="foil">bandida</span>.</p>
@@ -458,6 +500,7 @@ async function refresh() {
   fetchedAt = Date.now();
   await Promise.all(PLAYABLES.filter(p => p.dz).map(p => jsonp("https://api.deezer.com/track/" + p.dz).then(d => {
     p.preview = d.preview || null;
+    if (p === p.rec && d.album && d.album.id && !p.rec.album) p.rec.albumId = d.album.id;
     const c = d.album && (d.album.cover_big || d.album.cover_medium);
     if (c && !p.rec.cover) { p.rec.cover = c; paintCover(p.rec); }
   }).catch(() => {})));
@@ -568,7 +611,7 @@ function build() {
 }
 function tapSleeve(i) {
   const d = wrapDist(i - pos), r = list()[i];
-  if (Math.abs(d) < .5) { albumMode = false; put(r); } else rotateTo(Math.round(pos + d));
+  if (Math.abs(d) < .5) { albumMode = false; $("album").classList.remove("on"); put(r); } else rotateTo(Math.round(pos + d));
 }
 function paintCover(r) {
   if (!r.el) return;
@@ -764,34 +807,69 @@ async function put(r, track) {
 }
 let albumMode = false;
 const fmtDur = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+// el disco entero de cada canción, pedido a Deezer la primera vez que se pone
+function loadAlbum(r) {
+  if (r.album !== undefined || !r.albumId) return Promise.resolve();
+  if (r.albumP) return r.albumP;
+  return r.albumP = jsonp("https://api.deezer.com/album/" + r.albumId).then(d => {
+    const list = (d.tracks && d.tracks.data || []).filter(t => t.readable !== false);
+    if (list.length < 3) { r.album = null; return; }
+    r.albumTitle = d.title; r.albumArtist = d.artist && d.artist.name;
+    const half = Math.ceil(list.length / 2);
+    r.album = list.map((t, i) => {
+      const side = i < half ? "A" : "B";
+      if (t.id === r.dz) { Object.assign(r, { no: i + 1, side, dur: t.duration }); return r; }
+      return { t: t.title_short || t.title, dz: t.id, dur: t.duration, preview: t.preview || null, no: i + 1, side, rec: r, a: (t.artist && t.artist.name) || r.a,
+        n: `Canción ${i + 1} de «${d.title}», el disco de donde sale la que te elegí. Por si te apetece seguir escuchando.` };
+    });
+  }).catch(() => { r.albumP = null; });
+}
 function renderAlbum(r, p) {
   const box = $("album"), ol = $("tracklist");
-  if (!r.album) { box.hidden = true; ol.innerHTML = ""; return; }
-  box.hidden = false;
-  box.style.setProperty("--lc", r.cover ? `url("${r.cover}")` : "");
-  $("paN").textContent = r.album.length + " canciones";
+  if (!r.album) {
+    box.hidden = true;
+    if (r.album === undefined && r.albumId) loadAlbum(r).then(() => { if (cur && cur.rec === r && r.album) renderAlbum(r, cur); });
+    return;
+  }
+  const wasHidden = box.hidden;
+  box.hidden = false; box.classList.toggle("on", albumMode);
+  box.style.setProperty("--lc", r.cover ? `url("${r.cover}")` : "none");
   if (ol.dataset.rec !== r.t) {
     ol.dataset.rec = r.t; ol.innerHTML = "";
+    // "(Original Motion Picture Soundtrack)" y similares, en pequeño debajo
+    const full = r.albumTitle || r.t, m = full.match(/^(.*?)\s*[\(\[](.+)[\)\]]$/);
+    $("alT").textContent = m ? m[1] : full;
+    $("alA").textContent = (r.albumArtist || r.a) + (m ? " · " + m[2].replace(/Original Motion Picture Soundtrack/i, "Banda sonora") : "");
+    const mins = Math.round(r.album.reduce((s, t) => s + (t.dur || 0), 0) / 60);
+    $("paN").textContent = `${r.album.length} canciones · ${mins} min`;
+    setOpen(false);
     let side = "";
     r.album.forEach((t, i) => {
       if (t.side !== side) { side = t.side; const li = document.createElement("li"); li.className = "side"; li.textContent = "Cara " + side; ol.appendChild(li); }
       const li = document.createElement("li"), b = document.createElement("button");
       b.type = "button"; b.style.setProperty("--i", i);
-      b.innerHTML = `<span class="no">${t.no}</span><span class="mini-v" aria-hidden="true"></span><span class="tt"></span><span class="du">${fmtDur(t.dur)}</span>`;
+      b.innerHTML = `<span class="mini-v" aria-hidden="true"><i>${t.no}</i></span><span class="tt"></span><span class="du">${t.dur ? fmtDur(t.dur) : ""}</span>`;
       b.querySelector(".tt").textContent = t.t;
-      if (r.tracks && r.tracks.includes(t)) b.querySelector(".tt").insertAdjacentHTML("beforeend", "<em>Elegida para ti</em>");
-      b.addEventListener("click", () => { albumMode = true; put(r, t); });
+      if (t === r || (r.tracks && r.tracks.includes(t))) b.querySelector(".tt").insertAdjacentHTML("beforeend", "<em>Elegida para ti</em>");
+      b.setAttribute("aria-label", `${t.no}. ${t.t}`);
+      b.addEventListener("click", () => { albumMode = true; box.classList.add("on"); put(r, t); });
       t.row = b; li.appendChild(b); ol.appendChild(li);
     });
+    if (wasHidden && !reduce) box.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 800, easing: "cubic-bezier(.23,1,.32,1)" });
   }
-  r.album.forEach(t => t.row && t.row.setAttribute("aria-current", t === p));
+  r.album.forEach(t => { if (t.row) { t.row.setAttribute("aria-current", t === p); if (t !== p) t.row.style.setProperty("--p", 0); } });
 }
+function setOpen(open) {
+  $("tlWrap").classList.toggle("open", open);
+  $("moreAlbum").setAttribute("aria-expanded", open);
+  $("moreTxt").textContent = open ? "Ocultar" : "Ver canciones";
+}
+$("moreAlbum").addEventListener("click", () => setOpen(!$("tlWrap").classList.contains("open")));
 $("playAlbum").addEventListener("click", () => {
-  const r = cur && cur.rec, ol = $("tracklist"), open = ol.hidden;
+  const r = cur && cur.rec;
   if (!r || !r.album) return;
-  ol.hidden = !open; $("playAlbum").setAttribute("aria-expanded", open);
-  $("paTxt").textContent = open ? "Ocultar lista" : "Tocar álbum entero";
-  if (open && !(albumMode && r.album.includes(cur))) { albumMode = true; put(r, r.album[0]); }
+  setOpen(true); albumMode = true; $("album").classList.add("on");
+  put(r, r.album[0]);
 });
 function renderTracks(r, p) {
   renderAlbum(r, p);
@@ -801,7 +879,7 @@ function renderTracks(r, p) {
   r.tracks.forEach(t => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = t.t;
     b.setAttribute("aria-pressed", t === p);
-    b.addEventListener("click", () => { albumMode = false; put(r, t); });
+    b.addEventListener("click", () => { albumMode = false; $("album").classList.remove("on"); put(r, t); });
     box.appendChild(b);
   });
 }
@@ -826,6 +904,7 @@ function progress() {
   const d = audio.duration || 30, c = cur && audio.src.startsWith("http") ? audio.currentTime || 0 : 0;
   ringProg.style.strokeDashoffset = (100 * (1 - Math.min(1, c / d))).toFixed(2);
   if (cur && cur.preview) $("tm").textContent = fmt(c) + " / " + fmt(d);
+  if (cur && cur.row) cur.row.style.setProperty("--p", Math.min(1, c / d).toFixed(3));
 }
 playBtn.addEventListener("click", toggle);
 $("hitDisc").addEventListener("click", toggle);
@@ -854,7 +933,9 @@ audio.addEventListener("ended", () => {
 });
 audio.addEventListener("error", async () => {
   if (!cur || !cur.dz || state === "idle" || !audio.src.startsWith("http")) return;
-  const p = cur; await refresh();
+  const p = cur;
+  if (!PLAYABLES.includes(p)) await jsonp("https://api.deezer.com/track/" + p.dz).then(d => { p.preview = d.preview || null; }).catch(() => {});
+  else await refresh();
   if (cur === p && p.preview) { audio.src = p.preview; if (state === "playing" || state === "changing") start(); }
 });
 
