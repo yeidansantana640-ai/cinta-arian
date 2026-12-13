@@ -72,124 +72,58 @@ h1 b { font-style: normal; font-weight: 800; color: var(--brass); }
 }
 .tabs button[aria-selected="true"] { color: var(--ink); }
 
-/* ---------- Tocadiscos en 3D: una maleta de verdad, vista desde delante y arriba ---------- */
-.stage { position: relative; margin: 8px auto 0; container-type: inline-size; height: 104cqw; perspective: 1300px; perspective-origin: 50% 0%; }
-.box {
-  position: absolute; left: 4%; width: 92%; top: 40cqw; aspect-ratio: 400 / 260;
-  transform-style: preserve-3d; transform: rotateX(52deg); transform-origin: 50% 100%;
+/* ---------- Tocadiscos: foto real vista desde arriba; encima solo giran el vinilo y se mueve el brazo ---------- */
+.unit { position: relative; margin: 10px auto 0; width: 100%; max-width: 520px; aspect-ratio: 1000 / 988; border-radius: 18px; overflow: hidden; background: #0e0a08; }
+.unit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none;
+  filter: brightness(.22) saturate(.6); transform: scale(1.04); transition: filter 2.2s var(--out), transform 2.6s var(--out); }
+.unit > .arms { filter: brightness(.22) saturate(.6); transition: filter 2.2s var(--out); }
+.unit.open > img { filter: none; transform: none; }
+.unit.open > .arms { filter: none; }
+.unit::before { /* bordes que se funden con el fondo */
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 40px 18px var(--bg, #120d0b);
 }
-.stage.intro .box { animation: arrive 1.1s var(--out) both; }
-@keyframes arrive { from { transform: translateY(18px) rotateX(52deg); opacity: 0; } }
-.face { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.leather {
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .18  0 0 0 -1 .55'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
-    linear-gradient(180deg, #f3ebde, #dccfba);
-  background-blend-mode: multiply, normal;
+.lamp { /* la luz que se enciende al abrir */
+  position: absolute; inset: -20%; z-index: 3; pointer-events: none; opacity: 0;
+  background: radial-gradient(40% 35% at 30% 20%, rgba(255,214,150,.35), transparent 70%); mix-blend-mode: soft-light;
 }
-/* tapa superior de la maleta (la pletina) */
-.top { inset: 0; transform: translateZ(0); border-radius: 12px; overflow: visible; }
-.top > svg, .disc, .shine { position: absolute; }
-.top > svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
-/* el disco ocupa el círculo (156,130) r=94 del dibujo de 400x260 */
-.disc, .shine { left: 15.5%; top: 13.85%; width: 47%; height: 72.31%; border-radius: 50%; }
+.unit.open .lamp { animation: lamp 2.6s var(--out) forwards; }
+@keyframes lamp { 0% { opacity: 0; transform: translate(-10%, -10%); } 40% { opacity: 1; } 100% { opacity: .55; transform: none; } }
+.unit > .arms { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; pointer-events: none; }
+/* el vinilo: círculo (376,614) r=224 en la foto de 1000x988 */
+.disc, .shine { position: absolute; left: 15.2%; top: 39.47%; width: 44.8%; height: 45.34%; border-radius: 50%; z-index: 1; }
 .disc {
   background:
-    radial-gradient(circle, transparent 0 33%, #0a0a0a 33% 34.5%, transparent 35% 96.5%, #040404 97.5%),
-    repeating-radial-gradient(circle, #121212 0 .5%, #1b1b1b .7% .9%), #101010;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.7); opacity: 0; will-change: transform;
+    radial-gradient(circle closest-side, transparent 0 34%, #0a0a0a 34.5% 36%, transparent 36.5% 97%, #040404 98%),
+    repeating-radial-gradient(circle closest-side, #111 0 .5%, #1c1c1c .7% .9%), #101010;
+  box-shadow: 0 14px 26px -8px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.7); opacity: 0; will-change: transform;
 }
 .disc.on { opacity: 1; }
 .disc .lbl { position: absolute; inset: 33%; border-radius: 50%; background: var(--brass) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
-.disc .lbl::after { content: ""; position: absolute; inset: 45%; border-radius: 50%; background: #d8d2c8; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.disc .lbl::after { content: ""; position: absolute; inset: 46%; border-radius: 50%; background: linear-gradient(135deg, #f1ece4, #8d877e); box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
 .shine {
   pointer-events: none; opacity: 0; transition: opacity .6s;
-  background: conic-gradient(from 200deg, transparent 0 6%, rgba(255,244,226,.2) 11%, transparent 17% 50%, rgba(255,244,226,.12) 58%, transparent 64%);
+  background: conic-gradient(from 200deg, transparent 0 6%, rgba(255,236,206,.22) 11%, transparent 17% 50%, rgba(255,236,206,.12) 58%, transparent 64%);
   -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 96%, transparent 97%); mask: radial-gradient(circle, transparent 0 34%, #000 35% 96%, transparent 97%);
 }
 .unit.loaded .shine { opacity: 1; }
-#arm { transform-box: view-box; transform-origin: 330px 54px; transition: transform 1.1s var(--move); }
-#lift { transform-box: view-box; transform-origin: 330px 54px; transition: transform .35s var(--out); }
-.unit.raised #lift { transform: scale(1.02); }
-#led { transition: fill .4s; }
-.unit.playing #led { fill: var(--ember); }
-#ledGlow { opacity: 0; transition: opacity .4s; }
-.unit.playing #ledGlow { opacity: 1; }
-#vol { transform-box: fill-box; transform-origin: center; transition: transform .8s var(--out); }
-.unit.playing #vol { transform: rotate(70deg); }
-
-/* frente de la maleta: cuelga del borde delantero */
-.front {
-  left: 0; top: 100%; width: 100%; height: 12cqw; transform-origin: 50% 0; transform: rotateX(-90deg);
-  border-radius: 0 0 12px 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%;
-  box-shadow: inset 0 -10px 18px -10px rgba(60,40,20,.45), inset 0 1px 0 rgba(255,255,255,.4);
-}
-.grill { width: 19%; height: 58%; border-radius: 6px; background: radial-gradient(circle, #343434 0 38%, transparent 42%) 0 0 / 4px 4px, #161616; box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.5); }
-.mid { display: flex; align-items: center; gap: 9%; width: 40%; justify-content: center; height: 100%; }
-.plate { position: relative; width: 16%; height: 52%; border-radius: 3px; background: linear-gradient(160deg, #f4f0ea, #9c968d 55%, #dcd6cc); box-shadow: 0 1px 2px rgba(0,0,0,.4); transform-style: preserve-3d; }
-.clasp { position: absolute; left: 18%; right: 18%; top: -38%; height: 70%; border-radius: 2px; background: linear-gradient(180deg, #e7e2da, #a19a90); box-shadow: 0 1px 1px rgba(0,0,0,.45); transform-origin: 50% 100%; }
-.handle { width: 30%; height: 26%; border-radius: 6px; background: linear-gradient(180deg, #e4ddd2, #9d968c); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
-/* laterales, para que tenga cuerpo */
-.side { top: 0; height: 100%; width: 12cqw; }
-.side.l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); border-radius: 12px 0 0 12px; }
-.side.r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); border-radius: 0 12px 12px 0; }
-
-/* tapa: gira sobre la bisagra trasera */
-.lid { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 0; transform: translateZ(1px) rotateX(0deg); }
-.lid .out, .lid .in { inset: 0; border-radius: 12px; }
-.lid .out { display: grid; place-items: center; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-.lid .out::after { content: ""; position: absolute; inset: 3.5%; border: 1.5px dashed rgba(120,98,76,.38); border-radius: 8px; }
-.lid .out .emb { position: relative; z-index: 1; }
-.lid .out b {
-  display: block; font: italic 500 15cqw/1 var(--f-d); letter-spacing: -.02em;
-  background: linear-gradient(170deg, #f8e0a6 10%, #b98a3e 45%, #f5d590 60%, #93682a 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(90,60,30,.4));
-}
-.lid .out span { display: block; margin-top: 2cqw; font: 2.6cqw var(--f-m); letter-spacing: .3em; color: #8d7a63; }
-.lid .corner { position: absolute; width: 7%; aspect-ratio: 1; background: linear-gradient(135deg, #f1ede6, #9c968d 60%, #dcd6cc); }
-.lid .corner.a { left: 0; top: 0; border-radius: 12px 0 100% 0 / 12px 0 60% 0; }
-.lid .corner.b { right: 0; top: 0; border-radius: 0 12px 0 100% / 0 12px 0 60%; }
-.lid .corner.c { left: 0; bottom: 0; border-radius: 0 100% 0 12px / 0 60% 0 12px; }
-.lid .corner.d { right: 0; bottom: 0; border-radius: 100% 0 12px 0 / 60% 0 12px 0; }
-.lid .in {
-  transform: rotateX(180deg);
-  background: radial-gradient(110% 80% at 50% 40%, #efe6d6, #d8cab3 80%);
-  box-shadow: inset 0 0 0 5px #e9dfcd, inset 0 0 0 6px rgba(120,98,76,.25), inset 0 0 30px rgba(90,60,30,.25);
-}
-.lid .in::before { /* acolchado */
-  content: ""; position: absolute; inset: 6%; border-radius: 8px; opacity: .55;
-  background: radial-gradient(circle, rgba(120,98,76,.35) 0 1px, transparent 1.5px) 0 0 / 22px 22px;
-}
-.lid .in .card {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-2deg); width: 46%; padding: 3.2% 3%; text-align: center;
-  background: #fbf6ec; color: var(--ink); border-radius: 3px; box-shadow: 0 6px 12px -6px rgba(60,40,20,.6);
-  font: italic 500 3.4cqw/1.25 var(--f-d);
-}
-.lid .in .card small { display: block; margin-top: 1.2cqw; font: 1.9cqw var(--f-m); letter-spacing: .2em; color: #8d7a63; font-style: normal; }
-.lid .rim { left: 0; bottom: 0; width: 100%; height: 3.2cqw; transform-origin: 50% 100%; transform: rotateX(90deg); border-radius: 4px; }
-.lid .rs { top: 0; height: 100%; width: 6cqw; }
-.lid .rs.l { left: 0; transform-origin: 0 50%; transform: rotateY(-90deg); border-radius: 0 12px 12px 0; }
-.lid .rs.r { right: 0; transform-origin: 100% 50%; transform: rotateY(90deg); border-radius: 12px 0 0 12px; }
-.lid .rim { height: 6cqw; }
-.lid .rim, .lid .rs { box-shadow: inset 0 0 0 1px rgba(120,98,76,.25), inset 0 -2px 0 rgba(255,255,255,.35); }
-.box::after { /* sombra en la mesa */
-  content: ""; position: absolute; left: -6%; right: -6%; top: -4%; bottom: -14%; border-radius: 30px; transform: translateZ(-12cqw);
-  background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); pointer-events: none;
-}
-
+#arm { transform-box: view-box; transform-origin: 760px 430px; transition: transform 1.3s var(--move); }
+#lift { transform-box: view-box; transform-origin: 760px 430px; transition: transform .4s var(--out); }
+.unit.raised #lift { transform: scale(1.025); }
+.unit:not(.raised) #arm { filter: none; }
 .open-hint {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 3;
-  display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(180deg, var(--brass2), var(--brass)); color: var(--ink); font-weight: 700; font-size: 16px; letter-spacing: .01em;
   box-shadow: 0 14px 30px -12px rgba(214,169,92,.75), inset 0 1px 0 rgba(255,255,255,.6);
-  transition: transform .16s var(--out), opacity .4s, visibility .4s;
+  transition: transform .16s var(--out), opacity .5s, visibility .5s;
 }
-.open-hint:active { transform: translateX(-50%) scale(.97); }
+.open-hint:active { transform: translate(-50%, -50%) scale(.97); }
 .unit.open .open-hint { opacity: 0; visibility: hidden; }
 .hit { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; }
-.hit-lid { inset: 0; z-index: 2; }
+.hit-lid { inset: 0; z-index: 4; }
 .unit.open .hit-lid { display: none; }
-.hit-disc { left: 15.5%; top: 13.85%; width: 47%; height: 72.31%; border-radius: 50%; display: none; transform: translateZ(2px); }
+.hit-disc { left: 15.2%; top: 39.47%; width: 44.8%; height: 45.34%; border-radius: 50%; display: none; z-index: 4; }
 .unit.open .hit-disc { display: block; }
 
 /* lo de debajo aparece cuando se abre */
@@ -314,6 +248,11 @@ body:not(.opened) .wheel .wi { overflow: hidden; }
 .spot[hidden] { display: none; }
 .liner .fine { position: relative; margin: 10px 0 0; font-size: 13px; color: #85715f; }
 
+.real { margin-top: 28px; display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 14px; padding: 14px 16px 14px 10px; border-radius: 18px; background: #f4ede2; color: var(--ink); box-shadow: 0 24px 40px -24px rgba(0,0,0,.9); }
+.real img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
+.real .k { margin: 0; font: 11px var(--f-m); letter-spacing: .16em; text-transform: uppercase; color: #8d7a63; }
+.real .t { margin: 6px 0 0; font: 800 19px/1.2 var(--f-d); letter-spacing: -.01em; }
+.real .s { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: #5e5045; }
 .end { margin: 60px 0 6px; text-align: center; }
 .end p { margin: 0; font: italic 500 22px/1.35 var(--f-d); text-wrap: balance; }
 .end small { display: block; margin-top: 12px; font: 11px var(--f-m); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
@@ -355,74 +294,35 @@ body:not(.opened) .wheel .wi { overflow: hidden; }
     </div>
   </section>
 
-  <section class="unit stage intro" id="unit" aria-label="Tocadiscos">
-    <div class="box" id="box">
-      <div class="face side l leather"></div>
-      <div class="face side r leather"></div>
-      <div class="face front leather">
-        <span class="grill"></span>
-        <span class="mid"><span class="plate"><span class="clasp"></span></span><span class="handle"></span><span class="plate"><span class="clasp"></span></span></span>
-        <span class="grill"></span>
-      </div>
-      <div class="face top leather">
-        <svg viewBox="0 0 400 260" aria-hidden="true">
-          <defs>
-            <radialGradient id="lamp" cx=".3" cy=".1" r=".9"><stop offset="0" stop-color="#fff6e6" stop-opacity=".32"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient>
-            <radialGradient id="mat" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#252525"/><stop offset="1" stop-color="#141414"/></radialGradient>
-            <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ea"/><stop offset=".5" stop-color="#9c968d"/><stop offset="1" stop-color="#dfd9cf"/></linearGradient>
-            <linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="326" y1="0" x2="334" y2="0"><stop offset="0" stop-color="#0b0b0b"/><stop offset=".45" stop-color="#555"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
-            <radialGradient id="glow"><stop offset="0" stop-color="#ff7444" stop-opacity=".9"/><stop offset="1" stop-color="#ff7444" stop-opacity="0"/></radialGradient>
-          </defs>
-          <rect x="3" y="3" width="394" height="254" rx="10" fill="none" stroke="rgba(110,90,70,.3)" stroke-dasharray="3 3"/>
-          <rect x="16" y="16" width="368" height="228" rx="8" fill="#151515"/>
-          <rect x="16" y="16" width="368" height="228" rx="8" fill="url(#lamp)"/>
-          <rect x="16" y="16" width="368" height="228" rx="8" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
-          <circle cx="156" cy="130" r="106" fill="#000" opacity=".5"/>
-          <circle cx="156" cy="130" r="104" fill="#2a2a2a"/>
-          <g id="strobe"></g>
-          <circle cx="156" cy="130" r="99" fill="url(#mat)"/>
-          <circle cx="156" cy="130" r="4" fill="#cfc8bd"/>
-          <circle id="ledGlow" cx="36" cy="36" r="10" fill="url(#glow)"/>
-          <circle id="led" cx="36" cy="36" r="3" fill="#3a2a24"/>
-          <g id="vol"><circle cx="356" cy="220" r="11" fill="#0c0c0c" stroke="url(#alu)" stroke-width="2"/><line x1="356" y1="220" x2="356" y2="211" stroke="#d6cfc4" stroke-width="2" stroke-linecap="round"/></g>
-          <g font-family="Space Mono, monospace" font-size="6.5" fill="#857d72" text-anchor="middle" letter-spacing=".6">
-            <rect x="250" y="214" width="44" height="12" rx="6" fill="#0c0c0c" stroke="#3a3a3a"/>
-            <rect x="252" y="216" width="14" height="8" rx="4" fill="#e9e1d4"/>
-            <text x="272" y="239">33 · 45 · 78</text><text x="356" y="240">VOL</text>
-          </g>
-          <rect x="338" y="138" width="12" height="16" rx="3" fill="#0b0b0b" stroke="#333"/>
-          <rect x="306" y="30" width="48" height="48" rx="8" fill="#0c0c0c" stroke="#2b2b2b"/>
-          <circle cx="330" cy="54" r="16" fill="url(#alu)"/><circle cx="330" cy="54" r="11" fill="#141414"/>
-          <rect x="362" y="40" width="8" height="26" rx="4" fill="#0c0c0c" stroke="#333"/><rect x="363.5" y="43" width="5" height="9" rx="2.5" fill="url(#alu)"/>
-        </svg>
-        <div class="disc" id="disc"><div class="lbl" id="lbl"></div></div>
-        <div class="shine"></div>
-        <svg viewBox="0 0 400 260" aria-hidden="true">
-          <g id="arm"><g id="lift">
-            <path d="M333 58 L333 182 L329 198" stroke="rgba(0,0,0,.55)" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(4 5)"/>
-            <rect x="322" y="22" width="16" height="22" rx="3" fill="#111" stroke="#3a3a3a"/>
-            <rect x="322" y="29" width="16" height="2" fill="#2f2f2f"/>
-            <path d="M330 42 L330 182 L326 198" stroke="url(#tube)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <g transform="rotate(14 326 204)">
-              <rect x="318" y="192" width="16" height="22" rx="3" fill="#0b0b0b" stroke="#555"/>
-              <rect x="321" y="209" width="10" height="6" rx="1.5" fill="#c23a2a"/>
-              <path d="M334 198 l8 -3" stroke="#777" stroke-width="2" stroke-linecap="round"/>
-            </g>
-          </g></g>
-          <circle cx="330" cy="54" r="5" fill="url(#alu)"/>
-        </svg>
-        <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
-      </div>
-      <div class="lid" id="lid" aria-hidden="true">
-        <div class="face out leather">
-          <span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
-          <div class="emb"><b>Arián</b><span>21 · 06 · 2026</span></div>
-        </div>
-        <div class="face in"><div class="card">Para escucharlos<br>juntos, aunque sea<br>a 1920 km.<small>— Y.</small></div></div>
-        <div class="face rim leather"></div><div class="face rs l leather"></div><div class="face rs r leather"></div>
-      </div>
-    </div>
-    <button class="hit hit-lid" id="hitLid" aria-label="Abrir el tocadiscos"></button>
+  <section class="unit" id="unit" aria-label="Tocadiscos">
+    <img src="tocadiscos.jpg" alt="Tocadiscos de maleta color crema, abierto, visto desde arriba" width="1000" height="988" fetchpriority="high">
+    <div class="disc" id="disc"><div class="lbl" id="lbl"></div></div>
+    <div class="shine"></div>
+    <svg class="arms" viewBox="0 0 1000 988" aria-hidden="true">
+      <defs>
+        <linearGradient id="tube" gradientUnits="userSpaceOnUse" x1="754" y1="0" x2="766" y2="0"><stop offset="0" stop-color="#4f4740"/><stop offset=".45" stop-color="#e6d9c6"/><stop offset=".7" stop-color="#9c9184"/><stop offset="1" stop-color="#37312c"/></linearGradient>
+        <linearGradient id="cw" gradientUnits="userSpaceOnUse" x1="738" y1="0" x2="782" y2="0"><stop offset="0" stop-color="#0c0c0c"/><stop offset=".4" stop-color="#4b4b4b"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+        <radialGradient id="alu" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbf8f3"/><stop offset=".6" stop-color="#a9a39b"/><stop offset="1" stop-color="#5d5852"/></radialGradient>
+        <filter id="sombra" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="9" dy="13" stdDeviation="6" flood-color="#000" flood-opacity=".7"/></filter>
+      </defs>
+      <circle cx="790" cy="752" r="9" fill="#111" stroke="#2c2c2c" stroke-width="2"/>
+      <circle cx="760" cy="430" r="40" fill="#0b0b0b" stroke="#272727" stroke-width="2" filter="url(#sombra)"/>
+      <g id="arm"><g id="lift" filter="url(#sombra)">
+        <rect x="740" y="326" width="40" height="62" rx="7" fill="url(#cw)"/>
+        <rect x="740" y="346" width="40" height="3" fill="#000" opacity=".5"/>
+        <path d="M760 392 L760 780 L752 806" stroke="url(#tube)" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="rotate(16 752 818)">
+          <rect x="734" y="796" width="36" height="52" rx="6" fill="#0d0d0d" stroke="#3a3a3a" stroke-width="1.5"/>
+          <rect x="741" y="838" width="22" height="9" rx="2" fill="#b3261e"/>
+          <path d="M770 806 l20 -6" stroke="#cfcac2" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g></g>
+      <circle cx="760" cy="430" r="17" fill="url(#alu)"/>
+      <circle cx="760" cy="430" r="5" fill="#2a2a2a"/>
+    </svg>
+    <div class="lamp"></div>
+    <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
+    <button class="hit hit-lid" id="hitLid" aria-label="Encender el tocadiscos"></button>
     <button class="open-hint" id="openBtn">Ábrelo</button>
   </section>
 
@@ -449,6 +349,14 @@ body:not(.opened) .wheel .wi { overflow: hidden; }
     <p class="fine" id="fine">En la página suena un trocito de 30 segundos de cada una.</p>
   </article>
 
+  <section class="real after" aria-label="El tocadiscos de verdad">
+    <img src="denver.jpg" alt="Tocadiscos Denver VPL-130 color crema, abierto" width="640" height="640" loading="lazy">
+    <div>
+      <p class="k">Y este es el de verdad</p>
+      <p class="t">Denver VPL-130, crema. Ya es tuyo.</p>
+      <p class="s">Ponle Ultraviolence, que es el primero que va a sonar en él.</p>
+    </div>
+  </section>
   <footer class="end after">
     <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, bandida.</p>
     <small>Yeidan · 1920 km más cerca</small>
@@ -463,7 +371,7 @@ const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const unit = $("unit"), disc = $("disc"), lbl = $("lbl"), arm = $("arm"), playBtn = $("play"), ico = $("ico"), ring = $("ring");
 const ICON_PLAY = '<path d="M7 4.5v15l12.5-7.5z"/>', ICON_PAUSE = '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>';
-const REST = 0, LAND = 40, INNER = 46;
+const REST = 0, LAND = 34.5, INNER = 49;
 const audio = new Audio(); audio.preload = "auto";
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 
@@ -473,12 +381,6 @@ for (const r of RECORDS) {
   if (r.tracks) r.tracks.forEach(t => { t.rec = r; t.a = r.a; PLAYABLES.push(t); });
   else { r.rec = r; PLAYABLES.push(r); }
 }
-
-// marcas del borde del plato
-$("strobe").innerHTML = Array.from({ length: 72 }, (_, i) => {
-  const a = i / 72 * Math.PI * 2;
-  return `<circle cx="${(156 + Math.cos(a) * 101.6).toFixed(2)}" cy="${(130 + Math.sin(a) * 101.6).toFixed(2)}" r=".8" fill="rgba(255,255,255,.16)"/>`;
-}).join("");
 
 // ================= Motor del plato: inercia al arrancar y al frenar =================
 let angle = 0, vel = 0, target = 0, lastT = 0, rafOn = false, state = "idle", cur = null, token = 0;
@@ -556,33 +458,12 @@ function click(vol = .25) {
   } catch (e) {}
 }
 async function openCase() {
+  // se enciende la luz sobre el tocadiscos y bajan los discos colgados
   if (opened) return; opened = true;
   unlockAudio();
-  unit.classList.remove("intro");
   unit.classList.add("open");
-  const clasps = document.querySelectorAll(".clasp"), lid = $("lid");
-  if (reduce) { lid.style.transform = "translateZ(1px) rotateX(104deg)"; clasps.forEach(c => c.style.transform = "rotateX(-150deg)"); }
-  else {
-    // 1) los cierres saltan, uno y luego el otro
-    for (const c of clasps) {
-      c.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(-165deg)" }, { transform: "rotateX(-150deg)" }],
-        { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      click(); await wait(140);
-    }
-    await wait(180);
-    // 2) la tapa se levanta, pasa un poco de largo y se asienta (muelle amortiguado)
-    lid.animate([
-      { transform: "translateZ(1px) rotateX(0deg)", easing: "cubic-bezier(.55,0,.2,1)" },
-      { transform: "translateZ(1px) rotateX(6deg)", offset: .12, easing: "cubic-bezier(.3,0,.3,1)" },
-      { transform: "translateZ(1px) rotateX(112deg)", offset: .62, easing: "cubic-bezier(.4,0,.6,1)" },
-      { transform: "translateZ(1px) rotateX(100deg)", offset: .8, easing: "cubic-bezier(.4,0,.6,1)" },
-      { transform: "translateZ(1px) rotateX(105.5deg)", offset: .92 },
-      { transform: "translateZ(1px) rotateX(104deg)" }
-    ], { duration: 1500, fill: "forwards" });
-    await wait(1050);
-    click(.12);
-  }
-  await wait(250);
+  click(.14);
+  await wait(reduce ? 0 : 900);
   document.body.classList.add("opened");
   spinIn();
 }
