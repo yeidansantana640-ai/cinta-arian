@@ -242,6 +242,10 @@ body.opened .now { opacity: 1; transform: none; }
 .alb-btn[hidden] { display: none; }
 .alb-btn:active { transform: scale(.96); }
 .alb-btn .mini-v { width: 32px; height: 32px; }
+@media (max-width: 639px) {
+  .alb-btn { flex-direction: column; gap: 3px; min-height: 0; padding: 0; border: 0; background: none; font: 8px var(--f-m); letter-spacing: .18em; text-transform: uppercase; }
+  .alb-btn .mini-v { width: 44px; height: 44px; box-shadow: 0 0 0 1.5px rgba(214,169,92,.7), 0 6px 14px -4px rgba(0,0,0,.8); }
+}
 .mini-v { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%;
   background: radial-gradient(circle closest-side, transparent 0 32%, #0a0a0a 33% 35%, transparent 36% 96%, #050505 97%), repeating-radial-gradient(circle closest-side, #141414 0 3%, #232323 4% 6%);
   box-shadow: 0 4px 10px -3px rgba(0,0,0,.8), 0 0 0 1px rgba(255,240,215,.1); transition: box-shadow .3s; }
@@ -336,6 +340,61 @@ body.opened .now { opacity: 1; transform: none; }
 .end small { display: block; margin-top: 14px; font: 10px var(--f-m); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
 
 
+
+/* ---------- Acabados ---------- */
+.i-disc { position: absolute; left: 50%; top: 50%; width: min(118vw, 620px); aspect-ratio: 1; margin: calc(min(118vw, 620px) / -2) 0 0 calc(min(118vw, 620px) / -2); border-radius: 50%; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle closest-side, transparent 0 30%, rgba(214,169,92,.22) 30.4% 30.8%, transparent 31.2% 96%, rgba(214,169,92,.35) 96.4% 97%, transparent 97.4%),
+    repeating-radial-gradient(circle closest-side, rgba(255,226,170,.035) 0 .5%, transparent .8% 1.6%),
+    conic-gradient(from 0deg, transparent 0 10%, rgba(255,226,170,.07) 14%, transparent 20% 52%, rgba(255,226,170,.05) 58%, transparent 64%);
+  -webkit-mask: radial-gradient(circle closest-side, #000 60%, transparent 100%); mask: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+  animation: idisc 1.8s var(--out) .2s both, rot 40s linear infinite; }
+@keyframes idisc { from { opacity: 0; transform: scale(.85); } }
+@keyframes rot { to { rotate: 360deg; } }
+.intro .iw { position: relative; isolation: isolate; }
+.enter { padding: 0 30px; }
+
+.orn { display: flex; align-items: center; gap: 14px; margin: 30px 0 0; }
+.orn i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(214,169,92,.6)); }
+.orn i:last-child { background: linear-gradient(90deg, rgba(214,169,92,.6), transparent); }
+.orn span { width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle closest-side, var(--brass2) 0 26%, #0a0a0a 28% 30%, transparent 32% 94%, rgba(214,169,92,.8) 96%), repeating-radial-gradient(circle closest-side, #141414 0 6%, #232323 8% 12%);
+  box-shadow: 0 0 0 1px rgba(214,169,92,.6), 0 0 14px rgba(214,169,92,.3); }
+.playing-now .orn span { animation: spin 3s linear infinite; }
+.end .orn { margin: 0 0 30px; }
+
+.liner { padding-top: 26px; }
+.liner::after { content: ""; position: absolute; inset: 7px; border-radius: 3px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(156,111,44,.35); }
+.seal { position: absolute; top: -14px; right: 18px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%;
+  font: italic 600 22px/1 var(--f-d); color: rgba(255,226,190,.9); text-shadow: 0 -1px 0 rgba(0,0,0,.35);
+  background: radial-gradient(circle at 35% 30%, #b8402f, #7d1d14 55%, #5a120c); box-shadow: 0 6px 12px -4px rgba(60,10,5,.7), inset 0 0 0 4px rgba(0,0,0,.12), inset 0 2px 3px rgba(255,190,160,.35);
+  clip-path: polygon(50% 0, 61% 4%, 72% 2%, 80% 10%, 91% 13%, 94% 25%, 100% 35%, 97% 48%, 100% 60%, 94% 71%, 92% 84%, 80% 88%, 71% 98%, 59% 95%, 48% 100%, 37% 95%, 26% 98%, 17% 89%, 7% 84%, 5% 72%, 0 61%, 3% 49%, 0 37%, 6% 26%, 9% 14%, 20% 10%, 28% 2%, 39% 4%); }
+.seal::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,200,170,.3); }
+
+.kick { display: flex; align-items: center; gap: 8px; }
+.kq { display: inline-flex; gap: 2px; align-items: flex-end; height: 9px; opacity: 0; transition: opacity .4s; }
+.playing-now .kq { opacity: 1; }
+.kq i { width: 2px; height: 100%; border-radius: 1px; background: var(--brass2); transform: scaleY(.3); transform-origin: bottom; }
+.playing-now .kq i { animation: eq .9s ease-in-out infinite; }
+.kq i:nth-child(2) { animation-delay: -.3s !important; } .kq i:nth-child(3) { animation-delay: -.6s !important; } .kq i:nth-child(4) { animation-delay: -.15s !important; }
+
+.unit .refl { left: 0; bottom: 0; height: 36.43%; z-index: 0; opacity: 0; transform: translateY(100%) scaleY(-1); transform-origin: 50% 50%; filter: brightness(.5) blur(1.5px);
+  -webkit-mask: linear-gradient(180deg, transparent 62%, rgba(0,0,0,.3) 100%); mask: linear-gradient(180deg, transparent 62%, rgba(0,0,0,.3) 100%); transition: opacity 1s ease; }
+.unit.open .refl { opacity: 1; }
+.now { margin-top: 36px; }
+.unit::after { bottom: -1%; height: 6%; }
+.beam { position: absolute; left: 50%; top: -34%; width: 120%; height: 120%; margin-left: -60%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 2.5s ease .4s;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0 155deg, rgba(255,222,160,.09) 172deg, rgba(255,222,160,.13) 180deg, rgba(255,222,160,.09) 188deg, transparent 205deg);
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 85%); mask: linear-gradient(180deg, #000 30%, transparent 85%); }
+.unit.open .beam { opacity: 1; }
+.playing-now .beam { animation: beam 6s ease-in-out infinite; }
+@keyframes beam { 50% { opacity: .7; } }
+
+.tabs .pill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 48%, transparent 62%); background-size: 260% 100%; animation: sheen 5s ease-in-out infinite 2s; mix-blend-mode: soft-light; }
+@keyframes sheen { 0%, 70% { background-position: 130% 0; } 100% { background-position: -40% 0; } }
+
+.end { margin-top: 64px; }
+.end p { font-size: 25px; }
+.end small { margin-top: 18px; }
 /* ---------- Tablet ---------- */
 @media (min-width: 640px) {
   .app { max-width: 600px; padding-left: 28px; padding-right: 28px; }
@@ -383,12 +442,13 @@ body.opened .now { opacity: 1; transform: none; }
 
 <div class="intro" id="intro">
   <div class="iw">
+    <div class="i-disc" aria-hidden="true"></div>
     <p class="i-date">21 · 06 · 2026</p>
     <p class="i-para">Para</p>
     <p class="i-name" aria-label="Arián"><span style="--d:.7s">A</span><span style="--d:.79s">r</span><span style="--d:.88s">i</span><span style="--d:.97s">á</span><span style="--d:1.06s">n</span></p>
     <div class="i-line"></div>
     <p class="i-sub">Tu tocadiscos, tus discos y una nota mía dentro de cada funda.</p>
-    <button class="btn-gold enter" id="enter">Entrar</button>
+    <button class="btn-gold enter" id="enter">Abrir tu regalo</button>
     <p class="i-hint">Sube el volumen</p>
   </div>
 </div>
@@ -419,6 +479,8 @@ body.opened .now { opacity: 1; transform: none; }
       </div>
       <div class="shine" aria-hidden="true"></div>
     </div>
+    <div class="beam" aria-hidden="true"></div>
+    <img class="refl" src="denver-cuerpo.webp" alt="" aria-hidden="true" width="718" height="267">
     <img class="body" src="denver-cuerpo.webp" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="718" height="267">
     <img class="closed" id="closed" src="denver-cerrado.webp" alt="Tu tocadiscos Denver VPL-130 crema, cerrado" width="718" height="733">
     <div class="plate"><div class="disc" id="disc"><div class="lbl" id="lbl"></div></div><div class="dshine"></div></div>
@@ -442,15 +504,16 @@ body.opened .now { opacity: 1; transform: none; }
   <section class="now" aria-label="Ahora suena">
     <button class="play" id="play" aria-label="Reproducir" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="ico"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
     <div class="meta" aria-live="polite">
-      <p class="kick foil">Ahora suena</p>
+      <p class="kick"><span class="foil">Ahora suena</span><span class="kq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
       <p class="npT" id="npT">Elige un disco</p>
       <p class="npA"><span id="npA">Gira las fundas de la tapa y toca una</span><span class="tm" id="tm"></span></p>
     </div>
     <button class="alb-btn" id="albBtn" type="button" aria-haspopup="dialog" aria-controls="album" hidden><span class="mini-v" aria-hidden="true"></span>Álbum</button>
   </section>
 
-  <div class="rule" aria-hidden="true"></div>
+  <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
   <article class="liner" aria-live="polite">
+    <span class="seal" aria-hidden="true">A</span>
     <p class="k">Dentro de la funda</p>
     <p class="q" id="note">Cada disco trae una nota mía. Pon uno y léela mientras suena.</p>
     <div class="tracks" id="tracks" hidden></div>
@@ -465,6 +528,7 @@ body.opened .now { opacity: 1; transform: none; }
   </article>
 
   <footer class="end">
+    <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
     <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, <span class="foil">bandida</span>.</p>
     <small>Yeidan · 1920 km más cerca</small>
   </footer>
