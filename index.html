@@ -14,7 +14,7 @@
 <link rel="preload" href="denver-cerrado.webp" as="image">
 <link rel="preload" href="denver-tapa.webp" as="image">
 <link rel="preload" href="denver-cuerpo.webp" as="image">
-<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=2">
 <style>
 /*
 Idea:     su Denver de verdad, de frente, en una habitación a oscuras. Se abre y dentro de la tapa están sus discos.
@@ -395,6 +395,35 @@ body.opened .now { opacity: 1; transform: none; }
 .end { margin-top: 64px; }
 .end p { font-size: 25px; }
 .end small { margin-top: 18px; }
+
+/* ---------- La carta y su sobre ---------- */
+.env { position: relative; margin-top: 34px; padding: 0 20px 58px; isolation: isolate; }
+.env-back { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; z-index: 0; border-radius: 6px;
+  background: radial-gradient(circle at 20% 20%, rgba(246,220,160,.22) 0 1.5px, transparent 2px) 0 0 / 14px 14px, radial-gradient(circle at 70% 70%, rgba(246,220,160,.14) 0 1px, transparent 1.5px) 0 0 / 14px 14px, linear-gradient(180deg, #5a1a18, #3a0f0e);
+  box-shadow: inset 0 0 0 1px rgba(214,169,92,.35), 0 30px 50px -24px rgba(0,0,0,.95); }
+.env-flap { position: absolute; left: 0; right: 0; bottom: 189px; height: 110px; z-index: 0; transform-origin: 50% 100%;
+  clip-path: polygon(0 100%, 8% 82%, 46% 6%, 50% 0, 54% 6%, 92% 82%, 100% 100%);
+  background: radial-gradient(circle at 20% 20%, rgba(246,220,160,.22) 0 1.5px, transparent 2px) 0 0 / 14px 14px, linear-gradient(0deg, #5a1a18, #44120f); }
+.env-flap::after { content: ""; position: absolute; inset: 0; clip-path: inherit; background: linear-gradient(0deg, transparent 60%, rgba(214,169,92,.35)); }
+.env-pocket { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 3; border-radius: 0 0 6px 6px; pointer-events: none;
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, #ece0c9, #d8c8ab 70%, #cdbb9b); }
+.env-pocket::before { content: ""; position: absolute; inset: 0; clip-path: inherit; background: linear-gradient(200deg, transparent 50%, rgba(80,55,30,.18)), linear-gradient(160deg, rgba(255,255,255,.35), transparent 40%); }
+.env-pocket::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 100%; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 2.5%, 50% 55%, 0 2.5%); background: rgba(156,111,44,.55); }
+.env .seal { position: absolute; left: 50%; top: auto; bottom: 32px; right: auto; margin: 0 0 0 -26px; width: 52px; height: 52px; font-size: 24px; z-index: 4; }
+.env .liner { z-index: 2; margin-top: 0; padding-bottom: 62px; will-change: transform; }
+.liner { border-radius: 3px; }
+.liner .crease { display: none; }
+.liner::before { opacity: .45; }
+.liner > .k { text-align: center; }
+.liner > .k::before, .liner > .k::after { content: "✦"; margin: 0 10px; color: rgba(156,111,44,.7); font-size: 9px; }
+.liner .q { transition: opacity .3s ease; text-align: center; text-wrap: balance; margin-top: 14px; }
+.liner .q::before { content: "“"; display: block; height: 30px; font: italic 400 60px/1 var(--f-d); color: rgba(156,111,44,.55); }
+.tracks { justify-content: center; }
+.liner .row { flex-direction: column; gap: 16px; margin-top: 22px; }
+.sig { display: flex; flex-direction: column; align-items: center; font: 400 40px/1 "Pinyon Script", var(--f-d); color: #3d2a1e; }
+.sig small { font: italic 400 14px var(--f-d); color: #8a7462; margin-bottom: 2px; }
+.liner .fine { text-align: center; }
 /* ---------- Tablet ---------- */
 @media (min-width: 640px) {
   .app { max-width: 600px; padding-left: 28px; padding-right: 28px; }
@@ -512,13 +541,15 @@ body.opened .now { opacity: 1; transform: none; }
   </section>
 
   <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
-  <article class="liner" aria-live="polite">
-    <span class="seal" aria-hidden="true">A</span>
+  <div class="env" id="env">
+  <div class="env-back" aria-hidden="true"></div>
+  <div class="env-flap" aria-hidden="true"></div>
+  <article class="liner" id="liner" aria-live="polite">
     <p class="k">Dentro de la funda</p>
     <p class="q" id="note">Cada disco trae una nota mía. Pon uno y léela mientras suena.</p>
     <div class="tracks" id="tracks" hidden></div>
     <div class="row">
-      <span class="sig">— Yeidan</span>
+      <span class="sig"><small>con cariño,</small>Yeidan</span>
       <a class="spot" id="spot" href="#" target="_blank" rel="noopener" hidden>
         <svg viewBox="0 0 24 24" fill="#1ed760" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zm4.8 15.1a.65.65 0 0 1-.9.2c-2.5-1.5-5.6-1.9-9.3-1-.4.1-.7-.1-.8-.5s.1-.7.5-.8c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.2-2.2-10.5-1.2a.8.8 0 1 1-.5-1.6c3.8-1.1 8.6-.6 11.8 1.4.4.2.5.7.3 1.1zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7z"/></svg>
         Entera en Spotify
@@ -526,6 +557,9 @@ body.opened .now { opacity: 1; transform: none; }
     </div>
     <p class="fine" id="fine">Aquí suena un trocito de 30 segundos de cada una.</p>
   </article>
+  <div class="env-pocket" aria-hidden="true"></div>
+  <span class="seal" aria-hidden="true">A</span>
+  </div>
 
   <footer class="end">
     <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
@@ -913,9 +947,25 @@ function setTitle(text) {
   let i = 0;
   el.innerHTML = text.split(" ").map(w => `<span class="w" aria-hidden="true">${[...w].map(c => `<span class="c" style="--i:${i++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
 }
+let noteN = 0;
 function setNote(t) {
   const q = $("note");
   if (reduce) { q.textContent = t; return; }
+  const L = $("liner"), my = ++noteN;
+  if (q.dataset.set) {
+    L.animate([{ transform: "none" }, { transform: "translateY(90px)", offset: .38 }, { transform: "translateY(90px)", offset: .5 }, { transform: "none" }],
+      { duration: 1500, easing: "cubic-bezier(.65,0,.35,1)" });
+    q.style.opacity = 0;
+    setTimeout(() => { if (my !== noteN) return; q.style.opacity = ""; write(); }, 700);
+    return;
+  }
+  q.dataset.set = 1; write();
+  function write() {
+    q.innerHTML = t.split(" ").map((w, i) => `<span class="wd" style="--i:${i}">${esc(w)}</span>`).join(" ");
+  }
+}
+function _unusedSetNote(t) {
+  const q = $("note");
   q.innerHTML = t.split(" ").map((w, i) => `<span class="wd" style="--i:${i}">${esc(w)}</span>`).join(" ");
 }
 async function put(r, track) {
