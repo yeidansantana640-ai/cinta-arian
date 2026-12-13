@@ -800,6 +800,7 @@ function build() {
   });
 }
 function tapSleeve(i) {
+  if (scrolling()) return;
   const d = wrapDist(i - pos), r = list()[i];
   if (Math.abs(d) < .5) { albumMode = false; put(r); } else rotateTo(Math.round(pos + d));
 }
@@ -855,18 +856,18 @@ function spinIn() {
   const L = list(), i = cur ? L.indexOf(cur.rec) : -1;
   goal = i >= 0 ? i : 0; pos = reduce ? goal : goal - .8; posV = 0; lastFront = null; layout(); kick();
 }
-let sx = 0, sp = 0, lastX = 0, lastTm = 0, vx = 0, moved = false, downEl = null;
+let sy = 0, sx = 0, sp = 0, lastX = 0, lastTm = 0, vx = 0, moved = false, downEl = null;
 ring.addEventListener("pointerdown", e => {
   if (!items.length) return;
   downEl = e.target.closest(".sl");
-  dragging = true; moved = false; sx = lastX = e.clientX; sp = pos; lastTm = performance.now(); vx = 0;
+  dragging = true; moved = false; sy = e.clientY; sx = lastX = e.clientX; sp = pos; lastTm = performance.now(); vx = 0;
   try { ring.setPointerCapture(e.pointerId); } catch (_) {}
   ring.classList.add("drag"); kick();
 });
 ring.addEventListener("pointermove", e => {
   if (!dragging) return;
   const w = items[0].offsetWidth, now = performance.now();
-  if (Math.abs(e.clientX - sx) > 6) moved = true;
+  if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 8) moved = true;
   pos = sp - (e.clientX - sx) / (w * .74);
   vx = (e.clientX - lastX) / Math.max(1, now - lastTm); lastX = e.clientX; lastTm = now;
 });
@@ -1149,7 +1150,13 @@ function progress() {
   $("alvBar").style.setProperty("--p", Math.min(1, c / d).toFixed(3));
 }
 playBtn.addEventListener("click", toggle);
-$("hitDisc").addEventListener("click", toggle);
+let lastScroll = 0;
+const markScroll = () => { lastScroll = performance.now(); };
+["scroll", "touchmove", "wheel"].forEach(ev => addEventListener(ev, markScroll, { passive: true }));
+const scrolling = () => performance.now() - lastScroll < 450;
+let downY = 0;
+$("hitDisc").addEventListener("pointerdown", () => { downY = scrollY; });
+$("hitDisc").addEventListener("click", () => { if (!scrolling() && Math.abs(scrollY - downY) < 4) toggle(); });
 audio.addEventListener("playing", () => {
   if (audio.muted) return;
   state = "playing"; unit.classList.add("playing"); document.body.classList.add("playing-now"); setIcon(true); motor(true);
@@ -1165,20 +1172,14 @@ audio.addEventListener("ended", () => {
   if (!cur || !audio.src.startsWith("http")) return;
   const r = cur.rec;
   if (albumMode && r.album) { const i = r.album.indexOf(cur); if (r.album[i + 1]) return setTimeout(() => state !== "playing" && put(r, r.album[i + 1]), 1200); }
-  if (r.tracks && !albumMode) { const i = r.tracks.indexOf(cur); if (r.tracks[i + 1]) return setTimeout(() => state !== "playing" && put(r, r.tracks[i + 1]), 1200); }
-  const L = RECORDS.filter(x => x.tab === r.tab), nx = L[(L.indexOf(r) + 1) % L.length];
-  if (nx && nx !== r) setTimeout(() => {
-    if (state === "playing") return;
-    if (r.tab === TABS[tab] && items.length) rotateTo(Math.round(goal) + 1);
-    setTimeout(() => put(nx), reduce ? 0 : 800);
-  }, 1200);
+  // fuera del modo álbum, al terminar se queda parado: nada suena sin que ella lo pida
 });
 audio.addEventListener("error", async () => {
   if (!cur || !cur.dz || state === "idle" || !audio.src.startsWith("http")) return;
   const p = cur;
   if (!PLAYABLES.includes(p)) await jsonp("https://api.deezer.com/track/" + p.dz).then(d => { p.preview = d.preview || null; }).catch(() => {});
   else await refresh();
-  if (cur === p && p.preview) { audio.src = p.preview; if (state === "playing" || state === "changing") start(); }
+  if (cur === p && p.preview) { const was = state; audio.src = p.preview; if (was === "playing" || was === "changing") start(); }
 });
 
 refresh();
