@@ -52,6 +52,7 @@ button { font: inherit; color: inherit; }
 .amb { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .amb i { position: absolute; inset: -35%; background: center / cover no-repeat; opacity: 0; filter: blur(70px) saturate(1.6) brightness(.55); transition: opacity 2.2s ease; animation: amb 80s linear infinite; }
 .amb i.on { opacity: .8; }
+@media (min-width: 980px) { .amb i.on { opacity: .5; } }
 .amb::before { content: ""; position: absolute; inset: 0;
   background: radial-gradient(70% 45% at 50% 48%, rgba(214,169,92,.16), transparent 70%), radial-gradient(60% 40% at 80% 6%, rgba(120,60,30,.16), transparent 70%); }
 @keyframes amb { to { transform: rotate(360deg); } }
@@ -300,6 +301,41 @@ body.opened .now { opacity: 1; transform: none; }
 .end p { margin: 0; font: italic 400 23px/1.35 var(--f-d); text-wrap: balance; }
 .end small { display: block; margin-top: 14px; font: 10px var(--f-m); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
 
+
+/* ---------- Tablet ---------- */
+@media (min-width: 640px) {
+  .app { max-width: 600px; padding-left: 28px; padding-right: 28px; }
+  .top h1 { font-size: 26px; }
+  .npT { font-size: 28px; }
+  .unit { max-width: min(100%, 62svh); }
+}
+/* ---------- Ordenador: el tocadiscos a la izquierda, quieto; la música a la derecha ---------- */
+@media (min-width: 980px) {
+  .app { max-width: 1240px; padding: 32px 48px 56px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  .top { grid-column: 1 / -1; padding-bottom: 8px; }
+  .top h1 { font-size: 30px; }
+  .stage { position: sticky; top: 24px; }
+  .tabs { max-width: 460px; margin-left: auto; margin-right: auto; }
+  .unit { width: 100%; max-width: min(100%, 74svh); margin-top: 26px; }
+  .side { padding-top: 12px; }
+  .now { margin-top: 0; }
+  .npT { font-size: 34px; }
+  .liner .q { font-size: 23px; }
+  .end { text-align: left; }
+  .arrow { width: 40px; height: 40px; margin-top: -20px; }
+  .arrow:hover { transform: scale(1.08); }
+  .tracklist button:hover { background: rgba(255,240,210,.05); }
+  .tracklist button:hover .mini-v { transform: rotate(40deg); }
+  .tracklist .mini-v { transition: box-shadow .3s, transform .6s var(--out); }
+  .lp-more:hover { background: rgba(214,169,92,.12); }
+  .btn-gold:hover, .play:hover { filter: brightness(1.06); }
+  .tabs button:hover { color: var(--paper); }
+  .tabs button[aria-selected="true"]:hover { color: var(--ink); }
+  .spot:hover { transform: translateY(-1px); }
+}
+@media (min-width: 980px) and (max-height: 760px) {
+  .unit { max-width: min(100%, 68svh); margin-top: 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
   .app { opacity: 1; transform: none; filter: none; }
@@ -330,6 +366,7 @@ body.opened .now { opacity: 1; transform: none; }
     <small>21 · 06 · 2026</small>
   </header>
 
+  <div class="stage">
   <div class="tabs" role="tablist" aria-label="Discos">
     <span class="pill" id="pill" aria-hidden="true"></span>
     <button role="tab" id="tab0" aria-selected="true" aria-controls="ring">Valencia</button>
@@ -367,6 +404,8 @@ body.opened .now { opacity: 1; transform: none; }
     <button class="btn-gold open-btn" id="openBtn">Ábrelo</button>
   </section>
 
+  </div>
+  <div class="side">
   <section class="now" aria-label="Ahora suena">
     <button class="play" id="play" aria-label="Reproducir" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="ico"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
     <div class="meta" aria-live="polite">
@@ -413,6 +452,7 @@ body.opened .now { opacity: 1; transform: none; }
     <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, <span class="foil">bandida</span>.</p>
     <small>Yeidan · 1920 km más cerca</small>
   </footer>
+  </div>
 </main>
 
 <script>
@@ -696,6 +736,12 @@ ring.addEventListener("keydown", e => {
 
 $("prev").addEventListener("click", () => items.length && rotateTo(Math.round(goal) - 1));
 $("next").addEventListener("click", () => items.length && rotateTo(Math.round(goal) + 1));
+// en el ordenador, las flechas del teclado también giran las fundas
+document.addEventListener("keydown", e => {
+  if (!opened || !items.length || e.target.closest && e.target.closest('[role="tab"], .tracks, .tracklist, #ring')) return;
+  if (e.key === "ArrowRight") { rotateTo(Math.round(goal) + 1); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { rotateTo(Math.round(goal) - 1); e.preventDefault(); }
+});
 // pestañas: las fundas bajan y suben las de la otra caja
 const tabBtns = [0, 1, 2].map(i => $("tab" + i));
 async function selectTab(i, focus) {
@@ -777,6 +823,8 @@ async function put(r, track) {
   cur = p;
   setTitle(p.t); $("npA").textContent = p.a; $("tm").textContent = "";
   setNote(p.n);
+  // si el trocito aún no ha llegado (página recién abierta), se pide en el momento
+  if (!p.preview && p.dz) { await Promise.race([jsonp("https://api.deezer.com/track/" + p.dz).then(d => { p.preview = d.preview || null; }).catch(() => {}), wait(3000)]); if (my !== token) return; }
   renderTracks(r, p);
   const sp = $("spot"); sp.href = "https://open.spotify.com/search/" + encodeURIComponent(p.t + " " + p.a); sp.hidden = false;
   $("fine").textContent = p.preview ? "Aquí suena un trocito de 30 segundos. Entera, en Spotify." : "Esta no tiene trocito: escúchala en Spotify.";
@@ -887,6 +935,8 @@ function start() {
   if (!cur || !cur.preview) return;
   audio.muted = false;
   audio.play().catch(() => { state = "paused"; setIcon(false); });
+  // si el navegador no deja sonar sin un toque, el botón queda listo para darle al play
+  setTimeout(() => { if (state === "changing" && audio.paused) { state = "paused"; setIcon(false); motor(false); } }, 4000);
 }
 function toggle() {
   if (!cur || !cur.preview) return;
