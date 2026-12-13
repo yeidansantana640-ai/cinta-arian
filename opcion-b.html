@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discos para Arián · opción B</title>
+<meta name="description" content="Una sala de escucha a oscuras, solo para ti. Treinta discos y una nota dentro de cada funda.">
+<meta name="theme-color" content="#0b0807">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Discos">
+<link rel="preload" href="denver-recorte.webp" as="image">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/*
+Idea:     una sala de escucha a oscuras, solo para ella. Su tocadiscos bajo una lámpara y sus discos colgados encima.
+Metáfora: el cuarto de noche: una lámpara cálida, polvo flotando en la luz, el color del disco tiñendo la habitación.
+Estrella: el vinilo se suelta de su funda, baja flotando hasta el plato, se posa (onda dorada), el brazo cruza,
+          crujido, y toda la habitación se tiñe de los colores de la carátula.
+Emoción:  0-3 s: un telón negro y su nombre en oro, letra a letra. Después, calma.
+Verbo:    flotar y posarse. Todo baja suave, nada aparece de golpe.
+Captura:  el tocadiscos bajo la lámpara, el disco girando con su anillo de oro y la pantalla bañada en el color de la canción.
+Motor:    velocidad del plato (deg/s) + posición de la estantería (en discos) + tiempo de la canción (anillo y brazo).
+*/
+:root {
+  --night: #0b0807; --line: rgba(241,231,214,.12);
+  --paper: #f1e7d6; --ink: #221915; --dim: #a8988a;
+  --brass: #d6a95c; --brass2: #f6dca0;
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --move: cubic-bezier(.77, 0, .175, 1);
+  --spring: cubic-bezier(.34, 1.4, .64, 1);
+  --foil: linear-gradient(100deg, #9c6f2c 0%, #f8e2a8 22%, #c99848 40%, #fff2cc 50%, #b9873a 62%, #f3d48e 80%, #8e6426 100%);
+  --f-d: "Fraunces", Georgia, serif; --f-b: "Karla", system-ui, sans-serif; --f-m: "Space Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--night); }
+body { margin: 0; color: var(--paper); font: 17px/1.55 var(--f-b); overflow-x: hidden; background: var(--night); min-height: 100svh; }
+body.lock { overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 90; background: var(--paper); color: var(--ink); padding: 10px 14px; border-radius: 8px; }
+.skip:focus { top: 12px; }
+
+/* ---------- La habitación: luz del disco, viñeta y grano ---------- */
+.amb { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.amb i { position: absolute; inset: -35%; background: center / cover no-repeat; opacity: 0; filter: blur(70px) saturate(1.7) brightness(.62); transition: opacity 2.2s ease; animation: amb 70s linear infinite; }
+.amb i.on { opacity: .85; }
+.amb::before { /* la lámpara cuando aún no suena nada */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(70% 45% at 30% 55%, rgba(214,169,92,.18), transparent 70%), radial-gradient(60% 40% at 80% 10%, rgba(120,60,30,.18), transparent 70%);
+}
+@keyframes amb { to { transform: rotate(360deg); } }
+.vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(5,3,2,.75) 100%); }
+.grain { position: fixed; inset: -50%; z-index: 70; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+  animation: grain .9s steps(5) infinite; }
+@keyframes grain { 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); } 60% { transform: translate(-4%, -2%); } 80% { transform: translate(3%, 4%); } }
+
+/* ---------- Telón de entrada ---------- */
+.intro { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(60% 40% at 50% 45%, #1c130d, #070504 75%); transition: opacity 1.3s ease .55s, visibility 0s linear 1.9s; }
+.intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro .iw { transition: transform 1.2s var(--out), filter 1s var(--out), opacity .9s ease; }
+.intro.out .iw { transform: translateY(-24px) scale(.96); filter: blur(10px); opacity: 0; }
+.i-date { margin: 0; font: 11px var(--f-m); letter-spacing: .38em; color: var(--dim); animation: up 1.4s var(--out) .2s both; }
+.i-para { margin: 26px 0 0; font: italic 400 26px/1 var(--f-d); color: #d9cbb8; animation: up 1.4s var(--out) .45s both; }
+.i-name { margin: 2px 0 0; font: italic 500 clamp(84px, 27vw, 150px)/1 var(--f-d); letter-spacing: -.035em; }
+.i-name span { display: inline-block; background: var(--foil); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: 0 .03em .12em; animation: letter 1.5s var(--out) both, foil 6s ease-in-out 2.4s infinite; animation-delay: var(--d), calc(var(--d) + 2.2s); }
+@keyframes letter { from { opacity: 0; filter: blur(16px); transform: translateY(.28em) scale(1.08); } }
+@keyframes foil { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+.i-line { width: 120px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--brass), transparent); transform-origin: center; animation: line 1.6s var(--out) 1.3s both; }
+@keyframes line { from { transform: scaleX(0); opacity: 0; } }
+.i-sub { margin: 20px auto 0; max-width: 26ch; font: italic 400 19px/1.45 var(--f-d); color: #cdbda9; animation: up 1.4s var(--out) 1.6s both; }
+@keyframes up { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.enter {
+  position: relative; margin-top: 40px; min-height: 56px; padding: 0 34px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, var(--brass2), var(--brass)); color: var(--ink); font-weight: 700; font-size: 16px; letter-spacing: .02em;
+  box-shadow: 0 18px 40px -14px rgba(214,169,92,.8), inset 0 1px 0 rgba(255,255,255,.7);
+  animation: up 1.4s var(--out) 2s both; transition: transform .16s var(--out);
+}
+.enter::before, .enter::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(246,220,160,.6); animation: halo 2.8s var(--out) 3s infinite; pointer-events: none; }
+.enter::after { animation-delay: 4.4s; }
+@keyframes halo { from { transform: scale(1); opacity: .9; } to { transform: scale(1.5, 1.9); opacity: 0; } }
+.enter:active { transform: scale(.97); }
+.i-hint { margin: 16px 0 0; font: 10px var(--f-m); letter-spacing: .28em; text-transform: uppercase; color: #75685d; animation: up 1.4s var(--out) 2.3s both; }
+
+/* ---------- La app ---------- */
+.app { position: relative; z-index: 2; max-width: 470px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px);
+  opacity: 0; transform: scale(1.05); filter: blur(10px); }
+body.in .app { opacity: 1; transform: none; filter: none; transition: opacity 1.6s ease .5s, transform 2.2s var(--out) .5s, filter 1.6s var(--out) .5s; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.top h1 { margin: 0; font: italic 400 22px/1 var(--f-d); letter-spacing: -.01em; color: #e6d8c4; }
+.top h1 b { font-weight: 600; background: var(--foil); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: foil 7s ease-in-out infinite; }
+.top small { font: 10px var(--f-m); letter-spacing: .24em; color: var(--dim); }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; padding: 4px; border-radius: 999px;
+  background: rgba(20,14,11,.55); box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.tabs .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px;
+  background: linear-gradient(180deg, #fbf3e4, #e4d5bd); box-shadow: 0 8px 18px -8px rgba(0,0,0,.8), inset 0 1px 0 #fff; transition: transform .65s var(--spring); }
+.tabs button { position: relative; z-index: 1; min-height: 42px; border: 0; background: none; cursor: pointer; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--dim); transition: color .35s; }
+.tabs button[aria-selected="true"] { color: var(--ink); }
+
+/* ---------- Estantería: fundas colgadas de una barra de latón ---------- */
+.wheel { position: relative; margin-top: 8px; }
+.ring { --s: min(35vw, 156px, 18svh); position: relative; height: calc(var(--s) * 1.5); perspective: 1000px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ring.drag { cursor: grabbing; }
+.rail { position: absolute; left: -16px; right: -16px; top: 6px; height: 4px; z-index: 0;
+  background: linear-gradient(180deg, #f6dea4, #b88a3d 55%, #6e4f1f); box-shadow: 0 8px 14px -4px rgba(0,0,0,.9); }
+.rail::after { /* foco sobre la funda de delante */
+  content: ""; position: absolute; left: 50%; top: 4px; width: 90%; height: calc(var(--s) * 1.5); transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 60% at 50% 0%, rgba(255,225,170,.14), transparent 70%);
+}
+.sl { position: absolute; left: 50%; top: calc(var(--s) * .3); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2);
+  transform-style: preserve-3d; will-change: transform, opacity; border: 0; padding: 0; background: none; cursor: inherit; }
+.sl .dr { position: absolute; inset: 0; }
+.sl.enter .dr { animation: drop 1.25s var(--spring) both; animation-delay: var(--k, 0s); }
+@keyframes drop { from { transform: translateY(calc(var(--s) * -1.4)); opacity: 0; } 35% { opacity: 1; } }
+.ring.leave .dr { transform: translateY(calc(var(--s) * -1.4)); opacity: 0; transition: transform .5s cubic-bezier(.5,0,.75,0), opacity .4s ease .1s; }
+.sl .hg { position: absolute; inset: 0; transform-origin: 50% calc(var(--s) * -.28); animation: sway 6s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+.sl .hg::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: calc(var(--s) * .28); margin-left: -.5px; background: linear-gradient(180deg, rgba(246,220,160,.2), rgba(246,220,160,.8)); }
+.sl .hg::after { content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 16px; margin-left: -6px; border-radius: 2px; z-index: 3;
+  background: linear-gradient(90deg, #b48c4a, #f6dca0 45%, #9a7433); box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.sl .vy { position: absolute; left: 4%; top: 2%; width: 92%; height: 92%; border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 0 34%, #0c0c0c 35% 37%, transparent 38% 97%, #050505 98%), repeating-radial-gradient(circle closest-side, #141414 0 1.4%, #1e1e1e 1.8% 2.4%);
+  box-shadow: 0 0 0 1px rgba(255,240,215,.14), 0 10px 18px -6px rgba(0,0,0,.9);
+  transform: translateY(calc(var(--f, 0) * 22%)); transition: transform .6s var(--out), opacity .3s; }
+.sl .vy::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.sl .vy::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 160deg, transparent 0 8%, rgba(255,240,215,.22) 14%, transparent 20% 52%, rgba(255,240,215,.14) 60%, transparent 66%);
+  -webkit-mask: radial-gradient(circle, transparent 0 20%, #000 21%); mask: radial-gradient(circle, transparent 0 20%, #000 21%); }
+.sl.out .vy { transform: translateY(34%); opacity: 0; }
+.sl .cv { position: absolute; inset: 0; border-radius: 3px; overflow: hidden; background: #2a1f1a center / cover no-repeat;
+  box-shadow: 0 26px 34px -18px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.08); }
+.sl .cv::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.2), transparent 30%), linear-gradient(0deg, rgba(0,0,0,.25), transparent 35%); }
+.sl .cv::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--sh, 0); }
+.sl .cv.plain { background: linear-gradient(150deg, #a5452a, #3c1a11); }
+.sl .cv.plain em { position: absolute; left: 10px; right: 10px; bottom: 10px; font: italic 500 18px/1.1 var(--f-d); color: var(--paper); text-align: left; }
+.sl .real { position: absolute; top: 8px; right: -8px; z-index: 2; padding: 4px 7px; border-radius: 5px; background: var(--brass); color: var(--ink); font: 700 8px var(--f-m); letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 6px 12px -6px rgba(0,0,0,.8); }
+.sl .eq { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: none; gap: 3px; align-items: flex-end; height: 14px; padding: 5px; border-radius: 6px; background: rgba(14,10,9,.7); box-sizing: content-box; }
+.sl.playing .eq { display: flex; }
+.sl .eq i { width: 3px; height: 100%; background: var(--brass2); transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
+.sl .eq i:nth-child(2) { animation-delay: -.35s; } .sl .eq i:nth-child(3) { animation-delay: -.7s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.cap { text-align: center; min-height: 46px; margin-top: 2px; }
+.cap .t { margin: 0; font: 600 17px/1.25 var(--f-d); letter-spacing: -.005em; transition: opacity .25s, filter .25s, transform .25s; }
+.cap .a { margin: 0; font-size: 13px; color: var(--dim); transition: opacity .25s; }
+.cap.fade .t { opacity: 0; filter: blur(4px); transform: translateY(4px); }
+.cap.fade .a { opacity: 0; }
+
+/* ---------- Tocadiscos: foto real desde arriba bajo la lámpara ---------- */
+.unit { position: relative; margin: 6px auto 0; width: min(100%, 44svh); aspect-ratio: 1000 / 988; border-radius: 20px; overflow: hidden; background: #0e0a08;
+  box-shadow: 0 40px 70px -30px rgba(0,0,0,.95); }
+.unit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; filter: brightness(.18) saturate(.6); transition: filter 2.6s var(--out) .9s; }
+body.in .unit > img { filter: none; }
+.unit::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 50px 22px rgba(11,8,7,.92), inset 0 0 0 1px rgba(255,255,255,.04); }
+.lamp { position: absolute; inset: 0; z-index: 5; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
+  background: radial-gradient(55% 45% at 22% 8%, rgba(255,214,150,.75), transparent 70%); transition: opacity 3s ease 1s; }
+body.in .lamp { opacity: 1; }
+.dust { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+.disc, .shine, .ripple { position: absolute; left: 15.2%; top: 39.47%; width: 44.8%; height: 45.34%; border-radius: 50%; z-index: 1; }
+.disc { background: radial-gradient(circle closest-side, transparent 0 34%, #0a0a0a 34.5% 36%, transparent 36.5% 97%, #040404 98%), repeating-radial-gradient(circle closest-side, #111 0 .5%, #1c1c1c .7% .9%), #101010;
+  box-shadow: 0 16px 28px -8px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.7); opacity: 0; will-change: transform; }
+.disc.on { opacity: 1; }
+.disc .lbl { position: absolute; inset: 33%; border-radius: 50%; background: var(--brass) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.disc .lbl::after { content: ""; position: absolute; inset: 46%; border-radius: 50%; background: linear-gradient(135deg, #f1ece4, #8d877e); box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.shine { pointer-events: none; opacity: 0; transition: opacity .8s;
+  background: conic-gradient(from 200deg, transparent 0 6%, rgba(255,236,206,.24) 11%, transparent 17% 50%, rgba(255,236,206,.13) 58%, transparent 64%);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 96%, transparent 97%); mask: radial-gradient(circle, transparent 0 34%, #000 35% 96%, transparent 97%); }
+.unit.loaded .shine { opacity: 1; }
+.ripple { z-index: 2; pointer-events: none; border: 2px solid rgba(246,220,160,.9); box-shadow: 0 0 24px rgba(246,220,160,.55); opacity: 0; }
+.ripple.go { animation: ripple 1.2s var(--out); }
+@keyframes ripple { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.22); } }
+.unit > .arms { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: visible; pointer-events: none; filter: brightness(.18); transition: filter 2.6s var(--out) .9s; }
+body.in .unit > .arms { filter: none; }
+#arm { transform-box: view-box; transform-origin: 760px 430px; transition: transform 1.3s var(--move); }
+#lift { transform-box: view-box; transform-origin: 760px 430px; transition: transform .4s var(--out); }
+.unit.raised #lift { transform: scale(1.025); }
+#ringBase, #ringProg { opacity: 0; transition: opacity .8s; }
+.unit.loaded #ringBase { opacity: 1; } .unit.loaded #ringProg { opacity: 1; }
+.hit { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; z-index: 7; }
+.hit-disc { left: 15.2%; top: 39.47%; width: 44.8%; height: 45.34%; border-radius: 50%; }
+
+/* ---------- Ahora suena ---------- */
+.now { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.play { flex: none; width: 58px; height: 58px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(180deg, var(--brass2), var(--brass)); color: var(--ink); box-shadow: 0 14px 28px -12px rgba(214,169,92,.9), inset 0 1px 0 rgba(255,255,255,.6);
+  transition: transform .16s var(--out), opacity .3s, filter .3s; }
+.play:active { transform: scale(.94); }
+.play:disabled { opacity: .35; filter: grayscale(.6); cursor: default; }
+.play svg { width: 22px; height: 22px; }
+.meta { flex: 1; min-width: 0; }
+.npT { margin: 0; font: 700 23px/1.15 var(--f-d); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.npT .w { display: inline-block; white-space: nowrap; }
+.npT .c { display: inline-block; animation: char .9s var(--out) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes char { from { opacity: 0; filter: blur(8px); transform: translateY(40%); } }
+.npA { margin: 2px 0 0; font-size: 14px; color: var(--dim); display: flex; gap: 10px; align-items: baseline; }
+.npA .tm { margin-left: auto; font: 11px var(--f-m); color: #8a7c70; letter-spacing: .05em; flex: none; }
+
+/* ---------- Lo que trae la funda ---------- */
+.liner { position: relative; margin-top: 26px; padding: 24px 22px 18px; border-radius: 6px; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%), #efe5d3; box-shadow: 0 30px 50px -28px rgba(0,0,0,.95); }
+.liner::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .35;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .3  0 0 0 0 .2  0 0 0 -1 .5'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); mix-blend-mode: multiply; }
+.liner .k { margin: 0; font: 10px var(--f-m); letter-spacing: .26em; text-transform: uppercase; color: #8d7a63; }
+.liner .q { margin: 10px 0 0; font: italic 400 21px/1.42 var(--f-d); letter-spacing: -.005em; min-height: 3em; }
+.liner .q .wd { display: inline-block; animation: word .8s var(--out) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes word { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } }
+.tracks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tracks[hidden] { display: none; }
+.tracks button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(34,25,21,.2); background: rgba(255,255,255,.4); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); transition: background-color .2s, color .2s, transform .15s var(--out); }
+.tracks button:active { transform: scale(.97); }
+.tracks button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.liner .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.sig { font: italic 600 18px var(--f-d); color: #5e5045; }
+.spot { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #1a1412; color: #f1e7d6; text-decoration: none; font-weight: 700; font-size: 14px; transition: transform .16s var(--out); }
+.spot:active { transform: scale(.97); }
+.spot svg { width: 20px; height: 20px; }
+.spot[hidden] { display: none; }
+.fine { margin: 14px 0 0; font-size: 13px; color: #7a6a5c; }
+
+.realc { margin-top: 18px; display: grid; grid-template-columns: 40% 1fr; align-items: center; gap: 14px; padding: 12px 16px 12px 8px; border-radius: 6px; background: #f4ede2; color: var(--ink); box-shadow: 0 30px 50px -28px rgba(0,0,0,.95); }
+.realc img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
+.realc .k { margin: 0; font: 10px var(--f-m); letter-spacing: .2em; text-transform: uppercase; color: #8d7a63; }
+.realc .t { margin: 6px 0 0; font: 700 19px/1.2 var(--f-d); letter-spacing: -.01em; }
+.realc .s { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: #5e5045; }
+.end { margin: 56px 0 6px; text-align: center; }
+.end p { margin: 0; font: italic 400 23px/1.35 var(--f-d); text-wrap: balance; }
+.end small { display: block; margin-top: 14px; font: 10px var(--f-m); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
+
+.fly { position: fixed; z-index: 40; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 0 34%, #0c0c0c 35% 37%, transparent 38% 97%, #050505 98%), repeating-radial-gradient(circle closest-side, #141414 0 .9%, #1e1e1e 1.2% 1.6%);
+  box-shadow: 0 30px 40px -10px rgba(0,0,0,.8), 0 0 0 1px rgba(255,240,215,.1); }
+.fly::after { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+
+
+/* ---------- Opción B: su Denver de verdad, recortado y bajo la lámpara ---------- */
+.unit.dv { width: min(100%, 48svh); aspect-ratio: 734 / 673; overflow: visible; background: none; box-shadow: none; border-radius: 0; margin-top: 18px; }
+.unit.dv::after { display: none; }
+.unit.dv::before { content: ""; position: absolute; left: 4%; right: 2%; bottom: -5%; height: 16%; z-index: 0; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+.unit.dv .glow { position: absolute; inset: -18% -14% 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 3s ease 1s;
+  background: radial-gradient(48% 46% at 42% 46%, rgba(255,214,150,.26), transparent 72%); }
+body.in .unit.dv .glow { opacity: 1; }
+.unit.dv > img { z-index: 1; filter: brightness(.12) saturate(.5); }
+body.in .unit.dv > img { filter: brightness(.94) sepia(.12) saturate(1.05) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+.unit.dv .plate { position: absolute; left: 17.3%; top: 45.3%; width: 43.6%; aspect-ratio: 1; z-index: 2; transform: scaleY(.142); transform-origin: 50% 50%; }
+.unit.dv .plate .disc, .unit.dv .plate .shine { left: 0; top: 0; width: 100%; height: 100%; }
+.unit.dv .plate .disc { box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 40px 0 -6px #050505; }
+.unit.dv .ripple { left: 17.3%; top: 45.3%; width: 43.6%; aspect-ratio: 1; height: auto; transform-origin: 50% 50%; }
+.unit.dv .ripple.go { animation: rippleB 1.2s var(--out); }
+@keyframes rippleB { 0% { opacity: .9; transform: scale(.96, .136); } 100% { opacity: 0; transform: scale(1.25, .17); } }
+.unit.dv .hit-disc { left: 15%; top: 60%; width: 50%; height: 16%; }
+.unit.dv .dust { z-index: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  .app { opacity: 1; transform: none; filter: none; }
+}
+</style>
+</head>
+<body class="lock">
+<a class="skip" href="#rueda">Saltar a los discos</a>
+<div class="amb" aria-hidden="true"><i id="amb0"></i><i id="amb1"></i></div>
+<div class="vig" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="intro" id="intro">
+  <div class="iw">
+    <p class="i-date">21 · 06 · 2026</p>
+    <p class="i-para">Para</p>
+    <p class="i-name" aria-label="Arián"><span style="--d:.7s">A</span><span style="--d:.79s">r</span><span style="--d:.88s">i</span><span style="--d:.97s">á</span><span style="--d:1.06s">n</span></p>
+    <div class="i-line"></div>
+    <p class="i-sub">Una sala de escucha a oscuras, solo para ti.</p>
+    <button class="enter" id="enter">Enciende la luz</button>
+    <p class="i-hint">Sube el volumen</p>
+  </div>
+</div>
+
+<main class="app" id="app">
+  <header class="top">
+    <h1>Para <b>Arián</b></h1>
+    <small>21 · 06 · 2026</small>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Discos">
+    <span class="pill" id="pill" aria-hidden="true"></span>
+    <button role="tab" id="tab0" aria-selected="true" aria-controls="rueda">Valencia</button>
+    <button role="tab" id="tab1" aria-selected="false" aria-controls="rueda" tabindex="-1">Canarias</button>
+    <button role="tab" id="tab2" aria-selected="false" aria-controls="rueda" tabindex="-1">Nuestras</button>
+  </div>
+
+  <section class="wheel" id="rueda" role="tabpanel" aria-labelledby="tab0" aria-roledescription="estantería de discos">
+    <div class="ring" id="ring"><span class="rail" aria-hidden="true"></span></div>
+    <div class="cap" id="cap" aria-live="polite"><p class="t" id="capT"></p><p class="a" id="capA"></p></div>
+  </section>
+
+  <section class="unit dv" id="unit" aria-label="Tocadiscos">
+    <div class="glow" aria-hidden="true"></div>
+    <img src="denver-recorte.webp" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="734" height="673" fetchpriority="high">
+    <div class="plate"><div class="disc" id="disc"><div class="lbl" id="lbl"></div></div><div class="shine"></div></div>
+    <div class="ripple" id="ripple"></div>
+    <svg class="arms" viewBox="0 0 10 10" aria-hidden="true" style="display:none"><g id="arm"><g id="lift"></g></g><circle id="ringBase"/><circle id="ringProg"/></svg>
+    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+    <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
+  </section>
+
+  <section class="now" aria-label="Ahora suena">
+    <button class="play" id="play" aria-label="Reproducir" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="ico"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <div class="meta" aria-live="polite">
+      <p class="npT" id="npT">Elige un disco</p>
+      <p class="npA"><span id="npA">Toca la funda de delante para ponerla</span><span class="tm" id="tm"></span></p>
+    </div>
+  </section>
+
+  <article class="liner" aria-live="polite">
+    <p class="k">Dentro de la funda</p>
+    <p class="q" id="note">Cada disco trae una nota mía. Pon uno y léela mientras suena.</p>
+    <div class="tracks" id="tracks" hidden></div>
+    <div class="row">
+      <span class="sig">— Yeidan</span>
+      <a class="spot" id="spot" href="#" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" fill="#1ed760" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zm4.8 15.1a.65.65 0 0 1-.9.2c-2.5-1.5-5.6-1.9-9.3-1-.4.1-.7-.1-.8-.5s.1-.7.5-.8c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.2-2.2-10.5-1.2a.8.8 0 1 1-.5-1.6c3.8-1.1 8.6-.6 11.8 1.4.4.2.5.7.3 1.1zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7z"/></svg>
+        Entera en Spotify
+      </a>
+    </div>
+    <p class="fine" id="fine">Aquí suena un trocito de 30 segundos de cada una.</p>
+  </article>
+
+  <footer class="end">
+    <p>Estos discos no se rayan.<br>Hasta la eternidad, y no te olvides, bandida.</p>
+    <small>Yeidan · 1920 km más cerca</small>
+  </footer>
+</main>
+
+<script>
+// Discos por pestaña. Un disco con "tracks" es un LP con varias canciones (el vinilo de verdad).
+const RECORDS = [{"tab": "V", "t": "Mystery of Love", "a": "Sufjan Stevens", "n": "Tu lista empieza con un misterio, y lo nuestro también: un 21 de junio, el día más largo del año, sin buscarlo.", "dz": 423589402, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Futile Devices (Doveman Remix)", "a": "Sufjan Stevens", "n": "Habla de lo difícil que es decir lo que sientes. Tú me escribiste que tus palabras no riman, pero tienen significado. Estas notas son igual.", "dz": 423589362, "cover": "https://cdn-images.dzcdn.net/images/cover/eb53b83c1a284596a9be09f8187f0178/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Cannock Chase", "a": "Labi Siffre", "n": "Suena a tarde sin reloj. Me dijiste que conmigo no tienes que estar alerta, que estás tranquila. Esta canción es eso.", "dz": 93329610, "cover": "https://cdn-images.dzcdn.net/images/cover/7c6b55e8f83276097d4d0727775cf890/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Como Un Pájaro", "a": "Silvana Estrada", "n": "La única en español de tu lista. Para el coche, con los auriculares puestos, como el día que me escribiste «te amo tanto».", "dz": 3348636891, "cover": "https://cdn-images.dzcdn.net/images/cover/8e9c7324ffebf6f038415f398e63998d/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Une Barque Sur L'océan", "a": "Maurice Ravel · André Laplante", "n": "Una barca cruzando el océano. Entre Valencia y Tenerife hay 1920 km de mar, pero tú lo dijiste: no hay mar ni océano que pueda separarnos.", "dz": 1426625, "cover": "https://cdn-images.dzcdn.net/images/cover/40ec22a79cbdfceb5f5ac42602e46a77/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Mrs Magic", "a": "Strawberry Guy", "n": "Porque conviertes un desastre en una aventura. Eso, mi niña, es magia.", "dz": 1567152892, "cover": "https://cdn-images.dzcdn.net/images/cover/6ae0ef2a1a71dbc4ed15c25ca13773d5/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "All of Me Wants All of You", "a": "Sufjan Stevens", "n": "Me escribiste «te amo todo y te amo entero». Yo a ti igual: entera, con tus manías incluidas.", "dz": 96861534, "cover": "https://cdn-images.dzcdn.net/images/cover/122a6ace3852ad75a05aa435d17b38b3/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Lazy Calm", "a": "Cocteau Twins", "n": "Para los días normales. No necesito que pase nada extraordinario para ser feliz contigo; me basta con tu buenos días.", "dz": 105427674, "cover": "https://cdn-images.dzcdn.net/images/cover/1380fbdb4294063da6532aa38fc07714/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Clair de Lune, L. 32", "a": "Claude Debussy · Martin Jones", "n": "«Lo primero en lo que pienso al levantarme y lo último al irme a dormir.» Me lo escribiste tú y a mí me pasa igual. Esta es para esa última hora.", "dz": 468264462, "cover": "https://cdn-images.dzcdn.net/images/cover/7955f16edf7e57a01b375e8cf6356106/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Those Years Are Over", "a": "The Sha La Das", "n": "Dijiste que dentro de unos años nos reiremos de esta etapa. Cuando la distancia ya sea pasado, ponemos esta y nos acordamos.", "dz": 779454602, "cover": "https://cdn-images.dzcdn.net/images/cover/e57e258a4468ba92689ad229caa6933f/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Rosyln", "a": "Bon Iver, St. Vincent", "n": "Para escucharla con la luz apagada, contando los días que faltan para el 7 de enero.", "dz": 14616851, "cover": null}, {"tab": "V", "t": "Lady Love", "a": "Piero Piccioni", "n": "Cine italiano de los 60. Un poquito de Roma, que tanto te gusta, escondido en tu playlist.", "dz": 71685004, "cover": "https://cdn-images.dzcdn.net/images/cover/0d10bebc4c3f16f7d4cbd445d94e99fc/500x500-000000-80-0-0.jpg"}, {"tab": "V", "t": "Easy Lovers", "a": "Piero Piccioni", "n": "Por esas caras de situación de cuando los dos sabemos que estamos pensando lo mismo.", "dz": 126494305, "cover": "https://cdn-images.dzcdn.net/images/cover/3f52cb14c03e3df2edfa3ece02bd4659/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Ladyfingers", "a": "Herb Alpert & The Tijuana Brass", "n": "Suena a feria antigua. Me recuerda a nuestra noche en la feria de Valencia, el día antes de despedirnos.", "dz": 1064027142, "cover": "https://cdn-images.dzcdn.net/images/cover/75d378356e4a161557d6d21124b9e892/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Lujon", "a": "Henry Mancini", "n": "Me contaste que, con tanto tiempo y tanta confianza, aún te tiemblan las piernas al verme. Te confieso que a mí también.", "dz": 66738710, "cover": "https://cdn-images.dzcdn.net/images/cover/0c743f694374046107877acef17185b6/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "L'amore dice ciao", "a": "Armando Trovajoli", "n": "El amor dice «ciao», pero nosotros no nos decimos adiós. Solo «hasta mañana».", "dz": 78821486, "cover": "https://cdn-images.dzcdn.net/images/cover/dbcfbe74f65aef39db25eea37a2239d4/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Wicked Game", "a": "Chris Isaak", "n": "Esta habla de tener miedo a enamorarse. Tú me diste las gracias por enseñarte que el amor no es algo de lo que huir. Gracias a ti por quedarte.", "dz": 788457, "cover": "https://cdn-images.dzcdn.net/images/cover/294ee6ca1fce766b4e4e33799e18d231/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Far From Any Road", "a": "The Handsome Family", "n": "Lejos de cualquier carretera, en una isla en medio del Atlántico. Aquí te espero.", "dz": 134819392, "cover": "https://cdn-images.dzcdn.net/images/cover/2d131cfcaa950a96f29f36e9e030b3e2/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Paris Latino", "a": "Bandolero", "n": "Para bailarla el día que ya no sean solo recuerdos y sea nuestro día a día, como tú dijiste.", "dz": 14750330, "cover": "https://cdn-images.dzcdn.net/images/cover/57bfed37f22ecfdb1189e2fe0390e471/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "deep in it", "a": "berlioz, Ted Jasper", "n": "Estoy hasta dentro. Sin ninguna duda, como escribiste tú: lo tengo más claro que nunca.", "dz": 2168378347, "cover": "https://cdn-images.dzcdn.net/images/cover/0e017054f3d8a4f450b9db111a7d38e2/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Hey Lover", "a": "The Daughters Of Eve", "n": "Así te saludaría cada mañana. Mientras tanto, te llega en forma de mensaje de buenos días.", "dz": 1243010502, "cover": "https://cdn-images.dzcdn.net/images/cover/9f1ce580d7dbe14fd6265b01cf3cedef/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Playground Love", "a": "Air, Gordon Tracks", "n": "Por las pisadas debajo de las mesas. Nuestra manera de decir «estoy aquí».", "dz": 3354289351, "cover": "https://cdn-images.dzcdn.net/images/cover/7e6072c677326f29944415f6b7612f04/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Dream A Little Dream Of Me", "a": "The Mamas & The Papas", "n": "Las estrellas brillan sobre ti y sobre mí. Es el mismo cielo, aunque haya 1920 km en medio.", "dz": 538670442, "cover": "https://cdn-images.dzcdn.net/images/cover/ca96dd4e5a7e598625e23f55c7e60afa/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Love In Portofino", "a": "Dalida", "n": "Portofino, Roma… Apúntalo en nuestros planes: algún día vamos juntos a Italia.", "dz": 1582028, "cover": "https://cdn-images.dzcdn.net/images/cover/8efed3211cae2c6cab91932fade2d836/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Video Games", "a": "Lana Del Rey", "n": "Lo sencillo también es bonito: una llamada, tu voz cuando la suavizas para hablarme. No necesito más.", "dz": 15425694, "cover": "https://cdn-images.dzcdn.net/images/cover/5b00b6bf2a353dc0bfd6ff6846708d0e/500x500-000000-80-0-0.jpg"}, {"tab": "C", "t": "Summertime Sadness", "a": "Lana Del Rey", "n": "Lo nuestro empezó en verano. Si echas de menos aquel junio, piensa que el próximo 21 de junio cumplimos un año.", "dz": 16149860, "cover": "https://cdn-images.dzcdn.net/images/cover/4c2c6143c3e83a01ea73517c57d1d138/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Ultraviolence", "a": "Lana Del Rey", "real": true, "cover": "https://cdn-images.dzcdn.net/images/cover/b68adb6788dfa09a314f594aec287850/500x500-000000-80-0-0.jpg", "tracks": [{"t": "Old Money", "dz": 79363303, "n": "Empieza por esta. Va de que, si te llaman, vas. Si me llamas tú, voy, aunque haya 1920 km en medio."}, {"t": "West Coast", "dz": 79363293, "n": "Para bailarla en tu cuarto, descalza, con tu tocadiscos nuevo sonando de verdad."}, {"t": "Shades Of Cool", "dz": 79363289, "n": "Para las noches de verano que todavía nos quedan por vivir juntos."}, {"t": "Brooklyn Baby", "dz": 79363291, "n": "Tu lado más tuyo: el de la música que no escucha nadie más y que a mí me encanta."}]}, {"tab": "N", "t": "Die With A Smile", "a": "Lady Gaga, Bruno Mars", "n": "La que sonaba en el coche el 18 de agosto, cuando fui a llevarte el ramo de flores.", "dz": 2947516331, "cover": "https://cdn-images.dzcdn.net/images/cover/4bd5903f4ce8f2601916bfadb44efe8a/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Her", "a": "La Fúmiga", "n": "La que mejor describe lo que somos tú y yo.", "dz": 3234564831, "cover": "https://cdn-images.dzcdn.net/images/cover/1015079da7b52ed4ce5be52e781d30f1/500x500-000000-80-0-0.jpg"}, {"tab": "N", "t": "Canciones de amor", "a": "El Scadarri, La Fúmiga", "n": "Otra que cuenta nuestra historia de principio a fin.", "dz": null, "cover": null}];
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const unit = $("unit"), disc = $("disc"), lbl = $("lbl"), arm = $("arm"), playBtn = $("play"), ico = $("ico"), ring = $("ring");
+const ICON_PLAY = '<path d="M7 4.5v15l12.5-7.5z"/>', ICON_PAUSE = '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>';
+const REST = 0, LAND = 34.5, INNER = 49, CIRC = 1545.6;
+const audio = new Audio(); audio.preload = "auto";
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+const PLAYABLES = [];
+for (const r of RECORDS) {
+  if (r.tracks) r.tracks.forEach(t => { t.rec = r; t.a = r.a; PLAYABLES.push(t); });
+  else { r.rec = r; PLAYABLES.push(r); }
+}
+
+// ================= Motor del plato: inercia al arrancar y al frenar =================
+let angle = 0, vel = 0, target = 0, lastT = 0, rafOn = false, state = "idle", cur = null, token = 0;
+function tick(t) {
+  const dt = Math.min(.05, (t - (lastT || t)) / 1000); lastT = t;
+  vel += (target - vel) * (1 - Math.exp(-(target > vel ? 2.4 : 1.3) * dt));
+  if (Math.abs(target - vel) < .4) vel = target;
+  angle = (angle + vel * dt) % 360;
+  disc.style.transform = `rotate(${angle}deg)`;
+  if (state === "playing" && audio.duration) arm.style.transform = `rotate(${LAND + (INNER - LAND) * audio.currentTime / audio.duration}deg)`;
+  progress();
+  if (!vel && !target) { rafOn = false; lastT = 0; return; }
+  requestAnimationFrame(tick);
+}
+function motor(on) { target = on && !reduce ? 200 : 0; if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+
+// ================= Sonidos generados: crujido de aguja, golpe suave del disco =================
+let ac = null;
+function ctx() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; }
+function crackle(len = .9, vol = .07) {
+  try {
+    const a = ctx(), sr = a.sampleRate, n = Math.floor(sr * len), buf = a.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const f = Math.min(1, i / (sr * .02)) * Math.min(1, (n - i) / (sr * .25));
+      d[i] = ((Math.random() * 2 - 1) * .05 + (Math.random() < .0016 ? Math.random() * 2 - 1 : 0)) * f;
+    }
+    d[Math.floor(sr * .03)] = .9; d[Math.floor(sr * .034)] = -.7;
+    const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = .6; g.gain.value = vol;
+    s.buffer = buf; s.connect(bp).connect(g).connect(a.destination); s.start();
+  } catch (e) {}
+}
+function thump(vol = .22) {
+  try {
+    const a = ctx(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + .18);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .28);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .3);
+  } catch (e) {}
+}
+
+// ================= Trocitos de Deezer (caducan a los 15 min) =================
+let fetchedAt = 0;
+function jsonp(url) {
+  return new Promise((ok, ko) => {
+    const cb = "dz" + Math.random().toString(36).slice(2), s = document.createElement("script");
+    const done = () => { delete window[cb]; s.remove(); };
+    window[cb] = d => { done(); ok(d); }; s.onerror = () => { done(); ko(); };
+    s.src = url + "?output=jsonp&callback=" + cb; document.head.appendChild(s);
+  });
+}
+async function refresh() {
+  fetchedAt = Date.now();
+  await Promise.all(PLAYABLES.filter(p => p.dz).map(p => jsonp("https://api.deezer.com/track/" + p.dz).then(d => {
+    p.preview = d.preview || null;
+    const c = d.album && (d.album.cover_big || d.album.cover_medium);
+    if (c && !p.rec.cover) { p.rec.cover = c; paintCover(p.rec); }
+  }).catch(() => {})));
+  if (cur) playBtn.disabled = !cur.preview;
+}
+const stale = () => Date.now() - fetchedAt > 12 * 60 * 1000;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastT = 0; if (stale()) refresh(); } });
+setInterval(() => { if (!document.hidden && stale()) refresh(); }, 60000);
+
+// ================= La habitación se tiñe del color del disco =================
+let ambOn = 0;
+function setAmbient(url) {
+  const next = $("amb" + (1 - ambOn)), prev = $("amb" + ambOn);
+  if (!url) { prev.classList.remove("on"); return; }
+  next.style.backgroundImage = `url("${url}")`;
+  const img = new Image(); img.onload = img.onerror = () => { next.classList.add("on"); prev.classList.remove("on"); ambOn = 1 - ambOn; }; img.src = url;
+}
+
+// ================= Polvo flotando en la luz de la lámpara =================
+const dust = $("dust"), dx = dust.getContext("2d");
+let motes = [], dustOn = false, dustVisible = true;
+function sizeDust() {
+  const r = dust.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  dust.width = r.width * k; dust.height = r.height * k; dx.setTransform(k, 0, 0, k, 0, 0);
+  if (!motes.length) motes = Array.from({ length: 54 }, () => ({ x: Math.random() * r.width, y: Math.random() * r.height, r: .5 + Math.random() * 1.5, v: .06 + Math.random() * .22, p: Math.random() * 6.28, a: .35 + Math.random() * .65 }));
+}
+function drawDust(t) {
+  if (!dustOn) return;
+  const w = dust.width / Math.min(2, devicePixelRatio || 1), h = dust.height / Math.min(2, devicePixelRatio || 1);
+  dx.clearRect(0, 0, w, h);
+  const lx = w * .22, ly = h * .06, R = w * .95, boost = state === "playing" ? 1.35 : 1;
+  for (const m of motes) {
+    m.y -= m.v * .35 * boost; m.x += Math.sin(t / 2400 + m.p) * .12;
+    if (m.y < -4) { m.y = h + 4; m.x = Math.random() * w; }
+    const light = Math.max(0, 1 - Math.hypot(m.x - lx, m.y - ly) / R);
+    const tw = .65 + .35 * Math.sin(t / 700 + m.p * 3);
+    const al = m.a * light * light * tw * .9;
+    if (al < .01) continue;
+    dx.beginPath(); dx.arc(m.x, m.y, m.r, 0, 6.283); dx.fillStyle = `rgba(255,230,185,${al.toFixed(3)})`; dx.fill();
+  }
+  if (dustVisible && !document.hidden) requestAnimationFrame(drawDust); else dustOn = false;
+}
+function startDust() { if (reduce || dustOn) return; dustOn = true; requestAnimationFrame(drawDust); }
+new IntersectionObserver(es => { dustVisible = es[0].isIntersecting; if (dustVisible && document.body.classList.contains("in")) startDust(); }).observe(unit);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && dustVisible && document.body.classList.contains("in")) startDust(); });
+addEventListener("resize", sizeDust);
+
+// ================= Entrar: se enciende la luz =================
+let opened = false;
+function unlockAudio() {
+  // en iPhone el sonido se desbloquea con un toque: se aprovecha el de entrar
+  try { audio.muted = true; audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; }); } catch (e) {}
+}
+async function enter() {
+  if (opened) return; opened = true;
+  unlockAudio(); crackle(1.6, .045);
+  $("intro").classList.add("out");
+  document.body.classList.add("in");
+  document.body.classList.remove("lock");
+  sizeDust(); startDust();
+  await wait(1200);
+  spinIn();
+}
+$("enter").addEventListener("click", enter);
+
+// ================= Estantería de fundas colgadas =================
+const TABS = ["V", "C", "N"];
+let tab = 0, items = [], pos = 0, posV = 0, goal = 0, wheelRaf = false, dragging = false;
+const STEP = 34 * Math.PI / 180;
+function list() { return RECORDS.filter(r => r.tab === TABS[tab]); }
+function build() {
+  ring.querySelectorAll(".sl").forEach(e => e.remove()); items = [];
+  const L = list(), n = L.length;
+  L.forEach((r, i) => {
+    const b = document.createElement("button");
+    b.className = "sl enter"; b.type = "button"; b.tabIndex = -1;
+    b.innerHTML = `<span class="dr"><span class="hg"><span class="vy"></span><span class="cv plain"><em></em></span>${r.real ? '<span class="real">Vinilo de verdad</span>' : ""}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span></span>`;
+    const d = Math.abs(((i % n) + n * 1.5) % n - n / 2);
+    b.style.setProperty("--k", (Math.min(d, 4) * .09).toFixed(2) + "s");
+    b.style.setProperty("--dl", (-(i * 1.7) % 6).toFixed(2) + "s");
+    b.querySelector("em").textContent = r.t;
+    b.setAttribute("aria-label", `${r.t}, de ${r.a}`);
+    r.el = b; paintCover(r);
+    if (cur && cur.rec === r) b.classList.add("out", state === "playing" ? "playing" : "x");
+    b.addEventListener("click", e => { if (e.detail === 0) tapSleeve(i); });
+    b.addEventListener("animationend", e => { if (e.animationName === "drop") b.classList.remove("enter"); });
+    ring.appendChild(b); items.push(b);
+  });
+}
+function tapSleeve(i) {
+  const d = wrapDist(i - pos), r = list()[i];
+  if (Math.abs(d) < .5) put(r); else rotateTo(Math.round(pos + d));
+}
+function paintCover(r) {
+  if (!r.el) return;
+  const cv = r.el.querySelector(".cv");
+  if (r.cover) { cv.classList.remove("plain"); cv.style.backgroundImage = `url("${r.cover}")`; cv.innerHTML = ""; r.el.style.setProperty("--lc", `url("${r.cover}")`); }
+}
+function wrapDist(d) { const n = items.length; return ((d % n) + n * 1.5) % n - n / 2; }
+const mod = (a, n) => ((a % n) + n) % n;
+let lastFront = null;
+function layout() {
+  const w = items[0] ? items[0].offsetWidth : 150, R = w * 1.2;
+  items.forEach((el, i) => {
+    const d = wrapDist(i - pos), a = d * STEP;
+    const vis = Math.abs(a) < 1.45;
+    const x = Math.sin(a) * R, z = (Math.cos(a) - 1) * R;
+    el.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(a * 180 / Math.PI).toFixed(2)}deg)`;
+    el.style.opacity = vis ? Math.max(0, Math.min(1, (1.45 - Math.abs(a)) / .55)).toFixed(3) : 0;
+    el.style.visibility = vis ? "visible" : "hidden";
+    el.style.zIndex = 100 - Math.round(Math.abs(d) * 10);
+    el.style.setProperty("--sh", Math.min(.66, Math.abs(d) * .32).toFixed(3));
+    el.style.setProperty("--f", Math.max(0, 1 - Math.abs(d) * 2.2).toFixed(3));
+    el.tabIndex = Math.abs(d) < .5 ? 0 : -1;
+  });
+  const front = list()[mod(Math.round(pos), items.length)];
+  if (front && front !== lastFront) caption(front);
+}
+function caption(r) {
+  lastFront = r; const cap = $("cap");
+  cap.classList.add("fade");
+  clearTimeout(caption.t);
+  caption.t = setTimeout(() => { $("capT").textContent = r.t; $("capA").textContent = r.a; cap.classList.remove("fade"); }, reduce ? 0 : 170);
+}
+function wheelTick() {
+  if (!dragging) {
+    const f = goal - pos;
+    posV += f * .085; posV *= .76;
+    pos += posV;
+    if (Math.abs(f) < .001 && Math.abs(posV) < .001) { pos = goal; layout(); wheelRaf = false; return; }
+  }
+  layout();
+  requestAnimationFrame(wheelTick);
+}
+function kick() { if (!wheelRaf) { wheelRaf = true; requestAnimationFrame(wheelTick); } }
+function rotateTo(i) { goal = i; if (reduce) { pos = goal; posV = 0; } kick(); }
+function spinIn() {
+  build();
+  const L = list(), i = cur ? L.indexOf(cur.rec) : -1;
+  goal = i >= 0 ? i : 0; pos = reduce ? goal : goal - .9; posV = 0; lastFront = null; layout(); kick();
+}
+
+let sx = 0, sp = 0, lastX = 0, lastTm = 0, vx = 0, moved = false, downEl = null;
+ring.addEventListener("pointerdown", e => {
+  if (!items.length) return;
+  downEl = e.target.closest(".sl");
+  dragging = true; moved = false; sx = lastX = e.clientX; sp = pos; lastTm = performance.now(); vx = 0;
+  try { ring.setPointerCapture(e.pointerId); } catch (_) {}
+  ring.classList.add("drag"); kick();
+});
+ring.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const w = items[0].offsetWidth, now = performance.now();
+  if (Math.abs(e.clientX - sx) > 6) moved = true;
+  pos = sp - (e.clientX - sx) / (w * .9);
+  vx = (e.clientX - lastX) / Math.max(1, now - lastTm); lastX = e.clientX; lastTm = now;
+});
+const endDrag = () => {
+  if (!dragging) return; dragging = false; ring.classList.remove("drag");
+  const w = items[0].offsetWidth;
+  if (!moved && downEl) { pos = sp; kick(); tapSleeve(items.indexOf(downEl)); return; }
+  goal = Math.round(pos + Math.max(-4, Math.min(4, -vx * 220 / (w * .9))));
+  kick();
+};
+ring.addEventListener("pointerup", endDrag);
+ring.addEventListener("pointercancel", () => { moved = true; endDrag(); });
+ring.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { rotateTo(Math.round(goal) + 1); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { rotateTo(Math.round(goal) - 1); e.preventDefault(); }
+});
+addEventListener("resize", () => items.length && layout());
+
+// pestañas: los discos suben por sus hilos y bajan los de la otra caja
+const tabBtns = [0, 1, 2].map(i => $("tab" + i));
+let swapping = false;
+async function selectTab(i, focus) {
+  if (i === tab && items.length) return;
+  tab = i;
+  tabBtns.forEach((b, j) => { b.setAttribute("aria-selected", i === j); b.tabIndex = i === j ? 0 : -1; });
+  $("pill").style.transform = `translateX(${i * 100}%)`;
+  $("rueda").setAttribute("aria-labelledby", "tab" + i);
+  if (focus) tabBtns[i].focus();
+  if (!opened) return;
+  const my = ++selectTab.n;
+  ring.classList.add("leave");
+  await wait(480); if (my !== selectTab.n) return;
+  ring.classList.remove("leave");
+  spinIn();
+}
+selectTab.n = 0;
+tabBtns.forEach((b, i) => {
+  b.addEventListener("click", () => selectTab(i));
+  b.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") selectTab((i + 1) % 3, true);
+    if (e.key === "ArrowLeft") selectTab((i + 2) % 3, true);
+  });
+});
+
+// ================= Poner un disco =================
+function flyFromSleeve(r) {
+  // el vinilo se suelta de la funda colgada y baja flotando, despacio, hasta posarse en el plato
+  if (reduce || !r.el) return Promise.resolve();
+  const from = r.el.querySelector(".vy").getBoundingClientRect(), to = disc.getBoundingClientRect();
+  if (!from.width || to.bottom < 0 || to.top > innerHeight) return Promise.resolve();
+  const D = to.width, cx = to.left + to.width / 2, cy = to.top + to.height / 2, flat = to.height / to.width;
+  const f = document.createElement("div"); f.className = "fly";
+  if (r.cover) f.style.setProperty("--lc", `url("${r.cover}")`);
+  Object.assign(f.style, { left: cx - D / 2 + "px", top: cy - D / 2 + "px", width: D + "px", height: D + "px" });
+  document.body.appendChild(f);
+  const s0 = from.width / D, fx = from.left + from.width / 2 - cx, fy = from.top + from.height / 2 - cy;
+  const an = f.animate([
+    { transform: `translate(${fx}px, ${fy}px) scale(${s0})`, easing: "cubic-bezier(.45,0,.2,1)" },
+    { transform: `translate(${fx}px, ${fy + from.height * .5}px) scale(${s0 * 1.04}) rotate(8deg)`, offset: .22, easing: "cubic-bezier(.4,0,.3,1)" },
+    { transform: `translate(${fx * .1}px, ${-D * .1}px) scale(1.05, ${1.05 * flat}) rotate(60deg)`, offset: .84, easing: "cubic-bezier(.3,.6,.3,1)" },
+    { transform: `translate(0, 0) scale(1, ${flat}) rotate(76deg)` }
+  ], { duration: 2400, fill: "forwards" });
+  return an.finished.then(() => f.remove()).catch(() => f.remove());
+}
+function setTitle(text) {
+  const el = $("npT"); el.setAttribute("aria-label", text);
+  if (reduce) { el.textContent = text; return; }
+  let i = 0;
+  el.innerHTML = text.split(" ").map(w => `<span class="w" aria-hidden="true">${[...w].map(c => `<span class="c" style="--i:${i++}">${c.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`).join("")}</span>`).join(" ");
+}
+function setNote(t) {
+  const q = $("note");
+  if (reduce) { q.textContent = t; return; }
+  q.innerHTML = t.split(" ").map((w, i) => `<span class="wd" style="--i:${i}">${w.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`).join(" ");
+}
+async function put(r, track) {
+  const p = track || (r.tracks ? r.tracks[0] : r);
+  if (cur === p) return toggle();
+  const my = ++token, sameRecord = cur && cur.rec === r;
+  document.querySelectorAll(".sl.out").forEach(el => el.classList.remove("out", "playing", "x"));
+  if (r.el) r.el.classList.add("out");
+  cur = p;
+  setTitle(p.t); $("npA").textContent = p.a; $("tm").textContent = "";
+  setNote(p.n);
+  renderTracks(r, p);
+  const sp = $("spot"); sp.href = "https://open.spotify.com/search/" + encodeURIComponent(p.t + " " + p.a); sp.hidden = false;
+  $("fine").textContent = p.preview ? "Aquí suena un trocito de 30 segundos. Entera, en Spotify." : "Esta no tiene trocito: escúchala en Spotify.";
+  playBtn.disabled = !p.preview;
+  audio.pause();
+  if (p.preview) { audio.src = p.preview; audio.muted = true; audio.play().then(() => { if (state !== "playing") audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; }); }
+  progress();
+
+  state = "changing"; unit.classList.remove("playing"); setIcon(false);
+  const ur = unit.getBoundingClientRect();
+  if (ur.top < 0 || ur.bottom > innerHeight + 40) unit.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  if (sameRecord) {
+    unit.classList.add("raised"); setArm(REST); await wait(650); if (my !== token) return;
+  } else {
+    if (unit.classList.contains("loaded")) {
+      unit.classList.add("raised"); setArm(REST); motor(false);
+      await wait(520); if (my !== token) return;
+      disc.animate([{ opacity: 1, transform: `rotate(${angle}deg)` }, { opacity: 0, transform: `rotate(${angle + 30}deg) translateY(-8%) scale(1.04)` }], { duration: 420, easing: "cubic-bezier(.23,1,.32,1)" });
+      await wait(400); disc.classList.remove("on"); unit.classList.remove("loaded"); if (my !== token) return;
+    }
+    lbl.style.backgroundImage = r.cover ? `url("${r.cover}")` : "";
+    setAmbient(r.cover);
+    await flyFromSleeve(r); if (my !== token) return;
+    unit.classList.add("loaded"); disc.classList.add("on");
+    // se posa: onda dorada y un golpe suave
+    const rp = $("ripple"); rp.classList.remove("go"); void rp.offsetWidth; rp.classList.add("go"); thump();
+    await wait(260); if (my !== token) return;
+  }
+  motor(true);
+  if (!p.preview) { state = "idle"; await wait(2600); if (my === token) motor(false); return; }
+  unit.classList.add("raised"); await wait(200); setArm(LAND);
+  await wait(1350); if (my !== token) return;
+  unit.classList.remove("raised"); crackle();
+  await wait(260); if (my !== token) return;
+  start();
+}
+function renderTracks(r, p) {
+  const box = $("tracks");
+  if (!r.tracks) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false; box.innerHTML = "";
+  r.tracks.forEach(t => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t.t;
+    b.setAttribute("aria-pressed", t === p);
+    b.addEventListener("click", () => put(r, t));
+    box.appendChild(b);
+  });
+}
+function start() {
+  if (!cur || !cur.preview) return;
+  audio.muted = false;
+  audio.play().catch(() => { state = "paused"; setIcon(false); });
+}
+function toggle() {
+  if (!cur || !cur.preview) return;
+  if (state === "playing") return audio.pause();
+  if (state === "changing") return;
+  crackle(.5, .05);
+  if (audio.ended) audio.currentTime = 0;
+  unit.classList.add("raised"); setArm(LAND + (INNER - LAND) * ((audio.currentTime || 0) / (audio.duration || 30))); motor(true);
+  setTimeout(() => { unit.classList.remove("raised"); start(); }, reduce ? 0 : 450);
+}
+function setArm(d) { arm.style.transform = `rotate(${d}deg)`; }
+function setIcon(on) { ico.innerHTML = on ? ICON_PAUSE : ICON_PLAY; playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir"); }
+const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:30";
+const ringProg = $("ringProg");
+function progress() {
+  const d = audio.duration || 30, c = cur && audio.src.startsWith("http") ? audio.currentTime || 0 : 0;
+  ringProg.style.strokeDashoffset = (CIRC * (1 - Math.min(1, c / d))).toFixed(1);
+  if (cur && cur.preview) $("tm").textContent = fmt(c) + " / " + fmt(d);
+}
+playBtn.addEventListener("click", toggle);
+$("hitDisc").addEventListener("click", toggle);
+audio.addEventListener("playing", () => {
+  if (audio.muted) return;
+  state = "playing"; unit.classList.add("playing"); setIcon(true); motor(true);
+  if (cur && cur.rec.el) cur.rec.el.classList.add("playing");
+});
+audio.addEventListener("pause", () => {
+  if (state === "changing") return;
+  state = "paused"; unit.classList.remove("playing"); setIcon(false);
+  unit.classList.add("raised"); setArm(REST); motor(false);
+  if (cur && cur.rec.el) cur.rec.el.classList.remove("playing");
+});
+audio.addEventListener("timeupdate", () => { if (!rafOn) progress(); });
+audio.addEventListener("ended", () => {
+  if (!cur || !audio.src.startsWith("http")) return;
+  const r = cur.rec;
+  if (r.tracks) { const i = r.tracks.indexOf(cur); if (r.tracks[i + 1]) return setTimeout(() => state !== "playing" && put(r, r.tracks[i + 1]), 1200); }
+  const L = RECORDS.filter(x => x.tab === r.tab), nx = L[(L.indexOf(r) + 1) % L.length];
+  if (nx && nx !== r) setTimeout(() => {
+    if (state === "playing") return;
+    if (r.tab === TABS[tab] && items.length) rotateTo(Math.round(goal) + 1);
+    setTimeout(() => put(nx), reduce ? 0 : 800);
+  }, 1200);
+});
+audio.addEventListener("error", async () => {
+  if (!cur || !cur.dz || state === "idle" || !audio.src.startsWith("http")) return;
+  const p = cur; await refresh();
+  if (cur === p && p.preview) { audio.src = p.preview; if (state === "playing" || state === "changing") start(); }
+});
+
+refresh();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
