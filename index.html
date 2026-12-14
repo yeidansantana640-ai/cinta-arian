@@ -472,6 +472,23 @@ body.opened .now { opacity: 1; transform: none; }
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
   .app { opacity: 1; transform: none; filter: none; }
 }
+
+/* ===== Pulido móvil (14 dic 2026) ===== */
+/* Entrada: en el móvil en horizontal o con pantalla baja, el botón «Abrir tu regalo» no se quedaba fuera */
+.intro { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.intro .iw { margin: auto; }
+@media (max-height: 560px) {
+  .i-para { margin-top: 12px; font-size: 21px; }
+  .i-name { font-size: clamp(60px, 20vh, 110px); }
+  .i-sub { margin-top: 10px; font-size: 16px; }
+  .enter { margin-top: 20px; }
+}
+/* «Gira las fundas de la tapa y toca una» se cortaba en móviles estrechos: ahora cabe en dos líneas */
+@media (max-width: 639px) {
+  #npA { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+.tabs button { min-height: 44px; touch-action: manipulation; }
+button, a { touch-action: manipulation; }
 </style>
 </head>
 <body class="lock">
