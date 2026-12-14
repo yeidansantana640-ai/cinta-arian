@@ -495,12 +495,22 @@ body.opened .now { opacity: 1; transform: none; }
 .tabs button { min-height: 44px; touch-action: manipulation; }
 /* El tocadiscos en tus manos: al inclinar el móvil se inclina un poco y la luz recorre el vinilo */
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .unit, .dshine, .unit .glow, .beam, .alv-art, .alv-bg { will-change: transform, translate, rotate; }
+  .unit, .dshine, .alv-art, .alv-bg { will-change: transform; }
+  /* volumen de verdad: la maleta es una caja 3D con laterales que aparecen al inclinar */
+  .unit { transform-style: preserve-3d; }
+  .unit .glow { transform: translateZ(-160px) scale(1.25); }
+  .unit .side { position: absolute; top: 57%; height: 37.5%; width: 52%; z-index: 0; pointer-events: none;
+    background: linear-gradient(90deg, #dfd6c6 0%, #cbc1b0 45%, #a89e8d 100%); }
+  .unit .side::before { content: ""; position: absolute; inset: 7% 6%; border: 1px dashed rgba(120,105,85,.35); border-radius: 10px; }
+  .unit .side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.28)); }
+  .unit .side.l { left: 1.2%; transform-origin: 0 50%; transform: rotateY(90deg); border-radius: 0 22px 22px 0; }
+  .unit .side.r { right: 1.2%; transform-origin: 100% 50%; transform: rotateY(-90deg); border-radius: 22px 0 0 22px; }
+  .unit .side.r, .unit .side.r::after { background-image: linear-gradient(270deg, #dfd6c6 0%, #cbc1b0 45%, #a89e8d 100%); }
+  .unit .side.r::after { background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.28)); }
+  .unit.open .side { top: 71%; height: 26.5%; }
   /* .unit y .alv-art reciben el transform directamente desde JS (más barato que una variable heredada por todo su interior) */
   .dshine { rotate: calc(var(--tx, 0) * -75deg + var(--ty, 0) * -25deg); }
-  .unit .glow { translate: calc(var(--tx, 0) * 10px) calc(var(--ty, 0) * 6px); }
   /* la carta y su sobre, como papel en la mano */
-  .env .seal { translate: calc(var(--tx, 0) * 6px) calc(var(--ty, 0) * 5px); }
   /* la portada del álbum se inclina y el reflejo del plástico se mueve */
   .alv-cov::after { background: linear-gradient(calc(120deg + var(--tx, 0) * 35deg), rgba(255,255,255,.24), transparent calc(38% + var(--ty, 0) * 12%)); }
   .alv-bg { translate: calc(var(--tx, 0) * 20px) calc(var(--ty, 0) * 14px); }
@@ -508,6 +518,13 @@ body.opened .now { opacity: 1; transform: none; }
   .beam { translate: calc(var(--tx, 0) * 14px) 0; }
 }
 button, a { touch-action: manipulation; }
+
+/* ---- rendimiento en móviles: estas animaciones repintaban la pantalla entera 60 veces por segundo ---- */
+@media (hover: none) and (pointer: coarse) {
+  .grain { animation: none; mix-blend-mode: normal; opacity: .045; }
+  .foil { animation-iteration-count: 1; }
+  .tabs .pill::after { animation-iteration-count: 1; }
+}
 </style>
 </head>
 <body class="lock">
@@ -545,6 +562,7 @@ button, a { touch-action: manipulation; }
 
   <section class="unit" id="unit" aria-label="Tocadiscos">
     <div class="glow" aria-hidden="true"></div>
+    <div class="side l" aria-hidden="true"></div><div class="side r" aria-hidden="true"></div>
     <div class="lid" id="lid">
       <img src="denver-tapa.webp" alt="" width="718" height="466">
       <div class="panel">
@@ -782,6 +800,7 @@ async function enter() {
   unlockAudio(); crackle(1.4, .04);
   $("intro").classList.add("out");
   document.body.classList.add("in"); document.body.classList.remove("lock");
+  setTimeout(() => { $("intro").style.display = "none"; }, 2000); // oculta del todo: sus animaciones seguían repintando
   sizeDust(); startDust();
   // la maleta ya no se abre sola: espera a que Arián pulse «Ábrelo» o toque la maleta
 }
@@ -1229,7 +1248,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
   // Se usa la dirección de la gravedad, no los ángulos sueltos: sin saltos con el móvil casi de pie ni en horizontal.
   // El centro es la postura en la que se sostiene y solo se reajusta muy despacio (unos 10 s).
   let tx = 0, ty = 0, x = 0, y = 0, bx = null, by = null, raf = 0, last = 0, on = false;
-  const moving = [...document.querySelectorAll(".dshine, .unit .glow, .beam, .env .seal, .alv-cov, .alv-bg")];
+  const moving = [...document.querySelectorAll(".dshine, .beam, .alv-cov, .alv-bg")];
   const unit = document.querySelector(".unit"), art = document.querySelector(".alv-art");
   const R = Math.PI / 180, cl = v => Math.max(-1, Math.min(1, v));
   const soft = v => { const a = Math.abs(v), d = .06; return a < d ? 0 : Math.sign(v) * Math.min(1, (a - d) / (1 - d)); }; // el pulso no mueve nada
@@ -1239,7 +1258,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     // las variables van solo en las piezas que se mueven: ponerlas en <html> recalculaba los estilos de toda la página en cada fotograma
     const sx = x.toFixed(3), sy = y.toFixed(3);
     for (const el of moving) { el.style.setProperty("--tx", sx); el.style.setProperty("--ty", sy); }
-    if (unit) unit.style.transform = `translate(${(x * 10).toFixed(2)}px,${(y * 8).toFixed(2)}px) perspective(1100px) rotateX(${(y * 7).toFixed(2)}deg) rotateY(${(x * -10).toFixed(2)}deg)`;
+    if (unit) unit.style.transform = `perspective(900px) translate(${(x * 8).toFixed(1)}px,${(y * 6).toFixed(1)}px) rotateX(${(y * 12).toFixed(2)}deg) rotateY(${(x * -28).toFixed(2)}deg)`;
     if (art) art.style.transform = `translateX(-12%) perspective(800px) rotateX(${(y * 8).toFixed(2)}deg) rotateY(${(x * -11).toFixed(2)}deg)`;
     if (Math.abs(tx - x) + Math.abs(ty - y) > .003) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
   };
