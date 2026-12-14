@@ -201,6 +201,11 @@ body.opened .arrow { opacity: 1; transform: none; }
 .open-btn { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); z-index: 8; transition: opacity .4s, transform .16s var(--out), visibility .4s; }
 .open-btn:active { transform: translateX(-50%) scale(.97); }
 .unit.open .open-btn { opacity: 0; visibility: hidden; }
+.closed { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  body.in .unit:not(.open) .open-btn { animation: llama 2.4s ease-in-out 1s infinite; }
+  @keyframes llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(246,220,160,.45); } 50% { box-shadow: 0 0 0 14px rgba(246,220,160,0); } }
+}
 
 /* ---------- Ahora suena ---------- */
 .now { display: flex; align-items: center; gap: 14px; margin-top: 26px; opacity: 0; transform: translateY(10px); transition: opacity .8s ease .2s, transform .9s var(--out) .2s; }
@@ -778,8 +783,7 @@ async function enter() {
   $("intro").classList.add("out");
   document.body.classList.add("in"); document.body.classList.remove("lock");
   sizeDust(); startDust();
-  await wait(1700);
-  openCase();
+  // la maleta ya no se abre sola: espera a que Arián pulse «Ábrelo» o toque la maleta
 }
 async function openCase() {
   if (opened) return; opened = true;
@@ -807,6 +811,7 @@ async function openCase() {
 }
 $("enter").addEventListener("click", enter);
 $("openBtn").addEventListener("click", () => { if (!entered) { entered = true; document.body.classList.add("in"); } openCase(); });
+$("closed").addEventListener("click", () => { if (entered) openCase(); });
 
 // ================= Las fundas dentro de la tapa =================
 const TABS = ["V", "C", "N"];
