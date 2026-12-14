@@ -151,7 +151,7 @@ body.opened .tabs { opacity: 1; transform: none; }
 .sl .vy { position: absolute; left: 5%; top: 3%; width: 90%; height: 90%; border-radius: 50%;
   background: radial-gradient(circle closest-side, transparent 0 34%, #0c0c0c 35% 37%, transparent 38% 97%, #050505 98%), repeating-radial-gradient(circle closest-side, #141414 0 1.4%, #1e1e1e 1.8% 2.4%);
   box-shadow: 0 0 0 1px rgba(255,240,215,.12), 0 6px 12px -4px rgba(0,0,0,.7);
-  transform: translateX(calc(var(--f, 0) * 30%)) rotate(calc(var(--f, 0) * 40deg)); transition: transform .6s var(--out), opacity .3s; }
+  transform: translateX(calc(var(--f, 0) * 30%)); transition: transform .6s var(--out), opacity .3s; }
 .sl .vy::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--lc, var(--brass)) center / cover; box-shadow: 0 0 0 1px rgba(214,169,92,.8); }
 .sl.out .vy { transform: translateX(10%); opacity: 0; }
 .sl .cv { position: absolute; inset: 0; border-radius: 2px; overflow: hidden; background: #2a1f1a center / cover no-repeat;
@@ -886,20 +886,33 @@ async function openCase() {
     closed.animate([{ transform: "none" }, { transform: "translateY(-2px)", offset: .35 }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" });
     await wait(i === 2 ? 260 : 170);
   }
-  // la tapa se levanta desde la bisagra: sale de detrás de la maleta cerrada, que se desvanece, y se asienta de pie
-  const T = 1250;
+  // la tapa se abre en dos tiempos, como una de verdad:
+  // 1) la tapa cerrada (la foto, cortada por la junta) gira hacia atrás sobre la bisagra hasta quedar de canto
+  // 2) el forro de dentro sube desde la bisagra y se asienta de pie con un pequeño rebote
+  const T1 = 420, T2 = 820, T = T1 + T2;
+  const part = (clip, z) => { const im = closed.cloneNode(); im.removeAttribute("id"); im.alt = ""; im.className = "closed-part"; im.style.cssText = `inset:0;height:100%;z-index:${z};clip-path:${clip};pointer-events:none`; unit.appendChild(im); return im; };
+  const top = part("inset(0 0 20.6% 0)", 5), bot = part("inset(79.4% 0 0 0)", 3);
+  top.style.transformOrigin = "50% 46.5%";
   closed.style.transition = "none";
   unit.classList.add("open");
-  closed.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .32 }, { opacity: 0 }], { duration: T, easing: "linear" });
+  closed.style.opacity = 0;
+  lid.style.transform = "perspective(1400px) rotateX(-90deg)";
+  top.animate([{ transform: "perspective(1100px) rotateX(0deg)" }, { transform: "perspective(1100px) rotateX(-88deg)" }],
+    { duration: T1, easing: "cubic-bezier(.55,0,.75,.4)", fill: "forwards" });
+  bot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: T1 * .35, easing: "ease", fill: "forwards" });
+  await wait(T1 * .86);
+  setTimeout(() => top.remove(), T1 * .14);
+  lid.style.transform = "";
   lid.animate([
-    { transform: "perspective(1400px) rotateX(-88deg)" },
-    { transform: "perspective(1400px) rotateX(2.5deg)", offset: .78 },
-    { transform: "perspective(1400px) rotateX(-.8deg)", offset: .9 },
+    { transform: "perspective(1400px) rotateX(-90deg)" },
+    { transform: "perspective(1400px) rotateX(3deg)", offset: .72 },
+    { transform: "perspective(1400px) rotateX(-1deg)", offset: .88 },
     { transform: "perspective(1400px) rotateX(0deg)" }
-  ], { duration: T, easing: "cubic-bezier(.45,.05,.25,1)" });
-  setTimeout(() => click(.1), T * .78);
+  ], { duration: T2, easing: "cubic-bezier(.2,.7,.3,1)" });
+  setTimeout(() => bot.remove(), 400);
+  setTimeout(() => click(.1), T2 * .72);
   document.body.classList.add("opened");
-  await wait(T * .8);
+  await wait(T2 * .8);
   unit.classList.remove("opening");
   spinIn();
 }
@@ -1058,30 +1071,31 @@ function flyFromSleeve(r) {
   const vy = r.el && r.el.querySelector(".vy");
   const hide = () => { if (vy) { vy.style.transition = "none"; r.el.classList.add("out"); void vy.offsetWidth; vy.style.transition = ""; } };
   if (reduce || !vy || !vy.getBoundingClientRect().width) { hide(); return Promise.resolve(); }
-  const slide = vy.animate([{ transform: getComputedStyle(vy).transform }, { transform: "translateY(64%)" }], { duration: 650, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+  // sale por la derecha de la funda, por donde ya asomaba
+  const slide = vy.animate([{ transform: getComputedStyle(vy).transform }, { transform: "translateX(80%)" }], { duration: 520, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
   return slide.finished.catch(() => {}).then(() => {
-    const U = unit.getBoundingClientRect(), from = vy.getBoundingClientRect(), cvB = r.el.querySelector(".cv").getBoundingClientRect().bottom, to = disc.getBoundingClientRect();
+    const U = unit.getBoundingClientRect(), from = vy.getBoundingClientRect(), cvR = r.el.querySelector(".cv").getBoundingClientRect().right, to = disc.getBoundingClientRect();
     const D = to.width, cx = to.left - U.left + to.width / 2, cy = to.top - U.top + to.height / 2, flat = to.height / to.width;
     const f = document.createElement("div"); f.className = "flyv";
     if (r.cover) f.style.setProperty("--lc", `url("${r.cover}")`);
     Object.assign(f.style, { left: cx - D / 2 + "px", top: cy - D / 2 + "px", width: D + "px", height: D + "px" });
-    // la parte que aún está dentro de la funda se recorta, así no aparece de golpe delante de la carátula
-    const hid = Math.max(0, Math.min(.95, (cvB - from.top) / from.height));
+    // la parte que aún queda detrás de la carátula se recorta, así no aparece de golpe delante
+    const hid = Math.max(0, Math.min(.9, (cvR - from.left) / from.width));
     const s0 = from.width / D, fx = from.left - U.left + from.width / 2 - cx, fy = from.top - U.top + from.height / 2 - cy;
     f.style.transform = `translate(${fx}px, ${fy}px) scale(${s0})`;
-    f.style.clipPath = `inset(${(hid * 100).toFixed(1)}% 0 0 0)`;
+    f.style.clipPath = `inset(0 0 0 ${(hid * 100).toFixed(1)}%)`;
     unit.appendChild(f);
     slide.cancel(); hide();
-    const drop = from.height * .7, T = 1900;
+    // un solo arco suave hasta el plato: se va tumbando mientras baja y se posa
+    const T = 1150;
     const an = f.animate([
-      { transform: `translate(${fx}px, ${fy}px) scale(${s0})`, easing: "cubic-bezier(.45,0,.2,1)" },
-      { transform: `translate(${fx}px, ${fy + drop}px) scale(${s0 * 1.06}) rotate(0deg)`, offset: .26, easing: "cubic-bezier(.4,0,.3,1)" },
-      { transform: `translate(${fx * .2}px, ${-D * .16}px) scale(1.04, ${1.04 * (flat + (1 - flat) * .15)}) rotate(50deg)`, offset: .8, easing: "cubic-bezier(.3,.6,.3,1)" },
+      { transform: `translate(${fx}px, ${fy}px) scale(${s0}) rotate(0deg)` },
+      { transform: `translate(${fx * .3}px, ${fy * .35 - D * .08}px) scale(${(s0 + 1) / 2}, ${((s0 + 1) / 2) * (flat + (1 - flat) * .45)}) rotate(40deg)`, offset: .55 },
+      { transform: `translate(0, -3px) scale(1, ${flat}) rotate(64deg)`, offset: .9 },
       { transform: `translate(0, 0) scale(1, ${flat}) rotate(70deg)` }
-    ], { duration: T, fill: "forwards" });
-    // el recorte se abre al mismo ritmo que el disco sale por debajo de la carátula
-    if (hid > 0) f.animate([{ clipPath: `inset(${(hid * 100).toFixed(1)}% 0 0 0)` }, { clipPath: "inset(0 0 0 0)" }],
-      { duration: T * .26 * Math.min(1, hid / .7) * 1.15, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    ], { duration: T, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
+    if (hid > 0) f.animate([{ clipPath: `inset(0 0 0 ${(hid * 100).toFixed(1)}%)` }, { clipPath: "inset(0 0 0 0)" }],
+      { duration: T * .3, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
     return an.finished.then(() => f.remove()).catch(() => f.remove());
   });
 }
