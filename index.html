@@ -1245,11 +1245,16 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
   };
   addEventListener("orientationchange", () => { bx = by = null; });
   const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); };
-  $("enter").addEventListener("click", () => {
-    const D = window.DeviceOrientationEvent;
-    if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => r === "granted" && start()).catch(() => {});
-    else start();
-  });
+  // iPhone pide permiso para el sensor y solo deja preguntarlo al tocar: se pregunta con el primer toque en cualquier
+  // sitio y se sigue intentando hasta que se concede. En Android arranca solo, sin esperar a «Abrir tu regalo».
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") {
+    let busy = false;
+    const off = () => ["touchend", "click"].forEach(t => document.removeEventListener(t, ask, true));
+    const ask = () => { if (busy || on) return; busy = true;
+      D.requestPermission().then(r => { if (r === "granted") { off(); start(); } }).catch(() => {}).finally(() => { busy = false; }); };
+    ["touchend", "click"].forEach(t => document.addEventListener(t, ask, true));
+  } else if (D) start();
   if (navigator.vibrate) {
     const buzz = ms => { try { navigator.vibrate(ms); } catch (e) {} };
     const t = thump; thump = function (...a) { buzz(14); return t.apply(this, a); };
