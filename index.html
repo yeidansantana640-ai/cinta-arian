@@ -490,19 +490,18 @@ body.opened .now { opacity: 1; transform: none; }
 .tabs button { min-height: 44px; touch-action: manipulation; }
 /* El tocadiscos en tus manos: al inclinar el móvil se inclina un poco y la luz recorre el vinilo */
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .unit { transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -5deg)) rotateY(calc(var(--tx, 0) * 7deg)); }
-  .dshine { rotate: calc(var(--tx, 0) * 60deg + var(--ty, 0) * 25deg); }
-  .unit .glow { translate: calc(var(--tx, 0) * -16px) calc(var(--ty, 0) * -10px); }
-  .unit::after { translate: calc(var(--tx, 0) * 10px) 0; }
+  .unit { transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 5deg)); }
+  .dshine { rotate: calc(var(--tx, 0) * 40deg + var(--ty, 0) * 15deg); }
+  .unit .glow { translate: calc(var(--tx, 0) * -10px) calc(var(--ty, 0) * -6px); }
+  .unit::after { translate: calc(var(--tx, 0) * 6px) 0; }
   /* la carta y su sobre, como papel en la mano */
-  .env { transform: perspective(1300px) rotateX(calc(var(--ty, 0) * -2.5deg)) rotateY(calc(var(--tx, 0) * 3.5deg)); }
   .env .seal { translate: calc(var(--tx, 0) * 4px) calc(var(--ty, 0) * 3px); }
   /* la portada del álbum se inclina y el reflejo del plástico se mueve */
-  .alv-art { transform: translateX(-12%) perspective(800px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg)); }
+  .alv-art { transform: translateX(-12%) perspective(800px) rotateX(calc(var(--ty, 0) * -4.5deg)) rotateY(calc(var(--tx, 0) * 6deg)); }
   .alv-cov::after { background: linear-gradient(calc(120deg + var(--tx, 0) * 35deg), rgba(255,255,255,.24), transparent calc(38% + var(--ty, 0) * 12%)); }
-  .alv-bg { translate: calc(var(--tx, 0) * -24px) calc(var(--ty, 0) * -16px); }
+  .alv-bg { translate: calc(var(--tx, 0) * -14px) calc(var(--ty, 0) * -9px); }
   /* el haz de luz sigue la inclinación */
-  .beam { translate: calc(var(--tx, 0) * 14px) 0; }
+  .beam { translate: calc(var(--tx, 0) * 9px) 0; }
 }
 button, a { touch-action: manipulation; }
 </style>
@@ -1223,18 +1222,28 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 (() => {
   if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return;
   const root = document.documentElement;
-  let tx = 0, ty = 0, x = 0, y = 0, base = null, raf = 0, on = false;
-  const step = () => {
-    x += (tx - x) * .12; y += (ty - y) * .12;
+  // Se usa la dirección de la gravedad, no los ángulos sueltos: sin saltos con el móvil casi de pie ni en horizontal.
+  // El centro es la postura en la que se sostiene y solo se reajusta muy despacio (unos 10 s).
+  let tx = 0, ty = 0, x = 0, y = 0, bx = null, by = null, raf = 0, last = 0, on = false;
+  const R = Math.PI / 180, cl = v => Math.max(-1, Math.min(1, v));
+  const soft = v => { const a = Math.abs(v), d = .06; return a < d ? 0 : Math.sign(v) * Math.min(1, (a - d) / (1 - d)); }; // el pulso no mueve nada
+  const step = t => {
+    const k = 1 - Math.exp(-(last ? Math.min(64, t - last) : 16) / 140); last = t;
+    x += (tx - x) * k; y += (ty - y) * k;
     root.style.setProperty("--tx", x.toFixed(3)); root.style.setProperty("--ty", y.toFixed(3));
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > .002 ? requestAnimationFrame(step) : 0;
+    if (Math.abs(tx - x) + Math.abs(ty - y) > .003) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
   };
   const onTilt = e => {
-    if (e.gamma == null || document.hidden) return;
-    base = base == null ? e.beta : base + (e.beta - base) * .01; // la postura en la que lo sostiene es el centro
-    tx = Math.round(Math.max(-1, Math.min(1, e.gamma / 25)) * 100) / 100; ty = Math.round(Math.max(-1, Math.min(1, (e.beta - base) / 25)) * 100) / 100;
+    if (e.beta == null || e.gamma == null || document.hidden) return;
+    const b = e.beta * R, g = e.gamma * R;
+    const gx = Math.sin(g) * Math.cos(b), gy = Math.sin(b);
+    const a = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R;
+    const sx = gx * Math.cos(a) + gy * Math.sin(a), sy = gy * Math.cos(a) - gx * Math.sin(a);
+    if (bx == null) { bx = sx; by = sy; } else { bx += (sx - bx) * .0015; by += (sy - by) * .0015; }
+    tx = soft(cl((sx - bx) / .4)); ty = soft(cl((sy - by) / .35));
     if (!raf) raf = requestAnimationFrame(step);
   };
+  addEventListener("orientationchange", () => { bx = by = null; });
   const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); };
   $("enter").addEventListener("click", () => {
     const D = window.DeviceOrientationEvent;
