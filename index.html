@@ -202,6 +202,11 @@ body.opened .arrow { opacity: 1; transform: none; }
 .open-btn:active { transform: translateX(-50%) scale(.97); }
 .unit.open .open-btn { opacity: 0; visibility: hidden; }
 .closed { cursor: pointer; }
+/* la maleta cerrada vista desde 5 ángulos (fotos generadas con IA a partir de la real): al inclinar el móvil se funde de una a otra */
+.views { display: none; position: absolute; top: 0; left: -9.8%; width: 119.6%; height: 100%; z-index: 5; pointer-events: none; }
+.views img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
+.unit.vistas:not(.open) .views { display: block; }
+.unit.vistas:not(.open) .closed { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   body.in .unit:not(.open) .open-btn { animation: llama 2.4s ease-in-out 1s infinite; }
   @keyframes llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(246,220,160,.45); } 50% { box-shadow: 0 0 0 14px rgba(246,220,160,0); } }
@@ -564,6 +569,7 @@ button, a { touch-action: manipulation; }
     <img class="refl" src="denver-cuerpo.webp" alt="" aria-hidden="true" width="718" height="267">
     <img class="body" src="denver-cuerpo.webp" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="718" height="267">
     <img class="closed" id="closed" src="denver-cerrado.webp" alt="Tu tocadiscos Denver VPL-130 crema, cerrado" width="718" height="733">
+    <div class="views" id="views" aria-hidden="true"><img src="denver-vista-v0.webp" alt="" width="860" height="733" decoding="async"><img src="denver-vista-v1.webp" alt="" width="860" height="733" decoding="async"><img src="denver-vista-v2.webp" alt="" width="860" height="733" decoding="async"><img src="denver-vista-v3.webp" alt="" width="860" height="733" decoding="async"><img src="denver-vista-v4.webp" alt="" width="860" height="733" decoding="async"></div>
     <div class="plate"><div class="disc" id="disc"><div class="lbl" id="lbl"></div></div><div class="dshine"></div></div>
     <div class="ripple" id="ripple"></div>
     <svg class="pring" viewBox="0 0 718 733" aria-hidden="true">
@@ -793,6 +799,7 @@ async function enter() {
 }
 async function openCase() {
   if (opened) return; opened = true;
+  unit.classList.remove("vistas"); // vuelve a la foto real de frente para la animación de los cierres
   unlockAudio();
   const closed = $("closed"), lid = $("lid");
   if (!reduce) {
@@ -1237,6 +1244,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
   let tx = 0, ty = 0, x = 0, y = 0, bx = null, by = null, raf = 0, last = 0, on = false;
   const moving = [...document.querySelectorAll(".dshine, .beam, .alv-cov, .alv-bg")];
   const unit = document.querySelector(".unit"), art = document.querySelector(".alv-art");
+  const views = [...document.querySelectorAll("#views img")];
   const R = Math.PI / 180, cl = v => Math.max(-1, Math.min(1, v));
   const soft = v => { const a = Math.abs(v), d = .06; return a < d ? 0 : Math.sign(v) * Math.min(1, (a - d) / (1 - d)); }; // el pulso no mueve nada
   const step = t => {
@@ -1245,7 +1253,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     // las variables van solo en las piezas que se mueven: ponerlas en <html> recalculaba los estilos de toda la página en cada fotograma
     const sx = x.toFixed(3), sy = y.toFixed(3);
     for (const el of moving) { el.style.setProperty("--tx", sx); el.style.setProperty("--ty", sy); }
-    if (unit) unit.style.transform = `perspective(1100px) translate(${(x * 8).toFixed(1)}px,${(y * 6).toFixed(1)}px) rotateX(${(y * 5).toFixed(2)}deg) rotateY(${(x * -8).toFixed(2)}deg)`;
+    if (unit) unit.style.transform = `perspective(1100px) translate(${(x * 8).toFixed(1)}px,${(y * 6).toFixed(1)}px) rotateX(${(y * 4).toFixed(2)}deg) rotateY(${(x * -4).toFixed(2)}deg)`;
+    if (views.length && !unit.classList.contains("open")) {
+      // inclinar a la derecha enseña el lateral derecho: x de -1 a 1 recorre las vistas 0..4; la de abajo opaca y la siguiente fundiéndose encima
+      const f = Math.max(0, Math.min(4, (x * 1.15 + 1) * 2)), lo = Math.min(3, Math.floor(f)), u = Math.max(0, Math.min(1, (f - lo - .3) / .4)), t = u * u * (3 - 2 * u); // fundido corto: casi siempre se ve una vista nítida
+      views.forEach((im, i) => { im.style.opacity = i === lo ? 1 : i === lo + 1 ? t.toFixed(3) : 0; });
+    }
     if (art) art.style.transform = `translateX(-12%) perspective(800px) rotateX(${(y * 8).toFixed(2)}deg) rotateY(${(x * -11).toFixed(2)}deg)`;
     if (Math.abs(tx - x) + Math.abs(ty - y) > .003) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
   };
@@ -1260,7 +1273,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     if (!raf) raf = requestAnimationFrame(step);
   };
   addEventListener("orientationchange", () => { bx = by = null; });
-  const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); };
+  const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); if (unit && views.length) { views[2].style.opacity = 1; unit.classList.add("vistas"); } };
   // iPhone pide permiso para el sensor y solo deja preguntarlo al tocar: se pregunta con el primer toque en cualquier
   // sitio y se sigue intentando hasta que se concede. En Android arranca solo, sin esperar a «Abrir tu regalo».
   const D = window.DeviceOrientationEvent;
