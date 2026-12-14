@@ -1377,6 +1377,7 @@ async function buy(r) {
   bank.n -= r.price; bank.own.push(r.id); saveBank();
   crackle(.5, .05); click(.18);
   shopCard(r); paintPurse(true); showSecretTab();
+  if (opened && tab === 3) spinIn(); // si ya está en Secretos, el disco nuevo aparece en la tapa al momento
   toast(`Nuevo disco en <b>Secretos</b>`);
 }
 async function playSecret(r) {
@@ -1384,6 +1385,7 @@ async function playSecret(r) {
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   if (!entered) { entered = true; document.body.classList.add("in"); }
   if (!opened) await openCase();
+  if (tab === 3 && items.length !== list().length) spinIn();
   await selectTab(3);
   await wait(500);
   const i = list().indexOf(r);
