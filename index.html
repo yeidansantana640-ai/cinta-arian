@@ -490,16 +490,16 @@ body.opened .now { opacity: 1; transform: none; }
 .tabs button { min-height: 44px; touch-action: manipulation; }
 /* El tocadiscos en tus manos: al inclinar el móvil se inclina un poco y la luz recorre el vinilo */
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .unit { transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 5deg)); }
-  .dshine { rotate: calc(var(--tx, 0) * 40deg + var(--ty, 0) * 15deg); }
-  .unit .glow { translate: calc(var(--tx, 0) * -10px) calc(var(--ty, 0) * -6px); }
+  .unit { transform: perspective(1100px) rotateX(calc(var(--ty, 0) * 3.5deg)) rotateY(calc(var(--tx, 0) * -5deg)); }
+  .dshine { rotate: calc(var(--tx, 0) * -40deg + var(--ty, 0) * -15deg); }
+  .unit .glow { translate: calc(var(--tx, 0) * 10px) calc(var(--ty, 0) * 6px); }
   .unit::after { translate: calc(var(--tx, 0) * 6px) 0; }
   /* la carta y su sobre, como papel en la mano */
   .env .seal { translate: calc(var(--tx, 0) * 4px) calc(var(--ty, 0) * 3px); }
   /* la portada del álbum se inclina y el reflejo del plástico se mueve */
-  .alv-art { transform: translateX(-12%) perspective(800px) rotateX(calc(var(--ty, 0) * -4.5deg)) rotateY(calc(var(--tx, 0) * 6deg)); }
+  .alv-art { transform: translateX(-12%) perspective(800px) rotateX(calc(var(--ty, 0) * 4.5deg)) rotateY(calc(var(--tx, 0) * -6deg)); }
   .alv-cov::after { background: linear-gradient(calc(120deg + var(--tx, 0) * 35deg), rgba(255,255,255,.24), transparent calc(38% + var(--ty, 0) * 12%)); }
-  .alv-bg { translate: calc(var(--tx, 0) * -14px) calc(var(--ty, 0) * -9px); }
+  .alv-bg { translate: calc(var(--tx, 0) * 14px) calc(var(--ty, 0) * 9px); }
   /* el haz de luz sigue la inclinación */
   .beam { translate: calc(var(--tx, 0) * 9px) 0; }
 }
@@ -1255,6 +1255,62 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     const t = thump; thump = function (...a) { buzz(14); return t.apply(this, a); };
     document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => buzz(6)));
   }
+  /* ---------- polvo dorado: cae hacia el lado al que inclinas, como en una bola de nieve,
+     y al tocar la pantalla salta un destello. Pausa con la pestaña oculta y con «reducir movimiento». ---------- */
+  const polvo = (cols, quiet, dim) => {
+    const cv = document.createElement("canvas");
+    cv.setAttribute("aria-hidden", "true"); cv.className = "polvo";
+    cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:screen";
+    document.body.appendChild(cv);
+    const c = cv.getContext("2d");
+    let W = 0, H = 0, raf = 0, t0 = 0, fade = 1;
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+    size(); addEventListener("resize", size);
+    const P = Array.from({ length: 48 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, z: .3 + Math.random() * .7, ph: Math.random() * 6.3, col: cols[i % cols.length] }));
+    const S = [], R = [];
+    const num = k => parseFloat(root.style.getPropertyValue(k)) || 0;
+    const frame = t => {
+      raf = 0;
+      if (document.hidden) { t0 = 0; return; }
+      if (quiet()) { c.clearRect(0, 0, W, H); t0 = 0; setTimeout(kick, 1000); return; }
+      const dt = Math.min(3, t0 ? (t - t0) / 16.7 : 1); t0 = t;
+      const gx = num("--tx"), gy = num("--ty"), drag = Math.pow(.95, dt);
+      fade += ((dim ? dim() : 1) - fade) * .08;
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+      for (const p of P) {
+        p.vx = (p.vx + (gx * .09 * p.z + Math.sin(t / 2600 + p.ph) * .004) * dt) * drag;
+        p.vy = (p.vy + (gy * .09 * p.z + .004) * dt) * drag;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < -12) p.x = W + 12; else if (p.x > W + 12) p.x = -12;
+        if (p.y < -12) p.y = H + 12; else if (p.y > H + 12) p.y = -12;
+        const a = (.22 + .5 * p.z) * (.55 + .45 * Math.sin(t / 650 + p.ph * 3)) * fade, r = .5 + p.z * 1.2;
+        const v = Math.hypot(p.vx, p.vy);
+        if (v > .5) { c.strokeStyle = `rgba(${p.col},${a * .55})`; c.lineWidth = r * 1.3; c.beginPath(); c.moveTo(p.x - p.vx * 7, p.y - p.vy * 7); c.lineTo(p.x, p.y); c.stroke(); }
+        c.fillStyle = `rgba(${p.col},${a})`; c.beginPath(); c.arc(p.x, p.y, r, 0, 6.283); c.fill();
+      }
+      for (let i = R.length; i--;) { const o = R[i]; o.l -= .045 * dt; if (o.l <= 0) { R.splice(i, 1); continue; }
+        c.strokeStyle = `rgba(${o.col},${o.l * .5})`; c.lineWidth = 1.5; c.beginPath(); c.arc(o.x, o.y, 6 + (1 - o.l) * 30, 0, 6.283); c.stroke(); }
+      for (let i = S.length; i--;) { const s = S[i]; s.l -= .03 * dt; if (s.l <= 0) { S.splice(i, 1); continue; }
+        s.vx = (s.vx + gx * .12 * dt) * Math.pow(.92, dt); s.vy = (s.vy + gy * .12 * dt + .03 * dt) * Math.pow(.92, dt);
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        c.fillStyle = `rgba(${s.col},${s.l})`; c.beginPath(); c.arc(s.x, s.y, .6 + s.l * 1.8, 0, 6.283); c.fill(); }
+      c.globalCompositeOperation = "source-over";
+      raf = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    document.addEventListener("visibilitychange", kick);
+    addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" || quiet()) return;
+      const col = cols[(Math.random() * cols.length) | 0];
+      R.push({ x: e.clientX, y: e.clientY, l: 1, col });
+      for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.2;
+        S.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .7 + Math.random() * .3, col: cols[(Math.random() * cols.length) | 0] }); }
+      if (S.length > 120) S.splice(0, S.length - 120);
+      kick();
+    }, { passive: true, capture: true });
+    kick();
+  };
+  polvo(["246,220,160", "214,169,92", "255,242,214"], () => reduce);
 })();
 </script>
 </body>
