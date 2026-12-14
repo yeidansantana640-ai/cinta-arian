@@ -488,6 +488,13 @@ body.opened .now { opacity: 1; transform: none; }
   #npA { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 .tabs button { min-height: 44px; touch-action: manipulation; }
+/* El tocadiscos en tus manos: al inclinar el móvil se inclina un poco y la luz recorre el vinilo */
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .unit { transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -5deg)) rotateY(calc(var(--tx, 0) * 7deg)); }
+  .dshine { rotate: calc(var(--tx, 0) * 60deg + var(--ty, 0) * 25deg); }
+  .unit .glow { translate: calc(var(--tx, 0) * -16px) calc(var(--ty, 0) * -10px); }
+  .unit::after { translate: calc(var(--tx, 0) * 10px) 0; }
+}
 button, a { touch-action: manipulation; }
 </style>
 </head>
@@ -1201,6 +1208,36 @@ audio.addEventListener("error", async () => {
 
 refresh();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* ===== Móvil: el tocadiscos responde al inclinar el móvil y vibra al bajar la aguja =====
+   Solo en pantallas táctiles y sin «reducir movimiento». En iPhone pide permiso al pulsar «Abrir tu regalo». */
+(() => {
+  if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+  const root = document.documentElement;
+  let tx = 0, ty = 0, x = 0, y = 0, base = null, raf = 0, on = false;
+  const step = () => {
+    x += (tx - x) * .12; y += (ty - y) * .12;
+    root.style.setProperty("--tx", x.toFixed(3)); root.style.setProperty("--ty", y.toFixed(3));
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .002 ? requestAnimationFrame(step) : 0;
+  };
+  const onTilt = e => {
+    if (e.gamma == null || document.hidden) return;
+    base = base == null ? e.beta : base + (e.beta - base) * .01; // la postura en la que lo sostiene es el centro
+    tx = Math.max(-1, Math.min(1, e.gamma / 25)); ty = Math.max(-1, Math.min(1, (e.beta - base) / 25));
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); };
+  $("enter").addEventListener("click", () => {
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => r === "granted" && start()).catch(() => {});
+    else start();
+  });
+  if (navigator.vibrate) {
+    const buzz = ms => { try { navigator.vibrate(ms); } catch (e) {} };
+    const t = thump; thump = function (...a) { buzz(14); return t.apply(this, a); };
+    document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => buzz(6)));
+  }
+})();
 </script>
 </body>
 </html>
