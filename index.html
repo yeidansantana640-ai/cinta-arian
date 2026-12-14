@@ -494,6 +494,15 @@ body.opened .now { opacity: 1; transform: none; }
   .dshine { rotate: calc(var(--tx, 0) * 60deg + var(--ty, 0) * 25deg); }
   .unit .glow { translate: calc(var(--tx, 0) * -16px) calc(var(--ty, 0) * -10px); }
   .unit::after { translate: calc(var(--tx, 0) * 10px) 0; }
+  /* la carta y su sobre, como papel en la mano */
+  .env { transform: perspective(1300px) rotateX(calc(var(--ty, 0) * -2.5deg)) rotateY(calc(var(--tx, 0) * 3.5deg)); }
+  .env .seal { translate: calc(var(--tx, 0) * 4px) calc(var(--ty, 0) * 3px); }
+  /* la portada del álbum se inclina y el reflejo del plástico se mueve */
+  .alv-art { transform: translateX(-12%) perspective(800px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg)); }
+  .alv-cov::after { background: linear-gradient(calc(120deg + var(--tx, 0) * 35deg), rgba(255,255,255,.24), transparent calc(38% + var(--ty, 0) * 12%)); }
+  .alv-bg { translate: calc(var(--tx, 0) * -24px) calc(var(--ty, 0) * -16px); }
+  /* el haz de luz sigue la inclinación */
+  .beam { translate: calc(var(--tx, 0) * 14px) 0; }
 }
 button, a { touch-action: manipulation; }
 </style>
@@ -1223,7 +1232,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
   const onTilt = e => {
     if (e.gamma == null || document.hidden) return;
     base = base == null ? e.beta : base + (e.beta - base) * .01; // la postura en la que lo sostiene es el centro
-    tx = Math.max(-1, Math.min(1, e.gamma / 25)); ty = Math.max(-1, Math.min(1, (e.beta - base) / 25));
+    tx = Math.round(Math.max(-1, Math.min(1, e.gamma / 25)) * 100) / 100; ty = Math.round(Math.max(-1, Math.min(1, (e.beta - base) / 25)) * 100) / 100;
     if (!raf) raf = requestAnimationFrame(step);
   };
   const start = () => { if (on || reduce) return; on = true; addEventListener("deviceorientation", onTilt, { passive: true }); };
