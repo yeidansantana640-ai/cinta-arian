@@ -122,7 +122,7 @@ body.opened .tabs { opacity: 1; transform: none; }
 .lid > img { inset: 0; height: 100%; }
 .lid .shine { /* destello de oro que recorre el forro al abrir */
   position: absolute; left: 11%; right: 6.8%; top: 15.2%; bottom: 6.4%; border-radius: 22px / 26px; pointer-events: none; z-index: 3; opacity: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,226,160,.55) 48%, transparent 62%); background-size: 260% 100%; mix-blend-mode: soft-light; }
+  background: linear-gradient(115deg, transparent 30%, rgba(255,232,180,.28) 48%, transparent 62%); background-size: 260% 100%; }
 .unit.open .lid .shine { animation: sweep 2.2s var(--out) .5s; }
 @keyframes sweep { 0% { opacity: 1; background-position: 120% 0; } 100% { opacity: 0; background-position: -60% 0; } }
 
@@ -202,6 +202,17 @@ body.opened .arrow { opacity: 1; transform: none; }
 .open-btn:active { transform: translateX(-50%) scale(.97); }
 .unit.open .open-btn { opacity: 0; visibility: hidden; }
 .closed { cursor: pointer; }
+/* apertura: exterior de la tapa, sombra, luz que sale del interior y destello de cada cierre */
+.lid-shell, .lid-dark { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; will-change: opacity;
+  -webkit-mask: url(denver-tapa.webp) center / 100% 100% no-repeat; mask: url(denver-tapa.webp) center / 100% 100% no-repeat; } /* misma silueta que la tapa */
+.lid-shell { background: linear-gradient(180deg, #f2ebdf, #ddd4c4 70%, #cfc5b3); box-shadow: inset 0 -6px 14px rgba(0,0,0,.12); }
+.lid-dark { background: linear-gradient(180deg, rgba(20,14,10,.9), rgba(20,14,10,.55)); }
+.bloom { position: absolute; left: 4%; right: 4%; top: 63.6%; height: 34%; z-index: 3; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,226,170,.85), rgba(255,200,120,.35) 45%, transparent 72%); }
+.latch-fx { position: absolute; width: 13%; aspect-ratio: 1; margin: -6.5% 0 0 -6.5%; border-radius: 50%; z-index: 6; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff8e6 0 7%, rgba(246,220,160,.6) 22%, transparent 62%); }
+.unit.opening .open-btn { opacity: 0; visibility: hidden; transform: translateX(-50%) scale(.92); }
+.unit.open .closed { transition: opacity .28s ease; }
 @media (prefers-reduced-motion: no-preference) {
   body.in .unit:not(.open) .open-btn { animation: llama 2.4s ease-in-out 1s infinite; }
   @keyframes llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(246,220,160,.45); } 50% { box-shadow: 0 0 0 14px rgba(246,220,160,0); } }
@@ -564,7 +575,9 @@ button, a { touch-action: manipulation; }
         <div class="cap" id="cap" aria-live="polite"><p class="t" id="capT"></p><p class="a" id="capA"></p></div>
       </div>
       <div class="shine" aria-hidden="true"></div>
+      <div class="lid-dark" aria-hidden="true"></div><div class="lid-shell" aria-hidden="true"></div>
     </div>
+    <div class="bloom" aria-hidden="true"></div>
     <div class="beam" aria-hidden="true"></div>
     <img class="refl" src="denver-cuerpo.webp" alt="" aria-hidden="true" width="718" height="267">
     <img class="body" src="denver-cuerpo.webp" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="718" height="267">
@@ -801,24 +814,49 @@ async function openCase() {
   if (opened) return; opened = true;
   unlockAudio();
   const closed = $("closed"), lid = $("lid");
-  if (!reduce) {
-    // los cierres: dos clics y un pequeño salto de la maleta
-    for (let i = 0; i < 2; i++) { click(.22); closed.animate([{ transform: "translateY(0)" }, { transform: "translateY(-1.5px)" }, { transform: "translateY(0)" }], { duration: 160 }); await wait(200); }
-    await wait(160);
+  if (reduce) { unit.classList.add("open"); document.body.classList.add("opened"); await wait(600); spinIn(); return; }
+  // Apertura en 4 tiempos: 1) la maleta coge aire, 2) los tres cierres saltan uno a uno,
+  // 3) la tapa se levanta con peso desde la bisagra y sale luz cálida del interior, 4) entra el vinilo.
+  unit.classList.add("opening");
+  unit.animate([{ transform: "none" }, { transform: "translateY(3px) scale(.985)", offset: .45 }, { transform: "none" }],
+    { duration: 460, easing: "cubic-bezier(.3,0,.2,1)" });
+  await wait(300);
+  const latches = [[34.3, 84.8], [65.5, 84.6], [49.5, 80.8]]; // posición de los cierres en la foto (%)
+  for (let i = 0; i < latches.length; i++) {
+    const [lx, ly] = latches[i];
+    click(.2 + i * .04);
+    const fx = document.createElement("i"); fx.className = "latch-fx"; fx.style.left = lx + "%"; fx.style.top = ly + "%"; unit.appendChild(fx);
+    fx.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "scale(1.3)", opacity: 0 }], { duration: 560, easing: "cubic-bezier(.23,1,.32,1)" }).finished.then(() => fx.remove());
+    closed.animate([{ transform: "none" }, { transform: `translateY(-2.5px) rotate(${(i - 1) * .35}deg)`, offset: .3 }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" });
+    try { navigator.vibrate && navigator.vibrate(i === 2 ? 18 : 10); } catch (e) {}
+    await wait(i === 2 ? 320 : 190);
   }
   unit.classList.add("open");
-  if (!reduce) {
-    // la tapa se levanta desde la bisagra: de la altura de la maleta cerrada a abierta del todo, con un pequeño rebote
-    lid.animate([
-      { transform: "scaleY(.27)", filter: "brightness(.75)" },
-      { transform: "scaleY(1.035)", filter: "brightness(1.05)", offset: .72 },
-      { transform: "scaleY(.99)", offset: .88 },
-      { transform: "scaleY(1)", filter: "brightness(1)" }
-    ], { duration: 1300, easing: "cubic-bezier(.22,.9,.3,1)" });
-    click(.1);
-  }
+  const T = 1350;
+  // la tapa cerrada está tumbada hacia nosotros; gira sobre la bisagra hasta quedar de pie, se pasa un poco y se asienta
+  lid.animate([
+    { transform: "perspective(1500px) rotateX(-76deg)" },
+    { transform: "perspective(1500px) rotateX(-52deg)", offset: .22 },
+    { transform: "perspective(1500px) rotateX(3.5deg)", offset: .74 },
+    { transform: "perspective(1500px) rotateX(-1.2deg)", offset: .88 },
+    { transform: "perspective(1500px) rotateX(0deg)" }
+  ], { duration: T, easing: "cubic-bezier(.4,0,.2,1)" });
+  // al principio se ve el exterior crema de la tapa; al pasar de 45° aparece el forro
+  lid.querySelector(".lid-shell").animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .46 }, { opacity: 0 }], { duration: T, easing: "linear" });
+  lid.querySelector(".lid-dark").animate([{ opacity: .75 }, { opacity: .5, offset: .4 }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.23,1,.32,1)" });
+  unit.querySelector(".bloom").animate([
+    { opacity: 0, transform: "translateY(-50%) scaleY(.1)" },
+    { opacity: 1, transform: "translateY(-50%) scaleY(1)", offset: .4 },
+    { opacity: 0, transform: "translateY(-50%) scaleY(1.25)" }
+  ], { duration: 1900, easing: "cubic-bezier(.23,1,.32,1)" });
+  setTimeout(() => { // chispas doradas que salen del interior
+    const r = unit.getBoundingClientRect();
+    [.3, .5, .7].forEach((fx, k) => setTimeout(() => dispatchEvent(new PointerEvent("pointerdown", { clientX: r.left + r.width * fx, clientY: r.top + r.height * .6, pointerType: "touch" })), k * 90));
+  }, 380);
+  setTimeout(() => click(.12), T * .74);
   document.body.classList.add("opened");
-  await wait(600);
+  await wait(T * .78);
+  unit.classList.remove("opening");
   spinIn();
 }
 $("enter").addEventListener("click", enter);
