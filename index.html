@@ -1037,17 +1037,28 @@ for (const r of RECORDS) {
 // ================= Motor del plato =================
 let angle = 0, vel = 0, target = 0, lastT = 0, rafOn = false, state = "idle", cur = null, token = 0, spin = 1;
 const deck = { on: true, vol: .8, spd: 33, auto: true, up: false }; // los mandos: encendido, volumen, velocidad, auto stop, palanca
+// A velocidad constante el disco gira con una animación del navegador, que va en la tarjeta gráfica:
+// así no se atasca ni tiembla mientras se hace scroll en el iPhone. El código solo lleva los arranques y frenadas.
+let spinA = null;
+function spinAngle() { return spinA ? (spinA.a0 + ((spinA.currentTime || 0) % spinA.dur) / spinA.dur * 360) % 360 : angle; }
+function stopSpinA() { if (!spinA) return; angle = spinAngle(); disc.style.transform = `rotate(${angle}deg)`; spinA.cancel(); spinA = null; }
 function tick(t) {
+  if (spinA) { if (target === spinA.v) { progress(); requestAnimationFrame(tick); return; } stopSpinA(); }
   const dt = Math.min(.05, (t - (lastT || t)) / 1000); lastT = t;
   vel += (target - vel) * (1 - Math.exp(-(target > vel ? 2.4 : 1.3) * dt));
   if (Math.abs(target - vel) < .4) vel = target;
   angle = (angle + vel * dt) % 360;
   disc.style.transform = `rotate(${angle}deg)`;
   progress();
+  if (vel === target && target > 0 && disc.animate) {
+    const dur = 360000 / target;
+    spinA = disc.animate([{ transform: `rotate(${angle}deg)` }, { transform: `rotate(${angle + 360}deg)` }], { duration: dur, iterations: Infinity });
+    spinA.v = target; spinA.a0 = angle; spinA.dur = dur;
+  }
   if (!vel && !target) { rafOn = false; lastT = 0; return; }
   requestAnimationFrame(tick);
 }
-function motor(on) { target = on && !reduce ? 200 * spin : 0; if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+function motor(on) { target = on && !reduce ? 200 * spin : 0; if (spinA && spinA.v !== target) stopSpinA(); if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
 
 // ================= Sonidos generados =================
 let ac = null;
@@ -1320,7 +1331,12 @@ ring.addEventListener("pointerdown", e => {
 ring.addEventListener("pointermove", e => {
   if (!dragging) return;
   const w = items[0].offsetWidth, now = performance.now();
-  if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 8) moved = true;
+  const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
+  if (!moved) {
+    if (dy > 8 && dy > dx) { dragging = false; moved = true; ring.classList.remove("drag"); pos = sp; goal = Math.round(sp); kick(); return; } // es scroll
+    if (dx <= 6) return;
+    moved = true;
+  }
   pos = sp - (e.clientX - sx) / (w * .74);
   vx = (e.clientX - lastX) / Math.max(1, now - lastTm); lastX = e.clientX; lastTm = now;
 });
