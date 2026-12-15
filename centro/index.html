@@ -675,7 +675,10 @@ function pintarDomingo(){if(!$('iDom'))return;const d=new Date();const H=hoy();i
   const hasta=ymd(new Date(d.getTime()+7*864e5));const ex=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&e.f<=hasta).sort(byF);const ta=[...D.tareas,...D.estudios.filter(e=>!esExamen(e))].filter(t=>!t.ok&&t.f&&t.f>H&&t.f<=hasta).length;
   let din='';if(INV){const sm=semaforo(WY['VWCE.DE'],WD['VWCE.DE']&&WD['VWCE.DE'].p);if(sm)din=`El VWCE ${sm.s>=0?'subió':'bajó'} un ${Math.abs(sm.s).toLocaleString('es-ES',{maximumFractionDigits:1})} % esta semana.`;const sem=(INV.gastos||[]).filter(x=>dias(x.f,H)<7).reduce((a,x)=>a+x.eur,0);if(sem)din+=` Gastaste ${fE(sem)} en 7 días.`}
   $('iDom').hidden=false;$('iDomB').innerHTML=`<p style="margin:6px 0 0">${ex.length?`Tienes ${ex.length===1?'un examen':ex.length+' exámenes'} esta semana: ${ex.map(e=>esc(e.t)+' ('+esc(cuando(e.f).toLowerCase())+')').join(', ')}.`:'No tienes exámenes esta semana.'} ${ta?`Y ${ta} ${ta===1?'entrega':'entregas'}.`:''}</p>${din?`<p class="small" style="margin:8px 0 0">${esc(din)}</p>`:''}`}
-function render(){
+// Moodle a veces manda la misma entrega dos veces (fecha cambiada): dejar solo la más nueva
+function dedupEst(){const m=new Map(),keep=[];for(const e of D.estudios){if(!e||!e.t){keep.push(e);continue}const k=[e.a||'',e.asig||'',String(e.t).trim().toLowerCase()].join('|');const o=m.get(k);if(!o){m.set(k,e);keep.push(e);continue}
+  const nw=(e.f||'')>=(o.f||'')?e:o,old=nw===e?o:e;if(old.ok&&!nw.ok)nw.ok=old.ok;if((nw.n===''||nw.n==null)&&old.n!==''&&old.n!=null)nw.n=old.n;if(!nw.e&&old.e)nw.e=old.e;m.set(k,nw);keep[keep.indexOf(o)]=nw}D.estudios=keep}
+function render(){dedupEst();
   const H=hoy();
   // Tareas
   const ts=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no').map(e=>({...e,_l:'estudios'}))].filter(t=>tf==='p'?!t.ok:t.ok).sort(byF);
@@ -1102,7 +1105,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
 // ===== Carga =====
-const VER='2026-12-15b';
+const VER='2026-12-15c';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
