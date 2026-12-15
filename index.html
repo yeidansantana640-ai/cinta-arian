@@ -1202,7 +1202,7 @@ function _unusedSetNote(t) {
 async function put(r, track) {
   const p = track || (r.tracks ? r.tracks[0] : r);
   if (cur === p) return toggle();
-  const my = ++token, sameRecord = cur && cur.rec === r;
+  const my = ++token, sameRecord = cur && cur.rec === r; holdStart = false;
   document.querySelectorAll(".sl.out").forEach(el => el.classList.remove("out", "playing", "x"));
   if (r.el && sameRecord) r.el.classList.add("out");
   cur = p;
@@ -1216,7 +1216,7 @@ async function put(r, track) {
   $("fine").textContent = p.preview ? "Aquí suena un trocito de 30 segundos. Entera, en Spotify." : "Esta no tiene trocito: escúchala en Spotify.";
   playBtn.disabled = !p.preview;
   audio.pause();
-  if (p.preview) { audio.src = p.preview; audio.muted = true; audio.play().then(() => { if (state !== "playing") audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; }); }
+  if (p.preview) { audio.src = p.preview; audio.muted = true; audio.play().then(() => { if (audio.muted) { audio.pause(); audio.muted = false; } }).catch(() => { audio.muted = false; }); }
   progress();
   state = "changing"; unit.classList.remove("playing"); document.body.classList.remove("playing-now"); setIcon(false);
   if (!sameRecord) {
@@ -1341,21 +1341,34 @@ function renderTracks(r, p) {
     box.appendChild(b);
   });
 }
+// play/pausa: el botón responde siempre al momento; el estado manda, no los eventos sueltos del audio
+let holdStart = false; // tocaron pausa mientras el disco aún se estaba poniendo
+function showPaused() {
+  state = "paused"; unit.classList.remove("playing"); document.body.classList.remove("playing-now"); setIcon(false); motor(false);
+  if (cur && cur.rec.el) cur.rec.el.classList.remove("playing");
+}
+function showPlaying() {
+  state = "playing"; unit.classList.add("playing"); document.body.classList.add("playing-now"); setIcon(true); motor(true);
+  if (cur && cur.rec.el) cur.rec.el.classList.add("playing");
+}
 function start() {
   if (!cur || !cur.preview) return;
+  if (holdStart) { holdStart = false; audio.pause(); audio.muted = false; showPaused(); return; }
   audio.muted = false;
-  audio.play().catch(() => { state = "paused"; setIcon(false); });
+  if (!audio.paused && audio.readyState > 2) { showPlaying(); return; } // ya sonaba en silencio (precarga): solo se le da voz
+  audio.play().catch(() => showPaused());
   // si el navegador no deja sonar sin un toque, el botón queda listo para darle al play
-  setTimeout(() => { if (state === "changing" && audio.paused) { state = "paused"; setIcon(false); motor(false); } }, 4000);
+  setTimeout(() => { if ((state === "changing" || state === "starting") && audio.paused) showPaused(); }, 4000);
 }
 function toggle() {
   if (!cur || !cur.preview) return;
-  if (state === "playing") return audio.pause();
-  if (state === "changing") return;
+  if (state === "playing" || state === "starting") { showPaused(); audio.pause(); return; }
+  if (state === "changing") { holdStart = !holdStart; setIcon(!holdStart); return; }
+  state = "starting"; setIcon(true);
   crackle(.5, .05);
   if (audio.ended) audio.currentTime = 0;
   motor(true);
-  setTimeout(start, reduce ? 0 : 350);
+  setTimeout(() => { if (state === "starting") start(); }, reduce ? 0 : 300);
 }
 function setIcon(on) { ico.innerHTML = on ? ICON_PAUSE : ICON_PLAY; $("barIco").innerHTML = ico.innerHTML; playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir"); }
 const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:30";
@@ -1376,14 +1389,12 @@ let downY = 0;
 $("hitDisc").addEventListener("pointerdown", () => { downY = scrollY; });
 $("hitDisc").addEventListener("click", () => { if (!scrolling() && Math.abs(scrollY - downY) < 4) toggle(); });
 audio.addEventListener("playing", () => {
-  if (audio.muted) return;
-  state = "playing"; unit.classList.add("playing"); document.body.classList.add("playing-now"); setIcon(true); motor(true);
-  if (cur && cur.rec.el) cur.rec.el.classList.add("playing");
+  if (audio.muted || state === "paused" || holdStart) return;
+  showPlaying();
 });
 audio.addEventListener("pause", () => {
-  if (state === "changing") return;
-  state = "paused"; unit.classList.remove("playing"); document.body.classList.remove("playing-now"); setIcon(false); motor(false);
-  if (cur && cur.rec.el) cur.rec.el.classList.remove("playing");
+  if (state === "changing" || state === "starting" || audio.muted) return;
+  showPaused();
 });
 audio.addEventListener("timeupdate", () => { if (!rafOn) progress(); });
 audio.addEventListener("ended", () => {
