@@ -527,18 +527,15 @@ body.opened .now { opacity: 1; transform: none; }
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .dshine, .alv-art, .alv-bg { will-change: transform; }
   /* brillo que recorre las portadas de la tapa y el papel de la carta al inclinar (solo se mueve una capa de luz, el texto queda quieto) */
-  .sl .cv::before { inset: -45%; background: radial-gradient(38% 32% at 50% 50%, rgba(255,255,255,.3), transparent 70%); translate: calc(var(--tx, 0) * 32%) calc(var(--ty, 0) * 26%); will-change: translate; }
   .env .seal::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at calc(38% + var(--tx, 0) * 28%) calc(32% + var(--ty, 0) * 28%), rgba(255,235,225,.6), rgba(255,235,225,0) 42%); }
   .liner .brillo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .liner .brillo::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(26% 18% at 50% 50%, rgba(255,255,255,.95), rgba(255,250,235,.4) 45%, transparent 75%); translate: calc(var(--tx, 0) * 30%) calc(var(--ty, 0) * 22%); will-change: translate; }
   /* .unit y .alv-art reciben el transform directamente desde JS (más barato que una variable heredada por todo su interior) */
-  .dshine { rotate: calc(var(--tx, 0) * -75deg + var(--ty, 0) * -25deg); }
   /* la carta y su sobre, como papel en la mano */
   /* la portada del álbum se inclina y el reflejo del plástico se mueve */
   .alv-cov::after { background: linear-gradient(calc(120deg + var(--tx, 0) * 35deg), rgba(255,255,255,.24), transparent calc(38% + var(--ty, 0) * 12%)); }
   .alv-bg { translate: calc(var(--tx, 0) * 20px) calc(var(--ty, 0) * 14px); }
   /* el haz de luz sigue la inclinación */
-  .beam { translate: calc(var(--tx, 0) * 14px) 0; }
 }
 button, a { touch-action: manipulation; }
 
@@ -916,7 +913,7 @@ let lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; sizeDust(); items.length && layout(); });
 // mientras se hace scroll, las animaciones de adorno descansan: todo el móvil se dedica a mover la página
 window.scrollingNow = false;
-addEventListener("scroll", () => { window.scrollingNow = true; clearTimeout(window.scrollingT); window.scrollingT = setTimeout(() => { window.scrollingNow = false; }, 180); }, { passive: true });
+addEventListener("scroll", () => { window.scrollingNow = true; window.lastScrollAt = performance.now(); clearTimeout(window.scrollingT); window.scrollingT = setTimeout(() => { window.scrollingNow = false; }, 180); }, { passive: true });
 
 // ================= Entrar y abrir la maleta =================
 let opened = false, entered = false;
@@ -1513,7 +1510,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
   // Se usa la dirección de la gravedad, no los ángulos sueltos: sin saltos con el móvil casi de pie ni en horizontal.
   // El centro es la postura en la que se sostiene y solo se reajusta muy despacio (unos 10 s).
   let tx = 0, ty = 0, x = 0, y = 0, bx = null, by = null, raf = 0, last = 0, on = false;
-  const moving = [...document.querySelectorAll(".dshine, .beam, .alv-cov, .alv-bg, #ring, .liner .brillo, .env .seal")];
+  const moving = [...document.querySelectorAll(".alv-cov, .alv-bg, .liner .brillo, .env .seal")];
   const seen = new Set();
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
   moving.forEach(el => io.observe(el));
@@ -1525,7 +1522,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     x += (tx - x) * k; y += (ty - y) * k;
     // las variables van solo en las piezas que se mueven: ponerlas en <html> recalculaba los estilos de toda la página en cada fotograma
     const sx = x.toFixed(3), sy = y.toFixed(3);
-    if (window.scrollingNow) { raf = requestAnimationFrame(step); return; }
     for (const el of seen) { el.style.setProperty("--tx", sx); el.style.setProperty("--ty", sy); }
     if (art) art.style.transform = `translateX(-12%) perspective(800px) rotateX(${(y * 8).toFixed(2)}deg) rotateY(${(x * -11).toFixed(2)}deg)`;
     if (Math.abs(tx - x) + Math.abs(ty - y) > .003) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
@@ -1536,7 +1532,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
     const gx = Math.sin(g) * Math.cos(b), gy = Math.sin(b);
     const a = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R;
     const sx = gx * Math.cos(a) + gy * Math.sin(a), sy = gy * Math.cos(a) - gx * Math.sin(a);
-    if (bx == null) { bx = sx; by = sy; } else { bx += (sx - bx) * .0015; by += (sy - by) * .0015; }
+    const busy = window.scrollingNow || performance.now() - (window.lastScrollAt || 0) < 700;
+    if (bx == null) { bx = sx; by = sy; } else { const k = busy ? .25 : .0015; bx += (sx - bx) * k; by += (sy - by) * k; }
     tx = soft(cl((sx - bx) / .3)); ty = soft(cl((sy - by) / .28));
     if (!raf) raf = requestAnimationFrame(step);
   };
