@@ -467,6 +467,9 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
     <p class="small">Si reinicias el PC cambia. La nueva está en OneDrive › Centro › Direccion desde fuera.txt. Pégala aquí y se guarda en todos tus dispositivos.</p>
     <div class="acts"><button id="pcSave">Guardar</button><a class="pri" id="pcOpen" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:44px" href="#pc">Abrir</a></div>
     <div class="err" id="pcErr"></div></div>
+  <div class="card s" id="syC"><h2>Sincronizar mis aparatos</h2><p class="small" style="margin:4px 0 12px" id="syTx">Para que lo que apuntes en el móvil salga en la tablet (y al revés). Se guarda cifrado con tu PIN y tu llave.</p>
+    <label for="syTok" style="margin-top:0">Código de GitHub</label><input id="syTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="acts"><button id="sySave" class="pri">Conectar</button><button id="syLink">Copiar enlace para otro aparato</button></div><p class="small" id="syEst" style="margin:10px 0 0"></p></div>
   <div class="card s"><h2>Copia de seguridad</h2><p class="small" style="margin:4px 0 12px">Guarda todo en un archivo (en iCloud Drive o Archivos). Si cambias de móvil o se borra la app, lo recuperas en un toque. Tu PIN y tu llave no van dentro.</p>
     <div class="acts" style="margin-top:0"><button id="bCopiaG" class="pri">Guardar copia</button><label for="bCopiaR" class="btnl">Recuperar copia</label></div><input type="file" id="bCopiaR" accept=".json,application/json" hidden><p class="small" id="cpUlt" style="margin:10px 0 0"></p></div>
   <div class="card s"><h2>Atajos de Siri</h2><p class="small" style="margin:4px 0 8px">En la app Atajos: “Nuevo atajo” → “Abrir URL” y pega una de estas. Ponle nombre y díselo a Siri.</p>
@@ -526,9 +529,12 @@ const D={tareas:[],notas:[],agenda:[],estudios:[]};
 let db=null,base=null,modo='local',INV=null,PC={url:''},invRef=null,pcRef=null;
 
 function loadLocal(){try{const x=JSON.parse(localStorage.getItem('centro')||'{}');for(const k in D)if(Array.isArray(x[k]))D[k]=x[k];if(x.inv)INV=x.inv;if(x.pc)PC=x.pc}catch(e){}}
-function saveLocal(){try{localStorage.setItem('centro',JSON.stringify({...D,inv:INV,pc:PC}))}catch(e){}}
-async function putItem(list,item){saveLocal();if(modo==='db')try{await db.collection(base+'/lists/'+list).doc(item.id).set(JSON.parse(JSON.stringify(item)))}catch(e){aviso()}}
-async function delItem(list,id){saveLocal();if(modo==='db')try{await db.collection(base+'/lists/'+list).doc(id).delete()}catch(e){aviso()}}
+function saveLocal(){try{localStorage.setItem('centro',JSON.stringify({...D,inv:INV,pc:PC}))}catch(e){}if(!merging&&typeof sySoon==='function')sySoon()}
+const DELs=()=>{try{return JSON.parse(localStorage.getItem('centroDel')||'{}')}catch(e){return{}}};let lastTomb=[];
+function tomb(id){const d=DELs();d[id]=Date.now();lastTomb=[id];try{localStorage.setItem('centroDel',JSON.stringify(d))}catch(e){}}
+let merging=false;
+async function putItem(list,item){if(!merging)item.u=Date.now();saveLocal();if(modo==='db')try{await db.collection(base+'/lists/'+list).doc(item.id).set(JSON.parse(JSON.stringify(item)))}catch(e){aviso()}}
+async function delItem(list,id){tomb(id);saveLocal();if(modo==='db')try{await db.collection(base+'/lists/'+list).doc(id).delete()}catch(e){aviso()}}
 const aviso=()=>{$('status').textContent='No se pudo guardar en la nube. Queda en este dispositivo.'};
 
 // Formulario
@@ -552,7 +558,7 @@ function borrar(list,id){const arr=D[list];const i=arr.findIndex(x=>x.id===id);i
   undo=()=>{D[list].push(it);render();putItem(list,it)};toast('Borrado')}
 $('fDel').onclick=()=>{$('sForm').classList.remove('on');if(fCtx.delCustom)return fCtx.delCustom();borrar(fCtx.list,fCtx.item.id)};
 let tt;function toast(t){$('toastTxt').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
-$('toastUndo').onclick=()=>{$('toast').classList.remove('on');if(undo){undo();undo=null}};
+$('toastUndo').onclick=()=>{$('toast').classList.remove('on');if(undo){undo();undo=null;const d=DELs(),t=Date.now();for(const id of lastTomb){delete d[id];for(const a of [...Object.values(D),INV&&INV.gastos,INV&&INV.pos,INV&&INV.vwce.movs,INV&&INV.cuenta.movs])for(const x of a||[])if(x&&x.id===id)x.u=t}try{localStorage.setItem('centroDel',JSON.stringify(d))}catch(e){}lastTomb=[];saveLocal()}};
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'))});
 
@@ -588,7 +594,7 @@ function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),
   const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
-$('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
+$('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));localStorage.setItem('asigNomU',Date.now());saveLocal();$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
   const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
   const r=e.target.closest('[data-nota]');if(r)ponerNota(r.dataset.nota)});
 function ponerNota(id){const ex=D.estudios.find(x=>x.id===id);if(!ex)return;const n0=num(ex.n),v0=isFinite(n0)?n0:5;let ent=Math.floor(v0),dec=Math.round((v0-ent)*10);if(dec===10){ent++;dec=0}
@@ -640,7 +646,7 @@ function pintarGastos(){if(!INV||!$('gQueda'))return;const I=gInfo();$('gQueda')
   if($('iGas'))$('iGas').textContent=fE(I.queda)}
 function apuntarGasto(eur,cat){if(!(eur>0))return toast('Escribe cuánto has gastado');(INV.gastos||(INV.gastos=[])).push({id:uid(),f:hoy(),eur:+eur.toFixed(2),cat:cat||'Otros'});saveLocal();pintarGastos();resumenDia();toast(`Apuntado: ${fE(eur)} en ${cat}`)}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-gc]');if(c){apuntarGasto(num($('gE').value),c.dataset.gc);$('gE').value='';$('gE').blur();return}
-  const d=e.target.closest('[data-gdel]');if(d){const i=INV.gastos.findIndex(x=>x.id===d.dataset.gdel);if(i<0)return;const it=INV.gastos.splice(i,1)[0];saveLocal();pintarGastos();undo=()=>{INV.gastos.splice(i,0,it);saveLocal();pintarGastos()};toast('Gasto borrado')}});
+  const d=e.target.closest('[data-gdel]');if(d){const i=INV.gastos.findIndex(x=>x.id===d.dataset.gdel);if(i<0)return;const it=INV.gastos.splice(i,1)[0];tomb(it.id);saveLocal();pintarGastos();undo=()=>{INV.gastos.splice(i,0,it);saveLocal();pintarGastos()};toast('Gasto borrado')}});
 // ---- Búsqueda en toda la app ----
 function buscar(){custom('Buscar',`<input id="bQ" type="search" placeholder="Tareas, exámenes, notas, empresas…" autocomplete="off" aria-label="Buscar"><div id="bR" class="wres"></div>`,()=>$('sForm').classList.remove('on'));$('fForm').querySelector('.pri').textContent='Cerrar';
   const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -868,7 +874,7 @@ const wList=()=>{if(!INV.watch)INV.watch=WDEF.slice();return INV.watch};
 let EMP=null;try{EMP=JSON.parse(localStorage.getItem('centroEmp')||'null')}catch(e){}
 async function cargarEmp(){try{const r=await fetch('https://raw.githubusercontent.com/yeidansantana640-ai/cinta-arian/main/centro/empresas.json?_='+Date.now(),{cache:'no-store'}).catch(()=>null)||await fetch('empresas.json?_='+Date.now(),{cache:'no-store'});const j=r&&r.ok?await r.json():null;if(j&&j.catalogo){EMP=j;localStorage.setItem('centroEmp',JSON.stringify(j))}}catch(e){}
   if(!EMP||!INV)return;const off=INV.wOff||[];let n=0;for(const w of EMP.seguir||[])if(!wList().some(x=>x.s===w.s)&&!off.includes(w.s)){wList().push(w);n++}if(n){saveLocal();cargarW()}}
-function seguir(s,n,c){if(wList().some(w=>w.s===s))return false;wList().push({s,n,c});INV.wOff=(INV.wOff||[]).filter(x=>x!==s);saveLocal();cargarW();return true}
+function seguir(s,n,c){if(wList().some(w=>w.s===s))return false;INV._wu=Date.now();wList().push({s,n,c});INV.wOff=(INV.wOff||[]).filter(x=>x!==s);saveLocal();cargarW();return true}
 let wHtml='';function pintarW(){if(!INV)return;const L0=$('wList');if(!L0.dataset.vis&&WD['VWCE.DE']){L0.dataset.vis=1;L0.classList.add('ini');setTimeout(()=>L0.classList.remove('ini'),1600)}const L=[{s:'VWCE.DE',n:'VWCE',c:'#b4232c',fijo:1},...wList()];
   const _h=L.map(w=>{const d=WD[w.s],y=WY[w.s];let body=`<div class="tag" style="margin-top:12px">${wIntento?'No se pudo cargar ahora. Lo reintento en un minuto.':'Cargando precio…'}</div>`;const nt=SNAP&&SNAP.news&&SNAP.news[w.s]&&SNAP.news[w.s][0];
     if(d&&d.p){const ch=d.p/d.prev-1,sm=semaforo(y,d.p),col=ch>=0?'#34c759':'#ff3b30';
@@ -923,7 +929,7 @@ function detalle(sym){detS=sym;detR='1D';const pm=(INV.pos||[]).find(m=>m.s===sy
   $('fForm').querySelector('.pri').textContent='Cerrar';$('fX').hidden=true;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{detR=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));cargarDet()});
   $('dBuy').onclick=()=>sym==='VWCE.DE'?abrirMov():compraVenta(sym,w.n||sym,'c');if($('dSell'))$('dSell').onclick=()=>compraVenta(sym,w.n||sym,'v');if($('dIrP'))$('dIrP').onclick=()=>{$('sForm').classList.remove('on');ir('inversiones');vistaD('p')};pintarMiPos(sym);
-  if($('dQ'))$('dQ').onclick=()=>{INV.watch=wList().filter(x=>x.s!==sym);INV.wOff=[...new Set([...(INV.wOff||[]),sym])];$('sForm').classList.remove('on');saveLocal();pintarW()};
+  if($('dQ'))$('dQ').onclick=()=>{INV._wu=Date.now();INV.watch=wList().filter(x=>x.s!==sym);INV.wOff=[...new Set([...(INV.wOff||[]),sym])];$('sForm').classList.remove('on');saveLocal();pintarW()};
   cargarDet();clearInterval(detT);detT=setInterval(()=>{if(!$('sForm').classList.contains('on')||!$('dG')){clearInterval(detT);detS=null;return}if(!document.hidden)cargarDet()},30000)}
 async function graficas(full){cargarW();const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?interval=5m&range=1d');
   if(r&&r.timestamp){const cl=r.indicators.quote[0].close;GD.hoy=r.timestamp.map((t,i)=>({t:t*1000,v:cl[i]})).filter(p=>p.v>0);GD.prev=+(r.meta.chartPreviousClose||r.meta.previousClose);if(GD.hoy.length)dibujarHoy()}
@@ -1023,7 +1029,7 @@ function pintarMiPos(sym){if(!$('dPos'))return;if(sym==='VWCE.DE'){const V=calcV
   $('dPos').innerHTML=`<div class="mia"><h3>Tu posición</h3>${a.part>1e-9?`<div class="row"><span>Vale</span><b>${esc(fE(a.val))}</b></div><div class="row"><span>Has puesto</span><b>${esc(fE(a.coste))}</b></div><div class="row"><span>Ganancia</span><b class="${cls(a.gan)}">${esc(fS(a.gan))} € · ${esc(fP(a.ganP))}</b></div><div class="row"><span>Acciones</span><b>${a.part.toLocaleString('es-ES',{maximumFractionDigits:4})}</b></div>
    <div style="margin-top:10px"><span class="vd ${vd.c}">¿Cuándo vender? ${esc(vd.t)}</span><p class="small" style="margin:6px 0 0">${esc(vd.d)}</p></div>`:`<p class="small">Ya no tienes acciones. Resultado: <b class="${cls(a.real)}">${esc(fS(a.real))} €</b></p>`}
    <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Tus movimientos (${a.movs.length})</summary>${a.movs.map(m=>`<div class="row"><span>${m.tipo==='v'?'Venta':'Compra'} · ${esc(fD(m.f))}</span><b>${esc(fE(m.eur))} <button type="button" class="sm" data-pdel="${esc(m.id)}" style="min-height:30px;padding:2px 10px;margin-left:6px">Quitar</button></b></div>`).join('')}</details></div>`;
-  $('dPos').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const i=INV.pos.findIndex(m=>m.id===b.dataset.pdel);if(i<0)return;const it=INV.pos.splice(i,1)[0];saveInv();pintarMiPos(sym);undo=()=>{INV.pos.splice(i,0,it);saveInv();pintarMiPos(sym)};toast('Movimiento quitado')})}
+  $('dPos').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const i=INV.pos.findIndex(m=>m.id===b.dataset.pdel);if(i<0)return;const it=INV.pos.splice(i,1)[0];tomb(it.id);saveInv();pintarMiPos(sym);undo=()=>{INV.pos.splice(i,0,it);saveInv();pintarMiPos(sym)};toast('Movimiento quitado')})}
 function compraVenta(sym,n,tipo){if(!INV)return;const d=WD[sym],pa=d&&d.p>0?d.p:'';const a=posAgg().find(x=>x.s===sym);if(tipo==='v'&&!(a&&a.part>1e-9)){toast('Aún no tienes acciones de '+n);return}
   custom((tipo==='c'?'He comprado ':'He vendido ')+n,`<input id="kE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe en euros"><div class="chips">${tipo==='c'?'<button type="button" data-kq="5">5 €</button><button type="button" data-kq="10">10 €</button><button type="button" data-kq="20">20 €</button><button type="button" data-kq="50">50 €</button>':`<button type="button" data-kq="todo">Todo (${esc(fE(a.val))})</button>`}</div>
    <div class="grid2"><div><label for="kF">Fecha</label><input type="date" id="kF" value="${hoy()}"></div><div><label for="kP">Precio por acción (€)</label><input id="kP" inputmode="decimal" value="${String(pa?(+pa).toFixed(3):'').replace('.',',')}"></div></div>
@@ -1042,12 +1048,12 @@ function abrirMov(){if(!INV)return;let dest='v';
       INV.vwce.movs.push({id,f,eur,precio:+p.toFixed(4),part:u});if(!(f in INV.vwce.precios))INV.vwce.precios[f]=+p.toFixed(4)}else INV.cuenta.movs.push({id,f,eur});
     $('sForm').classList.remove('on');saveInv()});
   const set=d=>{dest=d;$('aV').setAttribute('aria-pressed',d==='v');$('aC').setAttribute('aria-pressed',d==='c');$('vF').closest('details').hidden=d!=='v';$('cH').hidden=d!=='c'};$('aV').onclick=()=>set('v');$('aC').onclick=()=>set('c');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('iE').value=b.dataset.q});setTimeout(()=>$('iE').focus(),60)}
-function delMov(key){const[t,id]=key.split('|');const arr=t==='v'?INV.vwce.movs:INV.cuenta.movs;const i=arr.findIndex(m=>m.id===id);if(i<0)return;const it=arr.splice(i,1)[0];saveInv();undo=()=>{arr.splice(i,0,it);saveInv()};toast('Movimiento borrado')}
+function delMov(key){const[t,id]=key.split('|');const arr=t==='v'?INV.vwce.movs:INV.cuenta.movs;const i=arr.findIndex(m=>m.id===id);if(i<0)return;const it=arr.splice(i,1)[0];tomb(it.id);saveInv();undo=()=>{arr.splice(i,0,it);saveInv()};toast('Movimiento borrado')}
 $('bPrecio').onclick=()=>{if(!INV)return;custom('Precio actual del VWCE',`<p class="small" style="margin-top:0">Míralo en Revolut (busca VWCE) y escríbelo. Se guarda el precio de cada día para calcular lo que ganas o pierdes de un día a otro.</p><label for="iPP">Precio (€)</label><input id="iPP" inputmode="decimal" value="${String(calcV().pr||'').replace('.',',')}">`,()=>{
   const p=num($('iPP').value);if(!(p>0))return err('Escribe un precio válido, ej. 166,28');INV.vwce.precios[hoy()]=p;const ks=Object.keys(INV.vwce.precios).sort();while(ks.length>400)delete INV.vwce.precios[ks.shift()];$('sForm').classList.remove('on');saveInv()});setTimeout(()=>$('iPP').select(),60)};
 $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom('Metas y ajustes',`<div class="grid2"><div><label for="jT">TAE cuenta (%)</label><input id="jT" inputmode="decimal" value="${String(c.tae).replace('.',',')}"></div><div><label for="jR">Retención (%)</label><input id="jR" inputmode="decimal" value="${c.ret}"></div></div><label for="jM">Meta del ETF (€)</label><input id="jM" inputmode="decimal" value="${M.meta}"><div class="grid2"><div><label for="jB">Meta boda (€)</label><input id="jB" inputmode="decimal" placeholder="Sin decidir" value="${M.boda||''}"></div><div><label for="jBF">Fecha boda</label><input type="date" id="jBF" value="${esc(M.bodaF||'')}"></div></div><label for="jA">Aportas al mes al ETF (€)</label><input id="jA" inputmode="decimal" value="${M.mensual}"><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="jAu" style="width:22px;min-height:22px" ${INV.auto&&INV.auto.on?'checked':''}>Apuntar solas mis compras de cada mes (como la compra recurrente de Revolut)</label><div class="grid2"><div><label for="jAd">Día del mes</label><input id="jAd" inputmode="numeric" value="${INV.auto?INV.auto.dia:10}"></div><div><label for="jAc">A la cuenta (€)</label><input id="jAc" inputmode="decimal" value="${INV.auto?INV.auto.cuenta:20}"></div></div>`,()=>{
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
-  c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
+  INV._su=Date.now();c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
 $('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{if(v==='r'){pintarW();dibujarHoy()}else{dibujarInv();dibujarCta();draw()}})}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>vistaD(b.dataset.dv));$('qRep').onclick=()=>vistaD('r');$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
@@ -1061,7 +1067,7 @@ async function pcEstado(){if(!$('pcDot'))return;const u=PC&&PC.url&&/^https:\/\/
 function pcLinks(){const u=PC.url&&/^https:\/\//.test(PC.url)?PC.url:'#pc';if($('iPc'))$('iPc').href=u;$('pcOpen').href=u;if(document.activeElement!==$('pcUrl'))$('pcUrl').value=PC.url||'';
   if($('iPc'))$('iPc').textContent=PC.url?'Abrir mi PC':'Poner la dirección de mi PC'}
 $('pcRe').onclick=pcEstado;$('bCopiaG').onclick=guardarCopia;$('bCopiaR').onchange=e=>{if(e.target.files[0])restaurarCopia(e.target.files[0]);e.target.value=''};
-$('iBus').onclick=buscar;$('gAj').onclick=()=>{const P=INV.paga||{mes:80,ap:40};custom('Paga y ahorro',`<div class="grid2"><div><label for="pM">Paga al mes (€)</label><input id="pM" inputmode="decimal" value="${P.mes}"></div><div><label for="pA">Inviertes y ahorras (€)</label><input id="pA" inputmode="decimal" value="${P.ap}"></div></div><p class="small">Lo que queda es lo que puedes gastar cada mes.</p>`,()=>{const m=num($('pM').value),a=num($('pA').value);if(!(m>=0)||!(a>=0))return err('Revisa los números.');INV.paga={mes:m,ap:a};saveLocal();$('sForm').classList.remove('on');pintarGastos();resumenDia()})};
+$('iBus').onclick=buscar;$('gAj').onclick=()=>{const P=INV.paga||{mes:80,ap:40};custom('Paga y ahorro',`<div class="grid2"><div><label for="pM">Paga al mes (€)</label><input id="pM" inputmode="decimal" value="${P.mes}"></div><div><label for="pA">Inviertes y ahorras (€)</label><input id="pA" inputmode="decimal" value="${P.ap}"></div></div><p class="small">Lo que queda es lo que puedes gastar cada mes.</p>`,()=>{const m=num($('pM').value),a=num($('pA').value);if(!(m>=0)||!(a>=0))return err('Revisa los números.');INV.paga={mes:m,ap:a};INV._su=Date.now();saveLocal();$('sForm').classList.remove('on');pintarGastos();resumenDia()})};
 document.querySelectorAll('[data-cpu]').forEach(b=>b.onclick=async()=>{const base=location.origin+location.pathname,u={tarea:base+'?tarea=',gasto:base+'?cat=Otros&gasto=',dinero:base+'?ir=dinero'}[b.dataset.cpu];try{await navigator.clipboard.writeText(u);toast('Copiada')}catch(e){prompt('Copia esta dirección',u)}});$('pcSave').onclick=async()=>{let u=$('pcUrl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;if(u&&!/^https:\/\/[^\s]+$/.test(u)){$('pcErr').textContent='Tiene que empezar por https://';return}
   $('pcErr').textContent='';PC={url:u,u:Date.now()};pcLinks();saveLocal();toast('Dirección guardada');if(modo==='db')try{await pcRef.set(PC)}catch(e){aviso()}};
 
@@ -1072,7 +1078,8 @@ $('bCopy').onclick=async()=>{const txt='CENTRO1'+JSON.stringify({...D,inv:INV});
 $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top:0">Mantén pulsado dentro del recuadro y pulsa Pegar.</p><textarea id="psTxt" placeholder="CENTRO1{...}"></textarea>`,()=>{
   let x;try{const t=$('psTxt').value.trim();if(!t.startsWith('CENTRO1'))throw 0;x=JSON.parse(t.slice(7))}catch(e){return err('Ese texto no es una copia de la app.')}
   const n=mezclar(x);$('sForm').classList.remove('on');render();$('cpMsg').textContent=`Listo: ${n} cosas añadidas o actualizadas.`});
-function mezclar(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(k==='estudios'&&i>=0&&(it.u||0)<=(D[k][i].u||0)){const L=D[k][i];let c=0;if(it.asig&&L.asig!==it.asig){L.asig=it.asig;c=1}if(it.n!==''&&it.n!=null&&(L.n===''||L.n==null)&&L.e!=='no'){L.n=it.n;c=1}if(c){putItem(k,L);n++}}if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
+function mezclar(x){const mg=merging;merging=true;try{return mezclar0(x)}finally{merging=mg}}
+function mezclar0(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(k==='estudios'&&i>=0&&(it.u||0)<=(D[k][i].u||0)){const L=D[k][i];let c=0;if(it.asig&&L.asig!==it.asig){L.asig=it.asig;c=1}if(it.n!==''&&it.n!=null&&(L.n===''||L.n==null)&&L.e!=='no'){L.n=it.n;c=1}if(c){putItem(k,L);n++}}if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
     if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv();n++}
   return n}
@@ -1093,7 +1100,7 @@ async function actualizar(pin){
     try{x=await descifrar(remoto,pin)}catch(e){try{localStorage.removeItem('centroPin')}catch(_){}$('lock').hidden=false;return false}
     try{localStorage.setItem('centroPin',pin)}catch(e){}}
   $('lock').hidden=true;if(!INV)INV=structuredClone(SEED);
-  mezclar(x);saveLocal();render();if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
+  mezclar(x);saveLocal();render();if(typeof sincronizar==='function')setTimeout(sincronizar,300);if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
   if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return true}
 let pinBuf='';
 const K=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
@@ -1104,11 +1111,65 @@ function tecla(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<6
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)tecla(b.dataset.k)});
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫')});
 
+
+// ===== Sincronizar aparatos (archivo cifrado en la rama "sync" del repo) =====
+const SY={repo:'yeidansantana640-ai/cinta-arian',path:'sync.json',br:'sync'};let syT=null,syRun=false,syOtra=false,syKeys={};
+const syTok=()=>{try{return localStorage.getItem('centroSync')||''}catch(e){return''}};
+function sySoon(){if(!syTok()||window.claude)return;clearTimeout(syT);syT=setTimeout(sincronizar,2500)}
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function syKey(salt){if(syKeys[salt])return syKeys[salt];const pin=localStorage.getItem('centroPin'),ll=localStorage.getItem('centroLlave')||'';if(!pin||!ll)throw new Error('pin');
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin+':'+ll),'PBKDF2',false,['deriveKey']);
+  return syKeys[salt]=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(salt),iterations:200000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function syCifrar(obj,salt){const k=await syKey(salt),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))));return{v:2,it:200000,salt,iv:u8b64(iv),ct:u8b64(ct)}}
+async function syDescifrar(j){const k=await syKey(j.salt);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
+function syPaquete(){let an={};try{an=JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){}return{...D,inv:INV,pc:PC,del:DELs(),asigNom:an,asigNomU:+localStorage.getItem('asigNomU')||0,t:Date.now()}}
+function syFirma(o){if(!o)return'';const i=o.inv?{...o.inv,live:0,repaso:0,vwce:o.inv.vwce?{...o.inv.vwce,precios:0}:0}:0;return JSON.stringify([o.tareas,o.notas,o.agenda,o.estudios,i,o.del,o.asigNom,o.pc])}
+function syMezclar(R){merging=true;try{const del=DELs();for(const k in R.del||{})if(!(del[k]>=R.del[k]))del[k]=R.del[k];
+  const muerto=x=>x&&del[x.id]&&del[x.id]>(x.u||0);
+  const une=(loc,rem)=>{const out=(loc||[]).slice(),ix=new Map(out.map((x,i)=>[x&&x.id,i]));for(const r of rem||[]){if(!r||!r.id)continue;const i=ix.get(r.id);if(i==null){ix.set(r.id,out.length);out.push(r)}else if((r.u||0)>(out[i].u||0))out[i]=r}return out.filter(x=>!muerto(x))};
+  for(const k in D)if(Array.isArray(R[k])||1)D[k]=une(D[k],R[k]);
+  const ri=R.inv;if(ri&&INV){INV.gastos=une(INV.gastos,ri.gastos);INV.pos=une(INV.pos,ri.pos);for(const t of['vwce','cuenta'])if(ri[t]&&INV[t])INV[t].movs=une(INV[t].movs,ri[t].movs);
+    if(ri.vwce&&ri.vwce.precios)INV.vwce.precios={...ri.vwce.precios,...INV.vwce.precios};
+    if(ri.live&&(!INV.live||(ri.live.t||0)>(INV.live.t||0)))INV.live=ri.live;
+    if((ri._wu||0)>(INV._wu||0)){INV.watch=ri.watch;INV.wOff=ri.wOff;INV._wu=ri._wu}
+    if((ri._su||0)>(INV._su||0)){INV.metas=ri.metas;if(ri.cuenta){INV.cuenta.tae=ri.cuenta.tae;INV.cuenta.ret=ri.cuenta.ret}INV.auto=ri.auto;INV.paga=ri.paga;INV._su=ri._su}}
+  else if(ri&&!INV)INV=ri;
+  if(R.pc&&(R.pc.u||0)>((PC&&PC.u)||0))PC=R.pc;
+  if((R.asigNomU||0)>(+localStorage.getItem('asigNomU')||0)){localStorage.setItem('asigNom',JSON.stringify(R.asigNom||{}));localStorage.setItem('asigNomU',R.asigNomU)}
+  const lim=Date.now()-90*864e5;for(const k in del)if(del[k]<lim)delete del[k];localStorage.setItem('centroDel',JSON.stringify(del));
+  saveLocal()}finally{merging=false}}
+async function sincronizar(){const tok=syTok();if(!tok||window.claude||!INV)return;if(syRun){syOtra=true;return}syRun=true;
+  const api=`https://api.github.com/repos/${SY.repo}/contents/${SY.path}`,H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  try{for(let intento=0;intento<3;intento++){let sha=null,salt=null;
+      const r=await fetch(api+'?ref='+SY.br+'&t='+Date.now(),{headers:H,cache:'no-store'});
+      if(r.status===401||r.status===403){syEstado('El código de GitHub no vale o ha caducado. Pega uno nuevo.',1);return}
+      if(r.ok){const j=await r.json();sha=j.sha;const enc=JSON.parse(atob(j.content.replace(/\n/g,'')));salt=enc.salt;
+        let R;try{R=await syDescifrar(enc)}catch(e){syEstado('No puedo abrir los datos de tus otros aparatos: ¿tienen el mismo PIN?',1);return}syMezclar(R);render();if(syFirma(syPaquete())===syFirma(R)){localStorage.setItem('syUlt',Date.now());syEstado();return}if(typeof renderInv==='function'&&INV)try{renderInv()}catch(e){}}
+      else if(r.status!==404){syEstado('Sin conexión: se sincroniza cuando vuelva.',1);return}
+      if(!salt)salt=u8b64(crypto.getRandomValues(new Uint8Array(16)));
+      const enc=await syCifrar(syPaquete(),salt);
+      const p=await fetch(api,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'sync',content:btoa(JSON.stringify(enc)),branch:SY.br,...(sha?{sha}:{})})});
+      if(p.ok){localStorage.setItem('syUlt',Date.now());syEstado();return}
+      if(p.status!==409&&p.status!==422){syEstado(p.status===401||p.status===403?'El código de GitHub no tiene permiso para guardar.':'No se pudo sincronizar ahora.',1);return}}}
+  catch(e){syEstado(e&&e.message==='pin'?'Abre la app con tu PIN para sincronizar.':'Sin conexión: se sincroniza cuando vuelva.',1)}
+  finally{syRun=false;if(syOtra){syOtra=false;sySoon()}}}
+function syEstado(msg,mal){const el=$('syEst');if(!el)return;const t=syTok();if(t&&$('syTok')&&!$('syTok').value)$('syTok').value='••••••••';
+  if(!t){el.textContent='No conectado.';el.style.color='';return}
+  if(msg){el.textContent=msg;el.style.color=mal?'#ff3b30':'';return}
+  const u=+localStorage.getItem('syUlt');el.style.color='#248a3d';el.textContent='Conectado · sincronizado '+(u?new Date(u).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'')}
+if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado();
+  $('sySave').onclick=()=>{const v=$('syTok').value.trim();if(v.startsWith('•'))return sincronizar();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){syEstado('Ese código no parece de GitHub. Empieza por github_pat_',1);return}
+    localStorage.setItem('centroSync',v);$('syTok').value='••••••••';syEstado('Conectando…');sincronizar()};
+  $('syLink').onclick=async()=>{const t=syTok(),k=localStorage.getItem('centroLlave');if(!t||!k)return syEstado('Primero conecta este aparato.',1);
+    const u=location.origin+location.pathname+'?k='+encodeURIComponent(k)+'&s='+encodeURIComponent(t);try{await navigator.clipboard.writeText(u);toast('Enlace copiado: ábrelo en tu otro aparato. No se lo pases a nadie.')}catch(e){prompt('Copia este enlace (secreto)',u)}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
+
 // ===== Carga =====
-const VER='2026-12-15c';
+const VER='2026-12-16a';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
-(()=>{const k=new URLSearchParams(location.search).get('k');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}})();
+(()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
 loadLocal();primeSnap();setTimeout(atajos,300);if(!window.claude){cargarSnap();setTimeout(cargarEmp,1500)}if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
   if(!window.claude){$('status').textContent='';if(!INV)INV=structuredClone(SEED);render();actualizar();arrancarVivo();return}
