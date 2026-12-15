@@ -271,6 +271,133 @@ body.opened .now { opacity: 1; transform: none; }
 .tracks button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(156,111,44,.45); background: rgba(255,255,255,.4); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); transition: background-color .2s, color .2s, transform .15s var(--out); }
 .tracks button:active { transform: scale(.97); }
 .tracks button[aria-pressed="true"] { background: var(--ink); color: var(--brass2); border-color: var(--ink); }
+/* ---------- Los mandos: los del VPL-130 de verdad, para aprender aquí antes que en el suyo ---------- */
+.mandos { margin-top: 28px; opacity: 0; transform: translateY(10px); transition: opacity .8s ease .35s, transform .9s var(--out) .35s; }
+body.opened .mandos { opacity: 1; transform: none; }
+.m-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.m-head .kick { margin: 0; }
+.m-guide { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font: 700 13px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
+.m-guide svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-guide:active { transform: scale(.96); }
+@media (hover: hover) { .m-guide:hover { background: rgba(255,240,210,.12); } }
+.m-plate { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; padding: 18px 10px 14px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(180deg, #1b1715, #100d0c);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.04), 0 24px 40px -24px rgba(0,0,0,.95), 0 0 0 1px rgba(214,169,92,.16); }
+.m-plate::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px); }
+.m-ctl { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; min-height: 122px; padding: 6px 4px; border-radius: 14px; transition: background-color .3s; }
+.m-lb { margin: 0; min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; font: 10px/1.2 var(--f-m); letter-spacing: .14em; text-transform: uppercase; color: #e9dfcf; text-align: center; }
+.m-lb b, .g-sec .n, .g-part > .n { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(214,169,92,.7); color: var(--brass2); font: 700 9px var(--f-m); letter-spacing: 0; }
+/* el mando que toca ahora (práctica o "probarlo aquí") */
+.m-ctl.hint { background: rgba(214,169,92,.09); }
+.m-ctl.hint::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(246,220,160,.75); animation: hint 1.6s ease-in-out infinite; }
+@keyframes hint { 50% { box-shadow: 0 0 0 1.5px rgba(246,220,160,.2), 0 0 22px rgba(214,169,92,.35); } }
+
+/* 8 · rueda */
+.knob { --a: 81deg; position: relative; width: 78px; height: 78px; border-radius: 50%; cursor: grab; touch-action: none; outline: none;
+  background: repeating-conic-gradient(from 0deg, #3a3330 0 3deg, #171312 3deg 6deg); box-shadow: 0 10px 18px -6px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); }
+.knob::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; /* la escala impresa */
+  background: conic-gradient(from -135deg, rgba(233,223,207,.55) 0 1.5deg, transparent 1.5deg 27deg, rgba(233,223,207,.55) 27deg 28.5deg, transparent 28.5deg 54deg, rgba(233,223,207,.55) 54deg 55.5deg, transparent 55.5deg 81deg, rgba(233,223,207,.55) 81deg 82.5deg, transparent 82.5deg 108deg, rgba(233,223,207,.55) 108deg 109.5deg, transparent 109.5deg 135deg, rgba(233,223,207,.55) 135deg 136.5deg, transparent 136.5deg 162deg, rgba(233,223,207,.55) 162deg 163.5deg, transparent 163.5deg 189deg, rgba(233,223,207,.55) 189deg 190.5deg, transparent 190.5deg 216deg, rgba(233,223,207,.55) 216deg 217.5deg, transparent 217.5deg 243deg, rgba(233,223,207,.55) 243deg 244.5deg, transparent 244.5deg 268.5deg, rgba(246,220,160,.9) 268.5deg 270deg, transparent 270deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); }
+.kn-cap { position: absolute; inset: 9px; border-radius: 50%; transform: rotate(var(--a)); transition: transform .12s var(--out);
+  background: radial-gradient(circle at 38% 30%, #4a423e, #1d1817 55%, #0e0b0a); box-shadow: inset 0 1px 1px rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.8); }
+.kn-cap i { position: absolute; left: 50%; top: 5px; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 2px; background: #f1e7d6; box-shadow: 0 0 6px rgba(246,220,160,.6); }
+.knob:active { cursor: grabbing; }
+.knob:focus-visible { box-shadow: 0 0 0 3px rgba(246,220,160,.8), 0 10px 18px -6px rgba(0,0,0,.9); }
+.led { position: absolute; top: 10px; right: 18%; width: 7px; height: 7px; border-radius: 50%; background: #3a1a16; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); transition: background-color .25s, box-shadow .25s; }
+.led.on { background: #ff5a44; box-shadow: 0 0 8px 1px rgba(255,90,68,.85), 0 0 18px rgba(255,90,68,.45); }
+
+/* 6 · velocidad */
+.spd { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 148px; height: 44px; padding: 4px; border-radius: 12px;
+  background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); margin-bottom: 17px; }
+.spd-th { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; transform: translateX(calc(var(--i) * 100%)); transition: transform .32s var(--spring);
+  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 6px rgba(0,0,0,.7); }
+.spd button { position: relative; z-index: 1; border: 0; background: none; cursor: pointer; font: 700 13px var(--f-m); color: #9a8e82; border-radius: 9px; transition: color .25s; }
+.spd button[aria-checked="true"] { color: #1a1412; }
+.spd button:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 1px; }
+
+/* 5 · auto stop */
+.sw { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 17px; border: 0; background: none; cursor: pointer; padding: 0 4px; }
+.sw-t { font: 700 10px var(--f-m); letter-spacing: .12em; color: #6f655c; transition: color .25s; }
+.sw[aria-checked="false"] .sw-t:first-child, .sw[aria-checked="true"] .sw-t:last-child { color: #f1e7d6; }
+.sw-tr { position: relative; width: 52px; height: 26px; border-radius: 999px; background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); }
+.sw-k { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; transition: transform .3s var(--spring);
+  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 4px rgba(0,0,0,.7); }
+.sw[aria-checked="true"] .sw-k { transform: translateX(26px); }
+.sw:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 8px; }
+
+/* 4 · palanca del brazo */
+.lever { position: relative; width: 120px; height: 64px; border: 0; background: none; cursor: pointer; padding: 0; }
+.lv-slot { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 6px; background: #0b0908; box-shadow: inset 0 2px 4px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.06); }
+.lv-arm { position: absolute; left: 50%; top: 32px; width: 46px; height: 12px; margin-left: -6px; transform-origin: 6px 50%; transform: rotate(14deg); transition: transform .45s var(--spring); }
+.lv-arm::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e9e2d8, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.8); }
+.lv-arm i { position: absolute; left: 8px; top: 3px; right: 0; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #e6dfd5, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
+.lever[aria-pressed="true"] .lv-arm { transform: translateY(-18px) rotate(-14deg); }
+.lv-t { position: absolute; right: 64%; font: 700 9px var(--f-m); letter-spacing: .1em; color: #6f655c; transition: color .25s; }
+.lv-up { top: 6px; } .lv-dn { bottom: 6px; }
+.lever[aria-pressed="true"] .lv-up, .lever[aria-pressed="false"] .lv-dn { color: #f1e7d6; }
+.lever:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 10px; }
+.m-ctl:active .lv-arm::before, .m-ctl:active .sw-k { filter: brightness(1.1); }
+
+/* práctica */
+.m-practice { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin-top: 12px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(214,169,92,.45); background: linear-gradient(180deg, rgba(255,240,210,.07), rgba(255,240,210,.02)); color: var(--paper); font: 700 15px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
+.m-practice .mini-v { width: 28px; height: 28px; }
+.m-practice:active { transform: scale(.98); }
+@media (hover: hover) { .m-practice:hover { background: rgba(255,240,210,.1); } }
+.coach { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 13px 10px 13px 16px; border-radius: 14px; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 50%), #efe5d3; box-shadow: 0 14px 30px -18px rgba(0,0,0,.9), inset 0 0 0 1px rgba(214,169,92,.4); }
+.coach[hidden] { display: none; }
+.coach p { flex: 1; margin: 0; font: 400 16px/1.45 var(--f-b); }
+.coach p small { display: block; margin-bottom: 3px; font: 10px var(--f-m); letter-spacing: .2em; text-transform: uppercase; color: #9c6f2c; }
+.coach p .in { display: block; animation: word .6s var(--out) both; }
+.coach button { flex: none; width: 36px; height: 36px; margin: -6px 0 0; border: 0; border-radius: 50%; background: none; color: #8a7462; font-size: 15px; cursor: pointer; }
+.coach.done { background: linear-gradient(180deg, var(--brass2), var(--brass)); }
+
+/* ---------- La guía ---------- */
+.guia { position: fixed; inset: 0; z-index: 61; display: flex; flex-direction: column; background: radial-gradient(90% 50% at 50% 0%, #2a1d15, #0b0807 70%); visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s .35s; }
+.guia[hidden] { display: none; }
+body.guia-on .polvo { opacity: 0; transition: opacity .3s; } /* el polvo dorado no tapa la letra de la guía */
+.guia.open { visibility: visible; opacity: 1; transition: opacity .45s ease; }
+.guia-scroll { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.guia-in { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 60px); color: #e9dfcf; }
+.g-hero { text-align: center; padding-top: 6px; }
+.g-hero img { display: block; width: min(52vw, 220px); height: auto; aspect-ratio: 718 / 460; object-fit: cover; object-position: 50% 100%; margin: 4px auto 12px; filter: drop-shadow(0 24px 30px rgba(0,0,0,.8)); }
+.g-hero .k { margin: 0; font: 10px var(--f-m); letter-spacing: .26em; text-transform: uppercase; }
+.g-hero h2 { margin: 10px 0 0; font: 600 clamp(30px, 8.5vw, 42px)/1.05 var(--f-d); letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+.g-lead { margin: 12px auto 0; max-width: 34em; font: italic 400 17px/1.55 var(--f-d); color: #cbbca9; text-wrap: pretty; }
+.guia.open .g-hero > * { animation: up .9s var(--out) both; }
+.guia.open .g-hero > :nth-child(2) { animation-delay: .06s; } .guia.open .g-hero > :nth-child(3) { animation-delay: .12s; } .guia.open .g-hero > :nth-child(4) { animation-delay: .18s; }
+.g-sec { margin-top: 38px; }
+.g-sec h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 600 23px/1.15 var(--f-d); letter-spacing: -.015em; color: var(--paper); }
+.g-sec h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214,169,92,.55), transparent); }
+.g-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.g-list li { position: relative; padding-left: 20px; font-size: 16px; line-height: 1.55; }
+.g-list li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle, var(--brass2), var(--gold3)); }
+.g-list b, .g-parts b, .g-note b { color: var(--paper); font-weight: 700; }
+.g-sec .n { width: 19px; height: 19px; font-size: 9.5px; vertical-align: 1px; }
+.g-parts { display: grid; gap: 10px; }
+.g-part { display: flex; gap: 14px; padding: 14px 14px 14px 12px; border-radius: 14px; background: rgba(255,240,210,.04); box-shadow: inset 0 0 0 1px rgba(214,169,92,.14); }
+.g-part > .n { width: 30px; height: 30px; font-size: 12px; margin-top: 1px; background: rgba(214,169,92,.08); }
+.g-part p { margin: 0; font-size: 16px; line-height: 1.55; }
+.g-try { margin-top: 10px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(180deg, var(--brass2), var(--brass)); color: var(--ink); font: 700 13px var(--f-b); transition: transform .16s var(--out); }
+.g-try:active { transform: scale(.96); }
+.g-steps { margin: 0; padding: 0; list-style: none; counter-reset: g; display: grid; gap: 14px; }
+.g-steps li { counter-increment: g; position: relative; padding-left: 46px; min-height: 32px; font-size: 16px; line-height: 1.55; }
+.g-steps li::before { content: counter(g); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font: 700 14px var(--f-d); color: var(--ink); background: linear-gradient(180deg, var(--brass2), var(--brass)); box-shadow: 0 6px 14px -6px rgba(214,169,92,.8); }
+.g-steps li:not(:last-child)::after { content: ""; position: absolute; left: 15.5px; top: 34px; bottom: -14px; width: 1px; background: rgba(214,169,92,.3); }
+.g-note { margin: 18px 0 0; padding: 14px 16px; border-radius: 14px; font-size: 16px; line-height: 1.55; background: rgba(255,240,210,.05); box-shadow: inset 0 0 0 1px rgba(214,169,92,.18); }
+.g-faq { margin: 0; display: grid; gap: 4px; }
+.g-faq dt { margin-top: 12px; font: 600 17px/1.3 var(--f-d); color: var(--paper); }
+.g-faq dt:first-child { margin-top: 0; }
+.g-faq dd { margin: 4px 0 0; font-size: 16px; line-height: 1.55; color: #cbbca9; }
+.g-end { margin-top: 44px; padding: 26px 20px 24px; border-radius: 8px; text-align: center; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%), #efe5d3; box-shadow: 0 30px 50px -28px rgba(0,0,0,.95), inset 0 0 0 1px rgba(214,169,92,.35); }
+.g-last { margin: 0; font: italic 400 20px/1.5 var(--f-d); text-wrap: pretty; }
+.g-sig { margin: 14px 0 0; font: 400 38px/1 "Pinyon Script", var(--f-d); color: #3d2a1e; }
+.g-go { margin-top: 22px; }
+@media (min-width: 640px) { .g-part p, .g-list li, .g-steps li { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .spd-th, .sw-k, .lv-arm, .kn-cap { transition: none; } .m-ctl.hint::after { animation: none; } }
 /* ---------- El disco entero: su propia pantalla ---------- */
 .alb-btn { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font-weight: 700; font-size: 14px; transition: background-color .2s, transform .16s var(--out); }
@@ -694,6 +821,39 @@ button, a { touch-action: manipulation; }
     <button class="alb-btn" id="albBtn" type="button" aria-haspopup="dialog" aria-controls="album" hidden><span class="mini-v" aria-hidden="true"></span>Álbum</button>
   </section>
 
+  <section class="mandos" id="mandos" aria-label="Los mandos del tocadiscos">
+    <div class="m-head">
+      <p class="kick"><span class="foil">Los mandos, como en el tuyo</span></p>
+      <button class="m-guide" id="guiaBtn" type="button" aria-haspopup="dialog" aria-controls="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.5A3.5 3.5 0 0 1 5 16"/><path d="M9 9h5M9 12.5h5"/></svg>Cómo se usa</button>
+    </div>
+    <div class="coach" id="coach" hidden><p id="coachT" aria-live="polite"></p><button type="button" id="coachX" aria-label="Dejar de practicar">✕</button></div>
+    <div class="m-plate">
+      <div class="m-ctl" data-c="knob">
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Encendido y volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 %"><span class="kn-cap"><i></i></span></div>
+        <span class="led on" id="led" aria-hidden="true"></span>
+        <p class="m-lb"><b>8</b>Encendido y volumen</p>
+      </div>
+      <div class="m-ctl" data-c="spd">
+        <div class="spd" id="spd" role="radiogroup" aria-label="Velocidad">
+          <span class="spd-th" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-s="33">33⅓</button>
+          <button type="button" role="radio" aria-checked="false" data-s="45" tabindex="-1">45</button>
+          <button type="button" role="radio" aria-checked="false" data-s="78" tabindex="-1">78</button>
+        </div>
+        <p class="m-lb"><b>6</b>Velocidad</p>
+      </div>
+      <div class="m-ctl" data-c="auto">
+        <button class="sw" id="autoSw" type="button" role="switch" aria-checked="true" aria-label="Auto stop"><span class="sw-t">OFF</span><span class="sw-tr"><span class="sw-k"></span></span><span class="sw-t">ON</span></button>
+        <p class="m-lb"><b>5</b>Auto stop</p>
+      </div>
+      <div class="m-ctl" data-c="lever">
+        <button class="lever" id="lever" type="button" aria-pressed="false" aria-label="Palanca del brazo: subir o bajar la aguja"><span class="lv-slot"></span><span class="lv-arm"><i></i></span><span class="lv-t lv-up">ARRIBA</span><span class="lv-t lv-dn">ABAJO</span></button>
+        <p class="m-lb"><b>4</b>Palanca del brazo</p>
+      </div>
+    </div>
+    <button class="m-practice" id="practica" type="button"><span class="mini-v" aria-hidden="true"></span>Practicar conmigo, paso a paso</button>
+  </section>
+
   <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
   <div class="env" id="env">
   <div class="env-back" aria-hidden="true"></div>
@@ -736,6 +896,94 @@ button, a { touch-action: manipulation; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="guia" id="guia" role="dialog" aria-modal="true" aria-labelledby="guiaT" hidden>
+  <div class="guia-scroll" id="guiaScroll">
+    <div class="guia-in">
+      <button class="alv-back" id="guiaClose" type="button" aria-label="Volver al tocadiscos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>Tocadiscos</span></button>
+      <header class="g-hero">
+        <img src="denver-cerrado.webp?v=3" alt="" width="718" height="733">
+        <p class="k foil">Denver VPL-130 · el manual, en bonito</p>
+        <h2 id="guiaT">Tu primer tocadiscos</h2>
+        <p class="g-lead">Todo lo que dice el manual, en orden y sin palabras raras. Los números son los mismos que vienen en el papel de la caja, para que lo encuentres todo enseguida.</p>
+      </header>
+
+      <section class="g-sec">
+        <h3>Antes de estrenarlo</h3>
+        <ul class="g-list">
+          <li><b>Un sitio plano y firme.</b> Una mesa o un mueble, nunca la cama ni el sofá: si se mueve, la aguja salta.</li>
+          <li><b>Mira la aguja.</b> Si trae un capuchón de plástico, quítalo con cuidado tirando hacia delante. Guárdalo: se vuelve a poner al terminar.</li>
+          <li><b>Enchúfalo</b> con el adaptador que viene en la caja, en la toma de atrás (la <span class="n">14</span>). Solo ese: otro cargador lo puede estropear.</li>
+          <li><b>El brazo viene sujeto</b> con una pinza pequeña para que no baile en el viaje. Se suelta justo antes de poner un disco.</li>
+        </ul>
+      </section>
+
+      <section class="g-sec">
+        <h3>Los mandos</h3>
+        <div class="g-parts">
+          <div class="g-part"><span class="n">8</span><div><p><b>Rueda de encendido y volumen.</b> Gírala hacia la derecha: hace clic, se enciende la luz (<span class="n">7</span>) y con el mismo giro subes el volumen. Toda a la izquierda, hasta el clic: apagado.</p><button type="button" class="g-try" data-try="knob">Probarlo aquí</button></div></div>
+          <div class="g-part"><span class="n">6</span><div><p><b>Velocidad.</b> 33⅓ para los discos grandes (Ultraviolence va a 33⅓), 45 para los singles pequeños y 78 solo para discos muy antiguos. Si suena como una ardilla o a cámara lenta, es esto.</p><button type="button" class="g-try" data-try="spd">Probarlo aquí</button></div></div>
+          <div class="g-part"><span class="n">5</span><div><p><b>Auto stop.</b> En ON, cuando acaba la cara, el plato se para solo. En OFF sigue girando con ese crujidito del final hasta que devuelvas el brazo a su sitio.</p><button type="button" class="g-try" data-try="auto">Probarlo aquí</button></div></div>
+          <div class="g-part"><span class="n">4</span><div><p><b>Palanca del brazo.</b> Sube y baja la aguja sola y con suavidad. Es la forma buena de empezar y de hacer una pausa: así nunca rayas el disco con el pulso.</p><button type="button" class="g-try" data-try="lever">Probarlo aquí</button></div></div>
+          <div class="g-part"><span class="n">10</span><div><p><b>El brazo</b>, con la cápsula y la aguja en la punta (<span class="n">12</span>). Se mueve cogiéndolo por la pestañita de la cápsula, nunca por la aguja.</p></div></div>
+          <div class="g-part"><span class="n">3</span><div><p><b>Adaptador de 45.</b> La piececita para los discos pequeños con el agujero grande: se pone encima del eje y el disco encima.</p></div></div>
+          <div class="g-part"><span class="n">2</span><div><p><b>La tapa.</b> Ciérrala siempre que no lo uses: el polvo es lo que más estropea la aguja y los discos.</p></div></div>
+          <div class="g-part"><span class="n">9</span><div><p><b>Auriculares.</b> Para escucharlo de noche sin molestar a nadie.</p></div></div>
+        </div>
+      </section>
+
+      <section class="g-sec">
+        <h3>Poner un disco, paso a paso</h3>
+        <ol class="g-steps">
+          <li>Saca el disco de su funda cogiéndolo por el borde y por la etiqueta del centro, nunca por los surcos.</li>
+          <li>Ponlo en el plato con el agujero en el eje. Si es un single pequeño de agujero grande, pon antes el adaptador (<span class="n">3</span>).</li>
+          <li>Elige la velocidad (<span class="n">6</span>): 33⅓ para Ultraviolence.</li>
+          <li>Gira la rueda (<span class="n">8</span>) hasta el clic: se enciende la luz. Déjala bajita de momento.</li>
+          <li>Quita la pinza que sujeta el brazo.</li>
+          <li>Sube la palanca (<span class="n">4</span>) y lleva el brazo con la mano hasta el borde del disco, justo encima del primer surco. El plato empieza a girar solo.</li>
+          <li>Baja la palanca despacio: la aguja cae sola en el surco. Ahora sí, sube el volumen.</li>
+          <li>Cuando acabe la cara: con Auto stop (<span class="n">5</span>) en ON se para solo; en OFF sigue girando hasta que devuelvas el brazo.</li>
+          <li>Para terminar: sube la palanca, lleva el brazo a su soporte, ponle la pinza (y el capuchón a la aguja), apaga con la rueda hasta el clic y cierra la tapa.</li>
+        </ol>
+        <p class="g-note"><b>Para darle la vuelta:</b> sube la palanca, devuelve el brazo a su sitio, gira el disco cogiéndolo por los bordes y repite desde el paso 6. La cara B también merece la pena.</p>
+      </section>
+
+      <section class="g-sec">
+        <h3>Cuidar los discos y la aguja</h3>
+        <ul class="g-list">
+          <li><b>Guárdalos de pie</b> y dentro de su funda, lejos del sol y del calor. Nunca en el coche: en Canarias un vinilo se dobla en una tarde.</li>
+          <li><b>Quítales el polvo</b> antes de ponerlos, con un paño de microfibra o un cepillo suave, en círculos siguiendo los surcos.</li>
+          <li><b>No toques la punta de la aguja</b> ni muevas el tocadiscos mientras suena.</li>
+          <li><b>Si empieza a sonar sucio o salta</b> aunque el disco esté limpio, toca cambiar la aguja: es una pieza pequeña y barata, y se cambia en un minuto.</li>
+        </ul>
+      </section>
+
+      <section class="g-sec">
+        <h3>Si algo no va</h3>
+        <dl class="g-faq">
+          <dt>Gira pero no suena</dt><dd>Mira el volumen, que la aguja esté bajada con la palanca y que no haya unos auriculares enchufados.</dd>
+          <dt>No gira</dt><dd>Comprueba que esté encendido (luz) y que el brazo esté fuera de su soporte: el plato arranca al moverlo.</dd>
+          <dt>Suena muy rápido, agudo o como a cámara lenta</dt><dd>La velocidad (<span class="n">6</span>) no es la del disco.</dd>
+          <dt>La aguja salta</dt><dd>El mueble vibra o el disco tiene polvo. Ponlo en un sitio firme y límpialo.</dd>
+        </dl>
+      </section>
+
+      <section class="g-sec">
+        <h3>Y además</h3>
+        <ul class="g-list">
+          <li><b>No tiene Bluetooth,</b> pero tiene <b>Aux in</b> (<span class="n">15</span>, detrás): con un cable de 3,5 mm enchufas el móvil y la música sale por sus altavoces.</li>
+          <li><b>Salida RCA</b> (<span class="n">16</span> y <span class="n">17</span>): para conectarlo a unos altavoces más grandes. El cable no viene en la caja.</li>
+          <li><b>USB</b> (<span class="n">14</span>): además de la corriente, sirve para conectarlo al ordenador y pasar tus discos a digital.</li>
+        </ul>
+      </section>
+
+      <footer class="g-end">
+        <p class="g-last">Y ya lo sabes todo. El primero que pongas, que sea Ultraviolence: cara A, 33⅓, volumen bajito y luego para arriba.</p>
+        <p class="g-sig">con cariño, Yeidan</p>
+        <button class="btn-gold g-go" id="guiaPractice" type="button">Practicar en el de aquí</button>
+      </footer>
+    </div>
+  </div>
+</div>
 <div class="alv" id="album" role="dialog" aria-modal="true" aria-labelledby="alT" hidden>
   <div class="alv-bg" aria-hidden="true"></div>
   <div class="alv-scroll" id="alvScroll">
@@ -770,7 +1018,7 @@ const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const unit = $("unit"), disc = $("disc"), lbl = $("lbl"), arm = $("arm"), playBtn = $("play"), ico = $("ico"), ring = $("ring");
 const ICON_PLAY = '<path d="M7 4.5v15l12.5-7.5z"/>', ICON_PAUSE = '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>';
-const audio = new Audio(); audio.preload = "auto";
+const audio = new Audio(); audio.preload = "auto"; audio.crossOrigin = "anonymous";
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const PLAYABLES = [];
 for (const r of RECORDS) {
@@ -787,7 +1035,8 @@ for (const r of RECORDS) {
 }
 
 // ================= Motor del plato =================
-let angle = 0, vel = 0, target = 0, lastT = 0, rafOn = false, state = "idle", cur = null, token = 0;
+let angle = 0, vel = 0, target = 0, lastT = 0, rafOn = false, state = "idle", cur = null, token = 0, spin = 1;
+const deck = { on: true, vol: .8, spd: 33, auto: true, up: false }; // los mandos: encendido, volumen, velocidad, auto stop, palanca
 function tick(t) {
   const dt = Math.min(.05, (t - (lastT || t)) / 1000); lastT = t;
   vel += (target - vel) * (1 - Math.exp(-(target > vel ? 2.4 : 1.3) * dt));
@@ -798,7 +1047,7 @@ function tick(t) {
   if (!vel && !target) { rafOn = false; lastT = 0; return; }
   requestAnimationFrame(tick);
 }
-function motor(on) { target = on && !reduce ? 200 : 0; if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+function motor(on) { target = on && !reduce ? 200 * spin : 0; if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
 
 // ================= Sonidos generados =================
 let ac = null;
@@ -1199,7 +1448,7 @@ function _unusedSetNote(t) {
 async function put(r, track) {
   const p = track || (r.tracks ? r.tracks[0] : r);
   if (cur === p) return toggle();
-  const my = ++token, sameRecord = cur && cur.rec === r; holdStart = false;
+  const my = ++token, sameRecord = cur && cur.rec === r; holdStart = false; stopRunout();
   document.querySelectorAll(".sl.out").forEach(el => el.classList.remove("out", "playing", "x"));
   if (r.el && sameRecord) r.el.classList.add("out");
   cur = p;
@@ -1341,16 +1590,18 @@ function renderTracks(r, p) {
 // play/pausa: el botón responde siempre al momento; el estado manda, no los eventos sueltos del audio
 let holdStart = false; // tocaron pausa mientras el disco aún se estaba poniendo
 function showPaused() {
-  state = "paused"; unit.classList.remove("playing"); document.body.classList.remove("playing-now"); setIcon(false); motor(false);
+  state = "paused"; unit.classList.remove("playing"); document.body.classList.remove("playing-now"); setIcon(false); motor(deck.up && deck.on && !!cur);
   if (cur && cur.rec.el) cur.rec.el.classList.remove("playing");
 }
 function showPlaying() {
   state = "playing"; unit.classList.add("playing"); document.body.classList.add("playing-now"); setIcon(true); motor(true);
+  if (deck.up) { deck.up = false; paintLever(); }
   if (cur && cur.rec.el) cur.rec.el.classList.add("playing");
 }
 function start() {
   if (!cur || !cur.preview) return;
   if (holdStart) { holdStart = false; audio.pause(); audio.muted = false; showPaused(); return; }
+  ready(); audio.playbackRate = RATE[deck.spd];
   audio.muted = false;
   if (!audio.paused && audio.readyState > 2) { showPlaying(); return; } // ya sonaba en silencio (precarga): solo se le da voz
   audio.play().catch(() => showPaused());
@@ -1359,9 +1610,10 @@ function start() {
 }
 function toggle() {
   if (!cur || !cur.preview) return;
+  stopRunout();
   if (state === "playing" || state === "starting") { showPaused(); audio.pause(); return; }
   if (state === "changing") { holdStart = !holdStart; setIcon(!holdStart); return; }
-  state = "starting"; setIcon(true);
+  ready(); state = "starting"; setIcon(true);
   crackle(.5, .05);
   if (audio.ended) audio.currentTime = 0;
   motor(true);
@@ -1399,6 +1651,7 @@ audio.addEventListener("ended", () => {
   earn("e:" + cur.t, 1, "por escucharla entera");
   const r = cur.rec;
   if (albumMode && r.album) { const i = r.album.indexOf(cur); if (r.album[i + 1]) return setTimeout(() => state !== "playing" && put(r, r.album[i + 1]), 1200); }
+  if (!deck.auto && deck.on) startRunout(); // auto stop en OFF: el plato sigue girando con el crujido final
   // fuera del modo álbum, al terminar se queda parado: nada suena sin que ella lo pida
 });
 audio.addEventListener("error", async () => {
@@ -1408,6 +1661,214 @@ audio.addEventListener("error", async () => {
   else await refresh();
   if (cur === p && p.preview) { const was = state; audio.src = p.preview; if (was === "playing" || was === "changing") start(); }
 });
+
+// ================= Los mandos (los mismos que su Denver VPL-130) =================
+const RATE = { 33: 1, 45: 1.35, 78: 2.34 };
+let gainN = null, runout = null, spdWarned = false;
+function applyVol() {
+  const g = deck.on ? deck.vol * deck.vol : 0;
+  if (!gainN) {
+    try { audio.volume = g; } catch (e) {}
+    // en iPhone el volumen del audio no se deja tocar: entonces el sonido pasa por Web Audio (las dos fuentes permiten CORS)
+    if (Math.abs(audio.volume - g) > .02) {
+      try { const a = ctx(), src = a.createMediaElementSource(audio); gainN = a.createGain(); src.connect(gainN).connect(a.destination); } catch (e) {}
+    }
+  }
+  if (gainN) { audio.volume = 1; try { gainN.gain.setTargetAtTime(g, ac.currentTime, .03); } catch (e) { gainN.gain.value = g; } }
+  if (runout) runout.g.gain.value = .5 * g;
+}
+function applySpd() {
+  const r = RATE[deck.spd];
+  audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = false; // como en el de verdad: más rápido es más agudo
+  audio.defaultPlaybackRate = r; audio.playbackRate = r; spin = r;
+  if (target) motor(true);
+}
+const knob = $("knob"), led = $("led"), lever = $("lever"), autoSw = $("autoSw"), spdBox = $("spd");
+function paintKnob() {
+  const v = deck.on ? deck.vol : 0;
+  knob.style.setProperty("--a", (-135 + 270 * v).toFixed(1) + "deg");
+  knob.setAttribute("aria-valuenow", Math.round(v * 100));
+  knob.setAttribute("aria-valuetext", deck.on ? Math.round(v * 100) + " %" : "Apagado");
+  led.classList.toggle("on", deck.on);
+}
+function paintLever() { lever.setAttribute("aria-pressed", deck.up ? "true" : "false"); }
+function paintSpd() {
+  const i = [33, 45, 78].indexOf(deck.spd); spdBox.style.setProperty("--i", i);
+  spdBox.querySelectorAll("button").forEach(b => { const on = +b.dataset.s === deck.spd; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+}
+// lo que el tocadiscos necesita para sonar: encendido y aguja abajo (si le dan al play, se pone solo)
+function ready() {
+  if (!deck.on) { deck.vol = Math.max(deck.vol, .6); setPower(true, true); }
+  if (deck.up) { deck.up = false; paintLever(); }
+  if (gainN) ctx();
+}
+function setPower(on, quiet) {
+  if (deck.on === on) return;
+  deck.on = on; click(on ? .3 : .22);
+  if (!on) { stopRunout(); if (state === "playing" || state === "starting") { showPaused(); audio.pause(); } motor(false); }
+  else if (deck.up && cur) motor(true);
+  applyVol(); paintKnob();
+  if (!quiet) coachCheck("power");
+}
+function setVol(v) {
+  v = Math.max(0, Math.min(1, v));
+  const was = deck.on ? deck.vol : 0;
+  if (v < .04) { if (deck.on) setPower(false); paintKnob(); return; }
+  deck.vol = v;
+  if (!deck.on) setPower(true); else applyVol();
+  if (Math.floor(was * 10) !== Math.floor(v * 10)) { click(.04); if (navigator.vibrate) navigator.vibrate(4); }
+  paintKnob(); coachCheck("vol");
+}
+// la rueda se gira como una de verdad: arrastrando el dedo alrededor
+let kAng = null, kPos = 0; // kPos: dónde está la rueda de verdad, aunque esté por debajo del clic de encendido
+const angAt = e => { const b = knob.getBoundingClientRect(); return Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) * 180 / Math.PI; };
+knob.addEventListener("pointerdown", e => { kAng = angAt(e); kPos = deck.on ? deck.vol : 0; e.preventDefault(); try { knob.setPointerCapture(e.pointerId); } catch (err) {} });
+knob.addEventListener("pointermove", e => {
+  if (kAng === null) return;
+  const a = angAt(e); let d = a - kAng; if (d > 180) d -= 360; if (d < -180) d += 360; kAng = a;
+  kPos = Math.max(0, Math.min(1, kPos + d / 270)); setVol(kPos);
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => knob.addEventListener(ev, () => { kAng = null; }));
+knob.addEventListener("wheel", e => { e.preventDefault(); setVol((deck.on ? deck.vol : 0) - Math.sign(e.deltaY) * .05); }, { passive: false });
+knob.addEventListener("keydown", e => {
+  const v = deck.on ? deck.vol : 0, k = e.key;
+  const n = k === "ArrowUp" || k === "ArrowRight" ? v + .05 : k === "ArrowDown" || k === "ArrowLeft" ? v - .05 : k === "Home" ? 0 : k === "End" ? 1 : null;
+  if (n === null) return; e.preventDefault(); setVol(n);
+});
+// velocidad
+spdBox.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const s = +b.dataset.s; click(.18);
+  if (s !== deck.spd) {
+    deck.spd = s; applySpd(); paintSpd();
+    if (s !== 33 && state === "playing" && !spdWarned) { spdWarned = true; toast(`Así suena a ${s}: rápido y agudo. Los discos grandes van a <b>33⅓</b>`); }
+  }
+  coachCheck("spd");
+});
+spdBox.addEventListener("keydown", e => {
+  const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0; if (!d) return;
+  e.preventDefault(); const L = [33, 45, 78], b = spdBox.querySelector(`[data-s="${L[(L.indexOf(deck.spd) + d + 3) % 3]}"]`); b.click(); b.focus();
+});
+// auto stop
+autoSw.addEventListener("click", () => {
+  deck.auto = !deck.auto; click(.2); autoSw.setAttribute("aria-checked", deck.auto);
+  if (deck.auto && runout) { stopRunout(); state = "paused"; motor(deck.up && deck.on); }
+  coachCheck("auto");
+});
+// palanca del brazo: subirla levanta la aguja (pausa, el plato sigue girando); bajarla la posa y suena
+function setLever(up) {
+  if (deck.up === up) return;
+  deck.up = up; paintLever();
+  if (up) {
+    stopRunout(); click(.1);
+    if (state === "playing" || state === "starting") { audio.pause(); showPaused(); }
+    motor(deck.on && !!cur);
+  } else {
+    crackle(.35, .04);
+    if (!deck.on) toast("La aguja ya está abajo, pero el tocadiscos está <b>apagado</b>: gira la rueda");
+    else if (!cur) put(UV || list()[mod(Math.round(pos), items.length)]);
+    else if (cur.preview && state !== "playing" && state !== "changing" && state !== "starting") toggle();
+  }
+  coachCheck(up ? "up" : "down");
+}
+lever.addEventListener("click", () => setLever(!deck.up));
+const UV = RECORDS.find(r => /^ultraviolence$/i.test(r.t));
+// sin auto stop, al acabar la cara el plato sigue girando con el crujido del surco final
+function startRunout() {
+  stopRunout();
+  try {
+    const a = ctx(), sr = a.sampleRate, len = 1.8 / RATE[deck.spd], n = Math.floor(sr * len), buf = a.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * .035 + (Math.random() < .0012 ? (Math.random() * 2 - 1) * .45 : 0);
+    for (let i = 0; i < 260; i++) d[Math.floor(sr * .01) + i] += Math.sin(i / 9) * Math.exp(-i / 70) * .8; // el "tac" de cada vuelta
+    const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 1600; bp.Q.value = .5; g.gain.value = .5 * (deck.vol * deck.vol);
+    s.buffer = buf; s.loop = true; s.connect(bp).connect(g).connect(a.destination); s.start();
+    runout = { s, g };
+  } catch (e) {}
+  state = "runout"; setIcon(false); motor(true);
+  const me = runout; setTimeout(() => { if (runout && runout === me) { stopRunout(); state = "paused"; motor(false); } }, 90000); // no gira para siempre
+}
+function stopRunout() {
+  if (!runout) return;
+  try { runout.g.gain.setTargetAtTime(0, ac.currentTime, .04); runout.s.stop(ac.currentTime + .25); } catch (e) {}
+  runout = null;
+}
+
+// ---- práctica guiada: aprende aquí lo mismo que hará con el suyo ----
+const STEPS = [
+  { c: "spd", t: "Está puesto a 45. Tus discos grandes van a <b>33⅓</b>: cámbialo en la velocidad (6).", ok: e => e === "spd" && deck.spd === 33 },
+  { c: "knob", t: "Ahora enciéndelo: gira la rueda (8) hacia la derecha, con el dedo, hasta que se encienda la luz roja.", ok: e => e === "power" && deck.on },
+  { c: "lever", t: "Sube la palanca del brazo (4). En el tuyo, después llevas el brazo con la mano hasta el borde del disco.", ok: e => e === "up" },
+  { c: "lever", t: "Bájala: la aguja cae sola en el surco y empieza a sonar.", ok: e => e === "down" },
+  { c: "knob", t: "Sube un poco el volumen con la misma rueda.", ok: e => e === "vol" && deck.on && deck.vol > .55 },
+  { c: "lever", t: "Para hacer una pausa como en el de verdad: sube otra vez la palanca. El plato sigue girando, la aguja no toca.", ok: e => e === "up" },
+  { c: "auto", t: "Último: el auto stop (5). En ON se para solo al acabar la cara; en OFF sigue girando con su crujidito. Cámbialo para probar.", ok: e => e === "auto" },
+];
+let step = -1, coachT = 0;
+const coach = $("coach");
+function hint(c, ms) {
+  document.querySelectorAll(".m-ctl.hint").forEach(el => el.classList.remove("hint"));
+  const el = c && document.querySelector(`.m-ctl[data-c="${c}"]`);
+  if (el) { el.classList.add("hint"); if (ms) setTimeout(() => el.classList.remove("hint"), ms); }
+}
+function showStep() {
+  const s = STEPS[step];
+  $("coachT").innerHTML = `<small>Paso ${step + 1} de ${STEPS.length}</small><span class="in">${s.t}</span>`;
+  hint(s.c);
+}
+function coachCheck(ev) {
+  if (step < 0 || !STEPS[step].ok(ev)) return;
+  step++;
+  if (step < STEPS.length) return setTimeout(showStep, 350);
+  step = -1; hint(null); coach.classList.add("done");
+  if (!deck.auto) { deck.auto = true; autoSw.setAttribute("aria-checked", "true"); } // se queda como viene de fábrica
+  $("coachT").innerHTML = `<small>Hecho</small><span class="in">Ya sabes usarlo. El de verdad funciona igual, y el primero que suene, que sea Ultraviolence. 🤍</span>`;
+  earn("practica", 3, "por aprender a usar el tocadiscos");
+  clearTimeout(coachT); coachT = setTimeout(endPractice, 9000);
+}
+function startPractice() {
+  clearTimeout(coachT); coach.classList.remove("done"); coach.hidden = false;
+  stopRunout();
+  if (state === "playing" || state === "starting") { showPaused(); audio.pause(); }
+  if (deck.up) { deck.up = false; paintLever(); }
+  deck.spd = 45; applySpd(); paintSpd();
+  deck.vol = .3; if (deck.on) setPower(false, true);
+  if (!deck.auto) { deck.auto = true; autoSw.setAttribute("aria-checked", "true"); }
+  motor(false);
+  step = 0; showStep();
+  $("mandos").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+}
+function endPractice() { step = -1; hint(null); coach.hidden = true; coach.classList.remove("done"); }
+$("practica").addEventListener("click", startPractice);
+$("coachX").addEventListener("click", endPractice);
+
+// ---- la guía ----
+let guiaFocus = null;
+function openGuia() {
+  const box = $("guia"); guiaFocus = document.activeElement;
+  box.hidden = false; void box.offsetWidth; box.classList.add("open");
+  document.body.classList.add("lock", "guia-on"); $("guiaScroll").scrollTop = 0;
+  setTimeout(() => $("guiaClose").focus({ preventScroll: true }), reduce ? 0 : 500);
+  history.pushState({ guia: 1 }, "");
+}
+function closeGuia(fromHistory) {
+  const box = $("guia");
+  if (!box.classList.contains("open")) return;
+  box.classList.remove("open"); document.body.classList.remove("lock", "guia-on");
+  setTimeout(() => { if (!box.classList.contains("open")) box.hidden = true; }, reduce ? 0 : 450);
+  if (guiaFocus) guiaFocus.focus({ preventScroll: true });
+  if (!fromHistory && history.state && history.state.guia) history.back();
+}
+$("guiaBtn").addEventListener("click", openGuia);
+$("guiaClose").addEventListener("click", () => closeGuia());
+addEventListener("popstate", () => closeGuia(true));
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuia(); });
+document.querySelectorAll(".g-try").forEach(b => b.addEventListener("click", () => {
+  closeGuia();
+  setTimeout(() => { $("mandos").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); hint(b.dataset.try, 4200); }, reduce ? 0 : 380);
+}));
+$("guiaPractice").addEventListener("click", () => { closeGuia(); setTimeout(startPractice, reduce ? 0 : 420); });
+applySpd(); paintSpd(); paintKnob(); paintLever();
 
 // ================= Notas ♪ y tienda de discos escondidos =================
 const BANK = "discos-notas-v1";
