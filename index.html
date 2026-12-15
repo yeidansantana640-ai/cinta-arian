@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Discos">
-<link rel="preload" href="denver-cerrado.webp" as="image">
-<link rel="preload" href="denver-tapa.webp" as="image">
-<link rel="preload" href="denver-cuerpo.webp" as="image">
+<link rel="preload" href="denver-cerrado.webp?v=3" as="image">
+<link rel="preload" href="denver-tapa.webp?v=3" as="image">
+<link rel="preload" href="denver-cuerpo.webp?v=3" as="image">
 <link rel="stylesheet" href="fuentes/fuentes.css?v=2">
 <style>
 /*
@@ -117,7 +117,7 @@ body.opened .tabs { opacity: 1; transform: none; }
   background: radial-gradient(46% 42% at 50% 56%, rgba(255,214,150,.22), transparent 72%); opacity: .5; transition: opacity 2s ease; }
 .unit.open .glow { opacity: 1; }
 .unit::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: -3.5%; height: 9%; z-index: 0; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
-.unit img { position: absolute; display: block; width: 100%; user-select: none; -webkit-user-drag: none; filter: sepia(.1) saturate(1.05) brightness(.95); }
+.unit img { position: absolute; display: block; width: 100%; user-select: none; -webkit-user-drag: none; filter: none; } /* el color ya va retocado en las fotos */
 .closed { inset: 0; height: 100%; z-index: 4; transition: opacity .35s ease; }
 .unit.open .closed { opacity: 0; pointer-events: none; }
 .body { left: 0; bottom: 0; height: 36.43%; z-index: 2; opacity: 0; }
@@ -139,7 +139,7 @@ body.opened .tabs { opacity: 1; transform: none; }
 .ring.drag { cursor: grabbing; }
 .panel::after { /* las fundas de los lados se funden con el forro en vez de cortarse (degradado fijo: más barato que una máscara) */
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(90deg, #d8d1c6 0, rgba(216,209,198,0) 11%, rgba(216,209,198,0) 89%, #d8d1c6 100%); }
+  background: linear-gradient(90deg, rgb(216,203,178) 0, rgba(216,203,178,0) 11%, rgba(196,183,158,0) 89%, rgb(196,183,158) 100%); }
 .ring::before { /* repisa: las fundas se apoyan aquí */
   content: ""; position: absolute; left: 4%; right: 4%; top: 69%; height: 8%; pointer-events: none;
   background: radial-gradient(50% 100% at 50% 0, rgba(70,45,25,.32), transparent 70%); }
@@ -654,7 +654,7 @@ button, a { touch-action: manipulation; }
   <section class="unit" id="unit" aria-label="Tocadiscos">
     <div class="glow" aria-hidden="true"></div>
     <div class="lid" id="lid">
-      <img src="denver-tapa.webp" alt="" width="718" height="466">
+      <img src="denver-tapa.webp?v=3" alt="" width="718" height="466">
       <div class="panel">
         <div class="ring" id="ring" role="tabpanel" aria-labelledby="tab0" aria-roledescription="discos en la tapa"></div>
         <button class="arrow prev" id="prev" type="button" aria-label="Disco anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
@@ -664,9 +664,9 @@ button, a { touch-action: manipulation; }
       <div class="shine" aria-hidden="true"></div>
     </div>
     <div class="beam" aria-hidden="true"></div>
-    <img class="refl" src="denver-cuerpo.webp" alt="" aria-hidden="true" width="718" height="267">
-    <img class="body" src="denver-cuerpo.webp" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="718" height="267">
-    <img class="closed" id="closed" src="denver-cerrado.webp" alt="Tu tocadiscos Denver VPL-130 crema, cerrado" width="718" height="733">
+    <img class="refl" src="denver-cuerpo.webp?v=3" alt="" aria-hidden="true" width="718" height="267">
+    <img class="body" src="denver-cuerpo.webp?v=3" alt="Tu tocadiscos Denver VPL-130 crema, abierto" width="718" height="267">
+    <img class="closed" id="closed" src="denver-cerrado.webp?v=3" alt="Tu tocadiscos Denver VPL-130 crema, cerrado" width="718" height="733">
         <div class="plate"><div class="pshadow" id="pshadow"></div><div class="disc" id="disc"><div class="lbl" id="lbl"></div></div><div class="dshine"></div></div>
     <div class="ripple" id="ripple"></div>
     <svg class="pring" viewBox="0 0 718 733" aria-hidden="true">
