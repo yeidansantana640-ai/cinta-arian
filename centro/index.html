@@ -588,7 +588,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 let tf='p';
 const dCell=f=>{if(!f)return'<span class="dot" style="margin:0 19px"></span>';const d=pd(f);return`<div class="date"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('es-ES',{month:'short'}))}</span></div>`};
 const cuando=f=>{if(!f)return'';const n=dias(hoy(),f);return n===0?'Hoy':n===1?'Mañana':n===-1?'Ayer':n<0?'Hace '+(-n)+' días':'En '+n+' días'};
-const esExamen=e=>e.e==='recu'||(e.n!==''&&e.n!=null)||/exam|prueba|recuperaci|test|cuestionario|evaluaci/i.test(e.t||'');
+const esExamen=e=>e.ex===1||e.e==='recu'||(e.n!==''&&e.n!=null)||/exam|prueba|recuperaci|test|cuestionario|evaluaci/i.test(e.t||'');
 function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${(t.asig||t.src)?`<div class="s"${t.asig?' style="color:#007aff"':''}>${esc(t.asig?String(asigDe(t)).replace(/\s*\(1º\)\s*$/,' (1.º)'):t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
@@ -719,7 +719,7 @@ function pintarDomingo(){if(!$('iDom'))return;const d=new Date();const H=hoy();i
 // Moodle a veces manda la misma entrega dos veces (fecha cambiada): dejar solo la más nueva
 function dedupEst(){const m=new Map(),keep=[];for(const e of D.estudios){if(!e||!e.t){keep.push(e);continue}const k=[e.a||'',e.asig||'',String(e.t).trim().toLowerCase()].join('|');const o=m.get(k);if(!o){m.set(k,e);keep.push(e);continue}
   const nw=(e.f||'')>=(o.f||'')?e:o,old=nw===e?o:e;if(old.ok&&!nw.ok)nw.ok=old.ok;if((nw.n===''||nw.n==null)&&old.n!==''&&old.n!=null)nw.n=old.n;if(!nw.e&&old.e)nw.e=old.e;m.set(k,nw);keep[keep.indexOf(o)]=nw}D.estudios=keep}
-function render(){dedupEst();if(typeof avisoFaltas==='function')avisoFaltas();
+function render(){dedupEst();for(const e of D.estudios)if(e&&e.a&&!['EVAGD','Campus','Mano'].includes(e.a)&&!e.asig&&!e.src){e.asig=e.a;e.a='Mano';e.ex=1}if(typeof avisoFaltas==='function')avisoFaltas();
   const H=hoy();
   // Tareas
   const ts=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no').map(e=>({...e,_l:'estudios'}))].filter(t=>tf==='p'?!t.ok:t.ok).sort(byF);
@@ -767,7 +767,17 @@ $('icsIn').onchange=async e=>{let nuevos=0,act=0;
       else{const o={id,c:Date.now(),u:Date.now(),a:src,t:v.t,f:v.f,h:v.h||'',e:/recuperaci/i.test(v.t)?'recu':'',n:'',src};D.estudios.push(o);putItem('estudios',o);nuevos++}}}
   e.target.value='';render();$('icsErr').textContent=`Listo: ${nuevos} nuevos, ${act} actualizados.`};
 
-$('bExam').onclick=()=>abrirForm('estudios',null);
+$('bExam').onclick=nuevoExamen;
+function nuevoExamen(){const A=[...new Set(D.estudios.map(e=>(e.asig||'').trim()).filter(k=>k&&!/^Módulo /.test(k)&&(nCur===1)===/\(1º\)\s*$/.test(k)))].sort((a,b)=>a.localeCompare(b,'es'));const sel=nAsg&&A.includes(nAsg)?nAsg:'';
+  custom('Nuevo examen',`<label for="xA" style="margin-top:0">Asignatura</label><select id="xA">${A.map(k=>`<option ${k===sel?'selected':''}>${esc(k.replace(/\s*\(1º\)\s*$/,''))}</option>`).join('')}<option value="__otra">Otra…</option></select>
+    <input id="xAo" placeholder="Nombre de la asignatura" hidden style="margin-top:8px">
+    <label for="xT">Qué examen</label><input id="xT" placeholder="Ej. Examen UT3" value="Examen ">
+    <div class="grid2"><div><label for="xF">Día</label><input id="xF" type="date" value="${hoy()}"></div><div><label for="xH">Hora (opcional)</label><input id="xH" type="time"></div></div>
+    <label class="chkl" style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="xR" style="width:auto;min-height:0"> Es una recuperación</label>`,()=>{
+    let a=$('xA').value;if(a==='__otra')a=$('xAo').value.trim();else a=A.find(k=>k.replace(/\s*\(1º\)\s*$/,'')===a)||a;
+    const t=$('xT').value.trim(),f=$('xF').value;if(!a)return err('Elige la asignatura.');if(!t)return err('Escribe qué examen es.');if(!f)return err('Pon el día.');
+    const o={id:uid(),c:Date.now(),a:'Mano',src:'',asig:a,t,f,h:$('xH').value||'',e:$('xR').checked?'recu':'',n:'',ex:1};D.estudios.push(o);putItem('estudios',o);$('sForm').classList.remove('on');nVista='p';render();toast('Examen añadido')});
+  const xa=$('xA'),ao=$('xAo');xa.onchange=()=>{ao.hidden=xa.value!=='__otra';if(!ao.hidden)ao.focus()};if(!A.length){xa.value='__otra';ao.hidden=false}}
 // Rutas
 let vista='inicio';
 // Navegar sin crear historial: así deslizar desde el borde no "vuelve atrás"
@@ -1227,7 +1237,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16g';
+const VER='2026-12-16h';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
