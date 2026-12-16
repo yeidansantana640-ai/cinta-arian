@@ -589,7 +589,7 @@ let tf='p';
 const dCell=f=>{if(!f)return'<span class="dot" style="margin:0 19px"></span>';const d=pd(f);return`<div class="date"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('es-ES',{month:'short'}))}</span></div>`};
 const cuando=f=>{if(!f)return'';const n=dias(hoy(),f);return n===0?'Hoy':n===1?'Mañana':n===-1?'Ayer':n<0?'Hace '+(-n)+' días':'En '+n+' días'};
 const esExamen=e=>e.e==='recu'||(e.n!==''&&e.n!=null)||/exam|prueba|recuperaci|test|cuestionario|evaluaci/i.test(e.t||'');
-function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${t.src?`<div class="s">${esc(t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
+function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${(t.asig||t.src)?`<div class="s"${t.asig?' style="color:#007aff"':''}>${esc(t.asig?String(asigDe(t)).replace(/\s*\(1º\)\s*$/,' (1.º)'):t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
 // ---- Exámenes: Pendientes | Hechos, separados por asignatura ----
@@ -1227,7 +1227,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16f';
+const VER='2026-12-16g';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
