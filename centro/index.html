@@ -530,6 +530,8 @@ const fD=s=>pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'
 const num=v=>{v=String(v??'').trim().replace(/\s/g,'').replace('€','');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const cls=n=>Math.abs(n)<.005?'mut':n>0?'up':'down';
+// id igual en todos los aparatos para la misma compra/gasto (así no se duplica al juntar)
+const idFijo=(b,arr)=>{let id=b,i=2;while(arr.some(x=>x.id===id))id=b+'-'+i++;return id};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const ICON={faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
@@ -662,7 +664,7 @@ function pintarGastos(){if(!INV||!$('gQueda'))return;const I=gInfo();$('gQueda')
   const por={};for(const x of I.gm)por[x.cat]=(por[x.cat]||0)+x.eur;
   $('gList').innerHTML=I.gm.length?`<div class="gpor">${Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<span class="pill">${''} ${esc(c)} ${esc(fE(v))}</span>`).join('')}</div>`+[...I.gm].sort((a,b)=>a.f<b.f?1:-1).map(x=>`<div class="row"><span>${''} ${esc(x.cat)} · ${esc(fD(x.f))}</span><b>−${esc(fE(x.eur))} <button type="button" class="sm" data-gdel="${esc(x.id)}" style="min-height:30px;padding:2px 10px;margin-left:6px" aria-label="Borrar gasto">✕</button></b></div>`).join(''):'<div class="empty">Aún no has apuntado gastos este mes.</div>';
   if($('iGas'))$('iGas').textContent=fE(I.queda)}
-function apuntarGasto(eur,cat){if(!(eur>0))return toast('Escribe cuánto has gastado');(INV.gastos||(INV.gastos=[])).push({id:uid(),f:hoy(),eur:+eur.toFixed(2),cat:cat||'Otros'});saveLocal();pintarGastos();resumenDia();toast(`Apuntado: ${fE(eur)} en ${cat}`)}
+function apuntarGasto(eur,cat){if(!(eur>0))return toast('Escribe cuánto has gastado');(INV.gastos||(INV.gastos=[])).push({id:idFijo('g-'+hoy()+'-'+Math.round(eur*100)+'-'+String(cat||'Otros').toLowerCase().replace(/[^a-z0-9]+/g,''),INV.gastos||[]),f:hoy(),eur:+eur.toFixed(2),cat:cat||'Otros'});saveLocal();pintarGastos();resumenDia();toast(`Apuntado: ${fE(eur)} en ${cat}`)}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-gc]');if(c){apuntarGasto(num($('gE').value),c.dataset.gc);$('gE').value='';$('gE').blur();return}
   const d=e.target.closest('[data-gdel]');if(d){const i=INV.gastos.findIndex(x=>x.id===d.dataset.gdel);if(i<0)return;const it=INV.gastos.splice(i,1)[0];tomb(it.id);saveLocal();pintarGastos();undo=()=>{INV.gastos.splice(i,0,it);saveLocal();pintarGastos()};toast('Gasto borrado')}});
 // ---- Búsqueda en toda la app ----
@@ -1055,7 +1057,7 @@ function compraVenta(sym,n,tipo){if(!INV)return;const d=WD[sym],pa=d&&d.p>0?d.p:
     const eur=$('kE').dataset.todo?a.val:num($('kE').value),pr=num($('kP').value),f=$('kF').value,com=tipo==='c'?(num($('kC').value)||0):0;
     if(!(eur>0)||!(pr>0)||!f)return err('Pon el importe, la fecha y el precio.');if(tipo==='c'&&eur<=com)return err('El importe tiene que ser mayor que la comisión.');
     let part=tipo==='c'?(eur-com)/pr:eur/pr;if(tipo==='v')part=Math.min(part,a.part);
-    if(sym!=='VWCE.DE')seguir(sym,n,COL[sym]);(INV.pos||(INV.pos=[])).push({id:uid(),s:sym,n,f,tipo,eur:+eur.toFixed(2),com,pr:+pr.toFixed(4),part,u:Date.now()});
+    if(sym!=='VWCE.DE')seguir(sym,n,COL[sym]);const pid=idFijo('p-'+sym+'-'+f+'-'+tipo+'-'+Math.round(eur*100),INV.pos||[]);(INV.pos||(INV.pos=[])).push({id:pid,s:sym,n,f,tipo,eur:+eur.toFixed(2),com,pr:+pr.toFixed(4),part,u:Date.now()});
     $('sForm').classList.remove('on');saveInv();cargarW();ir('inversiones');vistaD('p');toast(tipo==='c'?n+' añadida a tus inversiones':'Venta guardada')});
   document.querySelectorAll('[data-kq]').forEach(b=>b.onclick=()=>{if(b.dataset.kq==='todo'){$('kE').value=fE(a.val);$('kE').dataset.todo=1}else{$('kE').value=b.dataset.kq;delete $('kE').dataset.todo}});
   $('kE').oninput=()=>delete $('kE').dataset.todo;setTimeout(()=>$('kE').focus(),60)}
@@ -1099,7 +1101,9 @@ $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top
 function mezclar(x){const mg=merging;merging=true;try{return mezclar0(x)}finally{merging=mg}}
 function mezclar0(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(k==='estudios'&&i>=0&&(it.u||0)<=(D[k][i].u||0)){const L=D[k][i];let c=0;if(it.asig&&L.asig!==it.asig){L.asig=it.asig;c=1}if(it.n!==''&&it.n!=null&&(L.n===''||L.n==null)&&L.e!=='no'){L.n=it.n;c=1}if(c){putItem(k,L);n++}}if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
-    if(vacio)INV=x.inv;else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}saveInv();n++}
+    const del=DELs();if(vacio){const keep={pos:INV&&INV.pos,gastos:INV&&INV.gastos,watch:INV&&INV.watch,wOff:INV&&INV.wOff,auto:INV&&INV.auto,paga:INV&&INV.paga};INV={...x.inv};for(const k in keep)if(keep[k])INV[k]=keep[k]}else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!del[m.id]&&!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}
+    const igual=(k,a,b)=>a.id===b.id||(Math.abs((a.eur||0)-(b.eur||0))<.01&&a.f===b.f&&(k==='pos'?a.s===b.s&&a.tipo===b.tipo:a.cat===b.cat));
+    for(const k of['pos','gastos'])for(const m of x.inv[k]||[])if(m&&m.id&&!del[m.id]&&!(INV[k]||(INV[k]=[])).some(y=>igual(k,y,m)))INV[k].push(m);saveInv();n++}
   return n}
 function desdeEnlace(){const h=location.hash;if(!h.startsWith('#d-'))return;try{let b=h.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));if(!INV)INV=structuredClone(SEED);const n=mezclar(x);render();toast(`Datos cargados (${n})`)}catch(e){toast('No se pudieron cargar los datos del enlace')}
@@ -1206,7 +1210,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16b';
+const VER='2026-12-16c';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
