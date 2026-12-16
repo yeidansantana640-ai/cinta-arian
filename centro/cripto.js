@@ -6,11 +6,15 @@ async function cg(id,days,fet){const k=id+'|'+days,c=cache[k];if(c&&Date.now()-c
   const p=(async()=>{const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=ctl&&setTimeout(()=>ctl.abort(),9000);
     try{const r=await fet('https://api.coingecko.com/api/v3/coins/'+id+'/market_chart?vs_currency=eur&days='+days,ctl?{signal:ctl.signal}:{});if(!r.ok)return null;const j=await r.json();
       const b=(j&&j.prices||[]).map(([t,v])=>({t:+t,c:+v})).filter(x=>x.c>0);return b.length?b:null}catch(e){return null}finally{to&&clearTimeout(to)}})();
-  cache[k]={t:Date.now(),p};const v=await p;if(!v)delete cache[k];return v}
+  cache[k]={t:Date.now(),p};let v=await p;if(!v)v=await bn(id,days,fet);if(!v)delete cache[k];else cache[k]={t:Date.now(),p:Promise.resolve(v)};return v}
+// Respaldo: Binance (también deja leer desde el navegador)
+const BN={bitcoin:'BTCEUR',ethereum:'ETHEUR',solana:'SOLEUR',ripple:'XRPEUR'};
+async function bn(id,days,fet){const sym=BN[id];if(!sym)return null;const d=days==='max'?1000:+days;const [iv,lim]=d<=1?['5m',288]:d<=30?['1h',Math.min(1000,d*24)]:['1d',Math.min(1000,d)];
+  try{const r=await fet('https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+iv+'&limit='+lim);if(!r.ok)return null;const j=await r.json();const b=j.map(x=>({t:+x[6],c:+x[4]})).filter(x=>x.c>0);if(b.length){b[b.length-1].t=Math.min(b[b.length-1].t,Date.now())}return b.length?b:null}catch(e){return null}}
 function cada(arr,ms){const out=[];let last=-1e15;for(const x of arr){if(x.t-last>=ms){out.push(x);last=x.t}else out[out.length-1]=x}return out}
 function forma(rows,meta){return{meta,timestamp:rows.map(x=>Math.round(x.t/1000)),indicators:{quote:[{close:rows.map(x=>x.c)}]}}}
 async function criChart(sym,iv,rg,fet){const C=CRI[sym];if(!C)return null;fet=fet||fetch.bind(G);
-  const D=await cg(C.id,1,fet);if(!D)return null;const ult=D[D.length-1],prev=D[0].c;
+  const D=await cg(C.id,1,fet);if(!D)return null;const ult=D[D.length-1],prev=(D.find(x=>x.t>=ult.t-864e5)||D[0]).c;
   const meta={regularMarketPrice:ult.c,regularMarketTime:Math.round(ult.t/1000),chartPreviousClose:prev,previousClose:prev,currency:'EUR',exchangeName:'Cripto',shortName:C.n};
   if(rg==='1d')return forma(cada(D,iv==='15m'?15*60e3:5*60e3),meta);
   const days={'5d':5,'1mo':30,'6mo':180,'1y':365,'2y':730,'5y':1825}[rg]||365;const X=days<=90?await cg(C.id,days,fet):await cg(C.id,days>365?'max':365,fet);if(!X)return null;

@@ -572,7 +572,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 
 <div class="sheet" id="sForm" role="dialog" aria-modal="true" aria-labelledby="fT"><form class="panel" id="fForm"><h2 id="fT"></h2><div id="fBody"></div><div class="err" id="fErr"></div><div class="acts"><button type="button" id="fDel" hidden>Borrar</button><button type="button" id="fX">Cancelar</button><button class="pri">Guardar</button></div></form></div>
 
-<script src="cnbc.js?v=1"></script><script src="cripto.js?v=1"></script>
+<script src="cnbc.js?v=1"></script><script src="cripto.js?v=2"></script>
 <script>
 if(typeof structuredClone!=="function")window.structuredClone=o=>JSON.parse(JSON.stringify(o));
 {
@@ -1417,7 +1417,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16p';
+const VER='2026-12-16q';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
