@@ -388,6 +388,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .fah{display:flex;align-items:center;gap:12px;width:100%;background:none!important;border:0;padding:12px 0!important;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0!important}
 .fah .md{flex:1;min-width:0}.fah b{display:block;font-size:16px;font-weight:600}.fah small{color:var(--mut);font-size:13px}.fn{font-size:20px;font-weight:700;min-width:28px;text-align:right}
 .fah .ch2{width:16px;height:16px;color:#8e8e93;transform:rotate(-90deg);transition:transform .25s}.fa[data-ab] .ch2{transform:none}.fab{display:none;padding:0 0 8px}.fa[data-ab] .fab{display:block}.fab .frow{padding:8px 0}
+.gx h2{margin-bottom:4px}.gx .row{align-items:center}.gx .row:first-of-type{border-top:0}.gx .row b{text-align:right;min-width:0;flex-shrink:1}.gx .row .mut{flex-shrink:0;max-width:55%}
 </style>
 </head>
 <body>
@@ -413,6 +414,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 <section id="v-notas" hidden>
   <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div></div>
   <div class="seg" id="nSeg" role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div>
+  <div class="seg" id="nCur" role="group" aria-label="Curso" style="max-width:360px;margin:10px 0 0"><button type="button" data-cur="2" aria-pressed="true">2.º curso</button><button type="button" data-cur="1" aria-pressed="false">1.º curso</button></div>
   <div class="chips asgc" id="nAsg" role="group" aria-label="Asignatura" style="margin-top:10px"></div>
   <div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
   <div id="lEstudios"></div>
@@ -430,7 +432,14 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 
 <section id="v-inversiones" hidden>
   <div class="eyebrow">Tu dinero</div><h1>Dinero</h1>
-  <div class="seg" id="dSeg" role="group" aria-label="Vista" style="max-width:360px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button></div>
+  <div class="seg" id="dSeg" role="group" aria-label="Vista" style="max-width:440px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button><button data-dv="g" aria-pressed="false">Gastos</button></div>
+  <div id="dGas" hidden>
+  <div class="card gq"><span class="tag">Te quedan para gastar</span><b class="vn" id="gQueda">—</b><div class="bar"><i id="gBar" style="width:0"></i></div><p class="small" id="gTxt" style="margin:8px 0 0"></p></div>
+  <div class="card"><h2>Apuntar un gasto</h2><input id="gE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe del gasto">
+    <div class="chips gcat" id="gCat"></div><p class="small" style="margin:8px 0 0">Escribe cuánto y toca en qué. Listo.</p></div>
+  <div class="card gx" id="gExtra"></div>
+  <div class="card"><div class="ch"><h2>Este mes</h2><button class="sm" id="gAj">Paga y ahorro</button></div><div id="gList"></div></div>
+  </div>
   <div id="dPrin">
   <div class="big" id="total" style="margin-top:12px">— €</div>
   <div class="chg" id="totChg"></div>
@@ -470,13 +479,6 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
   <div class="card fTot" id="fTot"></div>
   <div id="fAsg"></div>
   <p class="small" style="margin:14px 4px 0">Llegan solas desde EVAGD. Injustificada, justificada o retraso, tal como salen allí.</p>
-</section>
-<section id="v-gastos" hidden>
-  <div class="hd"><div><div class="eyebrow">Tu paga de este mes</div><h1>Gastos</h1></div></div>
-  <div class="card gq"><span class="tag">Te quedan para gastar</span><b class="vn" id="gQueda">—</b><div class="bar"><i id="gBar" style="width:0"></i></div><p class="small" id="gTxt" style="margin:8px 0 0"></p></div>
-  <div class="card"><h2>Apuntar un gasto</h2><input id="gE" class="amt" inputmode="decimal" placeholder="0 €" aria-label="Importe del gasto">
-    <div class="chips gcat" id="gCat"></div><p class="small" style="margin:8px 0 0">Escribe cuánto y toca en qué. Listo.</p></div>
-  <div class="card"><div class="ch"><h2>Este mes</h2><button class="sm" id="gAj">Paga y ahorro</button></div><div id="gList"></div></div>
 </section>
 <section id="v-pc" hidden>
   <div class="eyebrow">Tu ordenador y tus datos</div><h1>Mi ordenador</h1><div class="card" id="pcEst"><div class="ch"><h2 style="display:flex;align-items:center;gap:10px"><i id="pcDot" style="width:12px;height:12px;border-radius:50%;background:#8e8e93;display:inline-block"></i><span id="pcTxt">Comprobando…</span></h2><button class="sm" id="pcRe">Volver a mirar</button></div><p class="small" id="pcSub" style="margin:6px 0 0"></p><a class="pri" id="pcGo" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:48px;margin-top:12px;color:#fff">Abrir mis carpetas, fotos y archivos</a></div>
@@ -535,7 +537,7 @@ const idFijo=(b,arr)=>{let id=b,i=2;while(arr.some(x=>x.id===id))id=b+'-'+i++;re
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const ICON={faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
-const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['faltas','Faltas'],['agenda','Agenda'],['inversiones','Dinero'],['gastos','Gastos']];
+const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['faltas','Faltas'],['agenda','Agenda'],['inversiones','Dinero']];
 $('nav').innerHTML=TABS.map(([k,l])=>`<a class="tab" href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
 
 // Listas genéricas
@@ -591,7 +593,8 @@ function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
 // ---- Exámenes: Pendientes | Hechos, separados por asignatura ----
-let nVista='p',nAsg=localStorage.getItem('nAsg')||'';
+let nVista='p',nAsg=localStorage.getItem('nAsg')||'',nCur=+localStorage.getItem('nCur')||2;
+const cursoDe=e=>/\(1º\)\s*$/.test(asigDe0(e))?1:2;
 const trim=f=>{if(!f)return 0;const m=+f.slice(5,7);return m>=9?1:m<=3?2:m<=6?3:0};
 const asigNom=()=>{try{return JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){return{}}};
 const asigDe=e=>{const a=(e.asig||'').trim();return a?(asigNom()[a]||a):'';}
@@ -600,8 +603,8 @@ const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
 function examRow(e,conA){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
   return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([conA?asigDe0(e):'',e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
-function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
-  $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc(k||'Todas')}</button>`).join('');
+function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
+  $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc((k||'Todas').replace(/\s*\(1º\)\s*$/,''))}</button>`).join('');document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
   let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
   const pend=es.filter(e=>!hecho(e)),hech=es.filter(hecho);
   document.querySelectorAll('[data-nv]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.nv===nVista);b.textContent=(b.dataset.nv==='p'?'Pendientes':'Hechos')+' · '+(b.dataset.nv==='p'?pend.length:hech.length)});
@@ -615,6 +618,7 @@ function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),
     :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nAsg?' en esta asignatura':'')+'.':'Aún no has puesto ninguna nota'+(nAsg?' en esta asignatura':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
   const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
+document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
 $('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));localStorage.setItem('asigNomU',Date.now());saveLocal();$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
   const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
@@ -659,7 +663,16 @@ const GCAT=[['Comida',''],['Ocio',''],['Ropa',''],['Transporte',''],['Regalos','
 const mesK=f=>(f||hoy()).slice(0,7);
 function gInfo(){const g=INV.gastos||[],P=INV.paga||{mes:80,ahorro:40,ap:40},m=mesK();const gm=g.filter(x=>mesK(x.f)===m);const gast=gm.reduce((a,x)=>a+x.eur,0);
   const libre=P.mes-P.ap;return{gm,gast,P,libre,queda:libre-gast}}
-function pintarGastos(){if(!INV||!$('gQueda'))return;const I=gInfo();$('gQueda').textContent=fE(I.queda);$('gQueda').className='vn '+(I.queda<0?'down':'');
+
+function pintarGExtra(I){if(!$('gExtra'))return;const d=new Date(),fin=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),quedanD=fin-d.getDate()+1;
+  const pm=new Date(d.getFullYear(),d.getMonth()-1,15),mk=pm.getFullYear()+'-'+pad(pm.getMonth()+1),gPas=(INV.gastos||[]).filter(x=>(x.f||'').slice(0,7)===mk).reduce((a,x)=>a+x.eur,0);
+  const por={};for(const x of I.gm)por[x.cat]=(por[x.cat]||0)+x.eur;const top=Object.entries(por).sort((a,b)=>b[1]-a[1])[0];
+  const A=INV.auto;let prox='';if(A&&A.on){const t=hoy();let [y,m]=(A.desde||'2027-01').split('-').map(Number);for(let k=0;k<60;k++){const f=y+'-'+pad(m)+'-'+pad(Math.min(A.dia,28));if(f>=t){prox=f;break}if(++m>12){m=1;y++}}}
+  const fila=(l,v)=>`<div class="row"><span class="mut">${l}</span><b>${v}</b></div>`;
+  $('gExtra').innerHTML='<h2>Resumen</h2>'+fila('Puedes gastar al día',I.queda>0?fE(I.queda/quedanD):'0 €')+fila('Días que quedan del mes',quedanD)
+    +(gPas>0?fila('El mes pasado gastaste',fE(gPas)+(I.gast>gPas?' · ya vas por encima':'')):'')+(top?fila('En lo que más gastas',esc(top[0])):'')
+    +(prox?fila('Próximo aporte automático',`${pd(prox).toLocaleDateString('es-ES',{day:'numeric',month:'long'})} · ${fE((A.vwce||0)+(A.cuenta||0),0)}`):'')}
+function pintarGastos(){if(!INV||!$('gQueda'))return;const I=gInfo();pintarGExtra(I);$('gQueda').textContent=fE(I.queda);$('gQueda').className='vn '+(I.queda<0?'down':'');
   $('gBar').style.width=Math.min(100,Math.max(0,I.gast/Math.max(1,I.libre)*100))+'%';$('gBar').style.background=I.queda<0?'var(--down)':I.queda<I.libre*.25?'#ff9500':'var(--acc)';
   $('gTxt').textContent=`Paga ${fE(I.P.mes,0)} − ${fE(I.P.ap,0)} que inviertes y ahorras = ${fE(I.libre,0)} para gastar. Llevas ${fE(I.gast)}.`+(I.queda<0?' Te has pasado este mes.':'');
   $('gCat').innerHTML=GCAT.map(([c,e])=>`<button type="button" data-gc="${c}">${e} ${c}</button>`).join('');
@@ -784,10 +797,10 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${it('inversiones:p','Dinero',EURO)}${it('gastos','Gastos',ICON.gastos)}
+   ${it('inversiones:p','Dinero',EURO)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
-function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':$('dGas')&&!$('dGas').hidden?'g':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 function drw(on){$('drw').classList.toggle('on',on);$('drwB').classList.toggle('on',on);$('drw').setAttribute('aria-hidden',!on);$('mBtn').setAttribute('aria-expanded',on);$('drw').style.transform='';$('drwB').style.background='';if(on){pintarDrw();setTimeout(()=>{const f=$('drw').querySelector('[aria-current]')||$('drwX');f&&f.focus({preventScroll:true})},50)}}
 $('mBtn').onclick=()=>{if(innerWidth>=960){const off=document.body.classList.toggle('sbOff');localStorage.setItem('sbOff',off?1:'');$('mBtn').setAttribute('aria-expanded',!off);setTimeout(()=>{draw();dibujarHoy();dibujarInv();dibujarCta()},320)}else drw(true)};if(localStorage.getItem('sbOff'))document.body.classList.add('sbOff');$('drwB').onclick=()=>drw(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drw').classList.contains('on'))drw(false)});
@@ -806,10 +819,10 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
     $('drw').classList.add('drag');$('drwB').classList.add('drag');$('drw').style.transform=`translateX(${pos}px)`;$('drwB').style.background=`rgba(0,0,0,${(.22*(1+pos/w)).toFixed(3)})`},{passive:true});
   document.addEventListener('touchend',()=>{if(x0==null)return;$('drw').classList.remove('drag');$('drwB').classList.remove('drag');delete $('drw').dataset.pint;
     if(modo==='abrir'){dx>60?drw(true):drw(false)}else if(modo==='cerrar'){dx<-60?drw(false):(Math.abs(dx)>4&&drw(true))}x0=null},{passive:true});})();
-function ruta(){const h=location.hash.slice(1);vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
+function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceState(null,'','#inversiones');h='inversiones';setTimeout(()=>vistaD('g'),0)}vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='gastos')pintarGastos();if(vista==='faltas')pintarFaltas();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -1077,7 +1090,7 @@ $('bAjustes').onclick=()=>{if(!INV)return;const M=INV.metas,c=INV.cuenta;custom(
   const t=num($('jT').value),r=num($('jR').value),m=num($('jM').value),b=$('jB').value.trim()?num($('jB').value):0,a=num($('jA').value);if(![t,r,m,b,a].every(isFinite)||m<=0)return err('Revisa los números.');
   INV._su=Date.now();c.tae=t;c.ret=r;Object.assign(M,{meta:m,boda:b,bodaF:$('jBF').value,mensual:a});INV.auto=Object.assign(INV.auto||{desde:'2027-01'},{on:$('jAu').checked,dia:Math.max(1,Math.min(28,parseInt($('jAd').value)||10)),vwce:a,cuenta:num($('jAc').value)||0});$('sForm').classList.remove('on');saveInv()})};
 
-$('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{if(v==='r'){pintarW();dibujarHoy()}else{dibujarInv();dibujarCta();draw()}})}
+$('qAdd').onclick=abrirMov;function vistaD(v){$('dPrin').hidden=v!=='p';$('dRep').hidden=v!=='r';$('dGas').hidden=v!=='g';if(v==='g')pintarGastos();document.querySelectorAll('[data-dv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dv===v));marcarDrw();window.scrollTo(0,0);requestAnimationFrame(()=>{if(v==='g')return;if(v==='r'){pintarW();dibujarHoy()}else{dibujarInv();dibujarCta();draw()}})}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>vistaD(b.dataset.dv));$('qRep').onclick=()=>vistaD('r');$('vCard').addEventListener('click',e=>{if(!e.target.closest('button'))detalle('VWCE.DE')});$('qPrecio').onclick=()=>$('bPrecio').click();$('qAj').onclick=()=>$('bAjustes').click();
 // ===== Mi PC =====
 async function pcEstado(){if(!$('pcDot'))return;const u=PC&&PC.url&&/^https:\/\//.test(PC.url)?PC.url:'';
@@ -1214,7 +1227,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16e';
+const VER='2026-12-16f';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
