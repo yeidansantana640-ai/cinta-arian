@@ -271,81 +271,75 @@ body.opened .now { opacity: 1; transform: none; }
 .tracks button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(156,111,44,.45); background: rgba(255,255,255,.4); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); transition: background-color .2s, color .2s, transform .15s var(--out); }
 .tracks button:active { transform: scale(.97); }
 .tracks button[aria-pressed="true"] { background: var(--ink); color: var(--brass2); border-color: var(--ink); }
-/* ---------- Los mandos: los del VPL-130 de verdad, para aprender aquí antes que en el suyo ---------- */
-.mandos { margin-top: 28px; opacity: 0; transform: translateY(10px); transition: opacity .8s ease .35s, transform .9s var(--out) .35s; }
-body.opened .mandos { opacity: 1; transform: none; }
-.m-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.m-head .kick { margin: 0; }
-.m-guide { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font: 700 13px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
+/* ---------- Los mandos, en el propio tocadiscos: encima de los de la foto, y se mueven como los de verdad ---------- */
+.unit { container-type: inline-size; }
+.ctls { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s ease .25s; }
+.unit.open .ctls { opacity: 1; }
+.unit.open .ctls .m-ctl { pointer-events: auto; }
+.m-ctl { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.m-ctl::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } /* dedo cómodo aunque el mando sea pequeño */
+.m-ctl:focus-visible::after, .m-ctl.hint::after { content: ""; position: absolute; inset: -1.2cqw; border-radius: 1.6cqw; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(246,220,160,.9); }
+.m-ctl.hint::after { animation: hint 1.6s ease-in-out infinite; }
+@keyframes hint { 50% { box-shadow: 0 0 0 1.5px rgba(246,220,160,.3), 0 0 14px 3px rgba(214,169,92,.6); } }
+.g-sec .n, .g-part > .n { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(214,169,92,.7); color: var(--brass2); font: 700 9px var(--f-m); letter-spacing: 0; }
+
+/* 8 · rueda: encima de la de la foto; la raya blanca da la vuelta al cilindro y el moleteado corre */
+.knob { --tx: 0%; --to: 1; --k: 0px; left: 86.75%; top: 70.55%; width: 6.05%; height: 4.5%; touch-action: none; cursor: grab; }
+.kn-side { position: absolute; inset: 0 3%; border-radius: 12% / 20%; overflow: hidden; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.075) 0 1px, transparent 1px 4px) var(--k) 0 / 4px 100% repeat-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+.kn-tick { position: absolute; left: 50%; top: 14%; width: max(2px, .32cqw); height: 62%; margin-left: max(-1px, -.16cqw); border-radius: 2px; pointer-events: none;
+  background: #f5ede0; box-shadow: 0 0 4px rgba(255,250,240,.7); transform: translateX(var(--tx)) scaleX(var(--ts, 1)); opacity: var(--to); transition: transform .14s var(--out), opacity .14s; }
+.knob:active { cursor: grabbing; }
+.led { position: absolute; left: 85.05%; top: 75.35%; width: 1cqw; height: 1cqw; min-width: 4px; min-height: 4px; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  background: #3a1a16; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); transition: background-color .25s, box-shadow .25s; }
+.led.on { background: #ff5a44; box-shadow: 0 0 1cqw .2cqw rgba(255,90,68,.9), 0 0 2.6cqw rgba(255,90,68,.5); }
+
+/* 6 · velocidad: corredera pequeña en la chapa negra */
+.spd { --i: 0; left: 62.6%; top: 74.85%; width: 7.4%; height: 1.5cqw; border-radius: 1cqw; background: #050505; box-shadow: inset 0 .25cqw .4cqw rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); }
+.spd-th { position: absolute; top: -.25cqw; bottom: -.25cqw; left: 0; width: 33.4%; border-radius: .45cqw; pointer-events: none; transform: translateX(calc(var(--i) * 100%)); transition: transform .34s var(--spring);
+  background: linear-gradient(180deg, #cfcac3, #6f6a64 55%, #4a4743); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 .3cqw .5cqw rgba(0,0,0,.8); }
+.spd button { position: absolute; top: 0; bottom: 0; width: 33.4%; border: 0; padding: 0; background: none; font-size: 0; color: transparent; cursor: pointer; }
+.spd button:nth-of-type(2) { left: 33.3%; } .spd button:nth-of-type(3) { left: 66.6%; }
+.mk { position: absolute; left: 0; right: 0; top: calc(100% + .45cqw); display: flex; justify-content: space-between; pointer-events: none; font: 700 1.15cqw/1 var(--f-m); letter-spacing: 0; color: rgba(233,223,207,.42); }
+.mk i { font-style: normal; transition: color .25s; }
+.spd[data-s="33"] .mk i:nth-child(1), .spd[data-s="45"] .mk i:nth-child(2), .spd[data-s="78"] .mk i:nth-child(3), .sw[aria-checked="false"] .mk i:first-child, .sw[aria-checked="true"] .mk i:last-child { color: #f3e9d9; }
+
+/* 5 · auto stop: interruptor al lado */
+.sw { left: 72.1%; top: 74.85%; width: 4.6%; height: 1.5cqw; border-radius: 1cqw; background: #050505; box-shadow: inset 0 .25cqw .4cqw rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); }
+.sw-k { position: absolute; top: -.25cqw; bottom: -.25cqw; left: 0; width: 50%; border-radius: .45cqw; pointer-events: none; transition: transform .3s var(--spring);
+  background: linear-gradient(180deg, #cfcac3, #6f6a64 55%, #4a4743); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 .3cqw .5cqw rgba(0,0,0,.8); }
+.sw[aria-checked="true"] .sw-k { transform: translateX(100%); }
+
+/* 4 · palanca y brazo: la cápsula de la foto se levanta de verdad y vuelve a posarse */
+.lever { left: 73.6%; top: 65.4%; width: 9.6%; height: 10.4%; }
+.arm-hole, .arm-pc, .arm-sh { position: absolute; left: 0; bottom: 0; width: 100%; height: 36.43%; pointer-events: none; }
+.arm-hole { background: linear-gradient(180deg, #18181a, #0a0a0b 70%); clip-path: var(--arm); }
+.arm-pc { display: block; clip-path: var(--arm); transform-origin: 80% 12%; transition: transform .55s var(--spring); }
+.arm-sh { opacity: 0; transition: opacity .4s ease; background: radial-gradient(4.5% 3% at 77.5% 30.5%, rgba(0,0,0,.75), transparent); }
+.ctls { --arm: polygon(75.00% 11.61%, 76.60% 9.74%, 79.39% 10.67%, 81.89% 12.55%, 83.08% 16.48%, 82.80% 18.91%, 80.78% 21.16%, 79.53% 25.28%, 79.18% 28.28%, 77.30% 31.09%, 76.25% 32.02%, 75.28% 29.96%, 74.86% 22.85%, 74.72% 15.36%); }
+.unit.up .arm-pc { transform: translateY(-2.6cqw) rotate(-3.5deg); }
+.unit.up .arm-sh { opacity: 1; }
+
+/* la etiqueta que dice qué has tocado */
+.tt-tag { position: absolute; z-index: 9; left: 0; top: 0; margin: 0; padding: 6px 11px; white-space: nowrap; pointer-events: none; border-radius: 999px;
+  font: 700 12px/1 var(--f-b); color: var(--ink); background: linear-gradient(180deg, #fff6e6, #ecdcc0); box-shadow: 0 8px 18px -8px rgba(0,0,0,.9), inset 0 0 0 1px rgba(214,169,92,.55);
+  opacity: 0; transform: translate(-50%, -100%) translateY(4px) scale(.94); transition: opacity .2s ease, transform .25s var(--out); }
+.tt-tag.show { opacity: 1; transform: translate(-50%, -100%); }
+
+/* debajo del tocadiscos: la guía y la práctica */
+.u-tools { margin-top: 26px; opacity: 0; transition: opacity .8s ease .5s; }
+body.opened .u-tools { opacity: 1; }
+.u-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.m-guide { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px 0 11px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font: 700 13px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
 .m-guide svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-guide .mini-v { width: 24px; height: 24px; }
 .m-guide:active { transform: scale(.96); }
 @media (hover: hover) { .m-guide:hover { background: rgba(255,240,210,.12); } }
-.m-plate { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; padding: 18px 10px 14px; border-radius: 18px;
-  background: radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(180deg, #1b1715, #100d0c);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.04), 0 24px 40px -24px rgba(0,0,0,.95), 0 0 0 1px rgba(214,169,92,.16); }
-.m-plate::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .5;
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px); }
-.m-ctl { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; min-height: 122px; padding: 6px 4px; border-radius: 14px; transition: background-color .3s; }
-.m-lb { margin: 0; min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; font: 10px/1.2 var(--f-m); letter-spacing: .14em; text-transform: uppercase; color: #e9dfcf; text-align: center; }
-.m-lb b, .g-sec .n, .g-part > .n { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(214,169,92,.7); color: var(--brass2); font: 700 9px var(--f-m); letter-spacing: 0; }
-/* el mando que toca ahora (práctica o "probarlo aquí") */
-.m-ctl.hint { background: rgba(214,169,92,.09); }
-.m-ctl.hint::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(246,220,160,.75); animation: hint 1.6s ease-in-out infinite; }
-@keyframes hint { 50% { box-shadow: 0 0 0 1.5px rgba(246,220,160,.2), 0 0 22px rgba(214,169,92,.35); } }
-
-/* 8 · rueda */
-.knob { --a: 81deg; position: relative; width: 78px; height: 78px; border-radius: 50%; cursor: grab; touch-action: none; outline: none;
-  background: repeating-conic-gradient(from 0deg, #3a3330 0 3deg, #171312 3deg 6deg); box-shadow: 0 10px 18px -6px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); }
-.knob::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; /* la escala impresa */
-  background: conic-gradient(from -135deg, rgba(233,223,207,.55) 0 1.5deg, transparent 1.5deg 27deg, rgba(233,223,207,.55) 27deg 28.5deg, transparent 28.5deg 54deg, rgba(233,223,207,.55) 54deg 55.5deg, transparent 55.5deg 81deg, rgba(233,223,207,.55) 81deg 82.5deg, transparent 82.5deg 108deg, rgba(233,223,207,.55) 108deg 109.5deg, transparent 109.5deg 135deg, rgba(233,223,207,.55) 135deg 136.5deg, transparent 136.5deg 162deg, rgba(233,223,207,.55) 162deg 163.5deg, transparent 163.5deg 189deg, rgba(233,223,207,.55) 189deg 190.5deg, transparent 190.5deg 216deg, rgba(233,223,207,.55) 216deg 217.5deg, transparent 217.5deg 243deg, rgba(233,223,207,.55) 243deg 244.5deg, transparent 244.5deg 268.5deg, rgba(246,220,160,.9) 268.5deg 270deg, transparent 270deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); }
-.kn-cap { position: absolute; inset: 9px; border-radius: 50%; transform: rotate(var(--a)); transition: transform .12s var(--out);
-  background: radial-gradient(circle at 38% 30%, #4a423e, #1d1817 55%, #0e0b0a); box-shadow: inset 0 1px 1px rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.8); }
-.kn-cap i { position: absolute; left: 50%; top: 5px; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 2px; background: #f1e7d6; box-shadow: 0 0 6px rgba(246,220,160,.6); }
-.knob:active { cursor: grabbing; }
-.knob:focus-visible { box-shadow: 0 0 0 3px rgba(246,220,160,.8), 0 10px 18px -6px rgba(0,0,0,.9); }
-.led { position: absolute; top: 10px; right: 18%; width: 7px; height: 7px; border-radius: 50%; background: #3a1a16; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); transition: background-color .25s, box-shadow .25s; }
-.led.on { background: #ff5a44; box-shadow: 0 0 8px 1px rgba(255,90,68,.85), 0 0 18px rgba(255,90,68,.45); }
-
-/* 6 · velocidad */
-.spd { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 148px; height: 44px; padding: 4px; border-radius: 12px;
-  background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); margin-bottom: 17px; }
-.spd-th { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; transform: translateX(calc(var(--i) * 100%)); transition: transform .32s var(--spring);
-  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 6px rgba(0,0,0,.7); }
-.spd button { position: relative; z-index: 1; border: 0; background: none; cursor: pointer; font: 700 13px var(--f-m); color: #9a8e82; border-radius: 9px; transition: color .25s; }
-.spd button[aria-checked="true"] { color: #1a1412; }
-.spd button:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 1px; }
-
-/* 5 · auto stop */
-.sw { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 17px; border: 0; background: none; cursor: pointer; padding: 0 4px; }
-.sw-t { font: 700 10px var(--f-m); letter-spacing: .12em; color: #6f655c; transition: color .25s; }
-.sw[aria-checked="false"] .sw-t:first-child, .sw[aria-checked="true"] .sw-t:last-child { color: #f1e7d6; }
-.sw-tr { position: relative; width: 52px; height: 26px; border-radius: 999px; background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); }
-.sw-k { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; transition: transform .3s var(--spring);
-  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 4px rgba(0,0,0,.7); }
-.sw[aria-checked="true"] .sw-k { transform: translateX(26px); }
-.sw:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 8px; }
-
-/* 4 · palanca del brazo */
-.lever { position: relative; width: 120px; height: 64px; border: 0; background: none; cursor: pointer; padding: 0; }
-.lv-slot { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 6px; background: #0b0908; box-shadow: inset 0 2px 4px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.06); }
-.lv-arm { position: absolute; left: 50%; top: 32px; width: 46px; height: 12px; margin-left: -6px; transform-origin: 6px 50%; transform: rotate(14deg); transition: transform .45s var(--spring); }
-.lv-arm::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e9e2d8, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.8); }
-.lv-arm i { position: absolute; left: 8px; top: 3px; right: 0; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #e6dfd5, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
-.lever[aria-pressed="true"] .lv-arm { transform: translateY(-18px) rotate(-14deg); }
-.lv-t { position: absolute; right: 64%; font: 700 9px var(--f-m); letter-spacing: .1em; color: #6f655c; transition: color .25s; }
-.lv-up { top: 6px; } .lv-dn { bottom: 6px; }
-.lever[aria-pressed="true"] .lv-up, .lever[aria-pressed="false"] .lv-dn { color: #f1e7d6; }
-.lever:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 10px; }
-.m-ctl:active .lv-arm::before, .m-ctl:active .sw-k { filter: brightness(1.1); }
+.u-tip { margin: 10px 0 0; text-align: center; font: italic 400 14px/1.4 var(--f-d); color: #b9ab98; }
 
 /* práctica */
-.m-practice { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin-top: 12px; border-radius: 14px; cursor: pointer;
-  border: 1px solid rgba(214,169,92,.45); background: linear-gradient(180deg, rgba(255,240,210,.07), rgba(255,240,210,.02)); color: var(--paper); font: 700 15px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
-.m-practice .mini-v { width: 28px; height: 28px; }
-.m-practice:active { transform: scale(.98); }
-@media (hover: hover) { .m-practice:hover { background: rgba(255,240,210,.1); } }
-.coach { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 13px 10px 13px 16px; border-radius: 14px; color: var(--ink);
+.coach { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; padding: 13px 10px 13px 16px; border-radius: 14px; color: var(--ink);
   background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 50%), #efe5d3; box-shadow: 0 14px 30px -18px rgba(0,0,0,.9), inset 0 0 0 1px rgba(214,169,92,.4); }
 .coach[hidden] { display: none; }
 .coach p { flex: 1; margin: 0; font: 400 16px/1.45 var(--f-b); }
@@ -397,7 +391,7 @@ body.guia-on .polvo { opacity: 0; transition: opacity .3s; } /* el polvo dorado 
 .g-sig { margin: 14px 0 0; font: 400 38px/1 "Pinyon Script", var(--f-d); color: #3d2a1e; }
 .g-go { margin-top: 22px; }
 @media (min-width: 640px) { .g-part p, .g-list li, .g-steps li { font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { .spd-th, .sw-k, .lv-arm, .kn-cap { transition: none; } .m-ctl.hint::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spd-th, .sw-k, .arm-pc, .kn-tick { transition: none; } .m-ctl.hint::after { animation: none; } }
 /* ---------- El disco entero: su propia pantalla ---------- */
 .alb-btn { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font-weight: 700; font-size: 14px; transition: background-color .2s, transform .16s var(--out); }
@@ -805,9 +799,35 @@ button, a { touch-action: manipulation; }
     </svg>
     <svg style="display:none" aria-hidden="true"><g id="arm"></g></svg>
     <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+    <div class="ctls" id="ctls">
+      <span class="arm-hole" aria-hidden="true"></span>
+      <span class="arm-sh" aria-hidden="true"></span>
+      <img class="arm-pc" src="denver-cuerpo.webp?v=3" alt="" aria-hidden="true" width="718" height="267">
+      <button class="lever m-ctl" id="lever" data-c="lever" type="button" aria-pressed="false" aria-label="Palanca del brazo: subir o bajar la aguja"></button>
+      <div class="spd m-ctl" id="spd" data-c="spd" data-s="33" role="radiogroup" aria-label="Velocidad">
+        <span class="spd-th" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-s="33">33⅓</button>
+        <button type="button" role="radio" aria-checked="false" data-s="45" tabindex="-1">45</button>
+        <button type="button" role="radio" aria-checked="false" data-s="78" tabindex="-1">78</button>
+        <span class="mk" aria-hidden="true"><i>33</i><i>45</i><i>78</i></span>
+      </div>
+      <button class="sw m-ctl" id="autoSw" data-c="auto" type="button" role="switch" aria-checked="true" aria-label="Auto stop"><span class="sw-k"></span><span class="mk" aria-hidden="true"><i>OFF</i><i>ON</i></span></button>
+      <span class="led on" id="led" aria-hidden="true"></span>
+      <div class="knob m-ctl" id="knob" data-c="knob" role="slider" tabindex="0" aria-label="Encendido y volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 %"><span class="kn-side"></span><span class="kn-tick"></span></div>
+      <p class="tt-tag" id="ttTag" aria-hidden="true"></p>
+    </div>
     <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
     <button class="btn-gold open-btn" id="openBtn">Ábrelo</button>
   </section>
+
+  <div class="u-tools" id="uTools">
+    <div class="coach" id="coach" hidden><p id="coachT" aria-live="polite"></p><button type="button" id="coachX" aria-label="Dejar de practicar">✕</button></div>
+    <div class="u-row">
+      <button class="m-guide" id="guiaBtn" type="button" aria-haspopup="dialog" aria-controls="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.5A3.5 3.5 0 0 1 5 16"/><path d="M9 9h5M9 12.5h5"/></svg>Cómo se usa</button>
+      <button class="m-guide" id="practica" type="button"><span class="mini-v" aria-hidden="true"></span>Practicar conmigo</button>
+    </div>
+    <p class="u-tip">Los mandos están en el tocadiscos: la rueda, el brazo y los dos interruptores pequeños. Tócalos.</p>
+  </div>
 
   </div>
   <div class="side">
@@ -821,38 +841,6 @@ button, a { touch-action: manipulation; }
     <button class="alb-btn" id="albBtn" type="button" aria-haspopup="dialog" aria-controls="album" hidden><span class="mini-v" aria-hidden="true"></span>Álbum</button>
   </section>
 
-  <section class="mandos" id="mandos" aria-label="Los mandos del tocadiscos">
-    <div class="m-head">
-      <p class="kick"><span class="foil">Los mandos, como en el tuyo</span></p>
-      <button class="m-guide" id="guiaBtn" type="button" aria-haspopup="dialog" aria-controls="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.5A3.5 3.5 0 0 1 5 16"/><path d="M9 9h5M9 12.5h5"/></svg>Cómo se usa</button>
-    </div>
-    <div class="coach" id="coach" hidden><p id="coachT" aria-live="polite"></p><button type="button" id="coachX" aria-label="Dejar de practicar">✕</button></div>
-    <div class="m-plate">
-      <div class="m-ctl" data-c="knob">
-        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Encendido y volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 %"><span class="kn-cap"><i></i></span></div>
-        <span class="led on" id="led" aria-hidden="true"></span>
-        <p class="m-lb"><b>8</b>Encendido y volumen</p>
-      </div>
-      <div class="m-ctl" data-c="spd">
-        <div class="spd" id="spd" role="radiogroup" aria-label="Velocidad">
-          <span class="spd-th" aria-hidden="true"></span>
-          <button type="button" role="radio" aria-checked="true" data-s="33">33⅓</button>
-          <button type="button" role="radio" aria-checked="false" data-s="45" tabindex="-1">45</button>
-          <button type="button" role="radio" aria-checked="false" data-s="78" tabindex="-1">78</button>
-        </div>
-        <p class="m-lb"><b>6</b>Velocidad</p>
-      </div>
-      <div class="m-ctl" data-c="auto">
-        <button class="sw" id="autoSw" type="button" role="switch" aria-checked="true" aria-label="Auto stop"><span class="sw-t">OFF</span><span class="sw-tr"><span class="sw-k"></span></span><span class="sw-t">ON</span></button>
-        <p class="m-lb"><b>5</b>Auto stop</p>
-      </div>
-      <div class="m-ctl" data-c="lever">
-        <button class="lever" id="lever" type="button" aria-pressed="false" aria-label="Palanca del brazo: subir o bajar la aguja"><span class="lv-slot"></span><span class="lv-arm"><i></i></span><span class="lv-t lv-up">ARRIBA</span><span class="lv-t lv-dn">ABAJO</span></button>
-        <p class="m-lb"><b>4</b>Palanca del brazo</p>
-      </div>
-    </div>
-    <button class="m-practice" id="practica" type="button"><span class="mini-v" aria-hidden="true"></span>Practicar conmigo, paso a paso</button>
-  </section>
 
   <div class="orn" aria-hidden="true"><i></i><span></span><i></i></div>
   <div class="env" id="env">
@@ -1680,7 +1668,7 @@ audio.addEventListener("error", async () => {
 
 // ================= Los mandos (los mismos que su Denver VPL-130) =================
 const RATE = { 33: 1, 45: 1.35, 78: 2.34 };
-let gainN = null, runout = null, spdWarned = false;
+let gainN = null, runout = null, spdWarned = false, spdDir = 1;
 function applyVol() {
   const g = deck.on ? deck.vol * deck.vol : 0;
   if (!gainN) {
@@ -1700,16 +1688,29 @@ function applySpd() {
   if (target) motor(true);
 }
 const knob = $("knob"), led = $("led"), lever = $("lever"), autoSw = $("autoSw"), spdBox = $("spd");
+const unitEl = $("unit"), ttTag = $("ttTag");
+let tagT = 0;
+function tag(el, txt) { // la etiqueta encima del mando que acabas de tocar
+  ttTag.textContent = txt;
+  const u = unitEl.getBoundingClientRect(), b = el.getBoundingClientRect(), w = ttTag.offsetWidth / 2 + 6;
+  ttTag.style.left = Math.max(w, Math.min(u.width - w, b.left - u.left + b.width / 2)) + "px";
+  ttTag.style.top = (b.top - u.top - 10) + "px";
+  ttTag.classList.add("show"); clearTimeout(tagT); tagT = setTimeout(() => ttTag.classList.remove("show"), 1500);
+}
 function paintKnob() {
-  const v = deck.on ? deck.vol : 0;
-  knob.style.setProperty("--a", (-135 + 270 * v).toFixed(1) + "deg");
+  const v = deck.on ? deck.vol : 0, a = (-135 + 270 * v) * Math.PI / 180;
+  // la raya blanca va dando la vuelta al cilindro; por detrás no se ve
+  knob.style.setProperty("--tx", (Math.sin(a) * (knob.offsetWidth || 30) * .4).toFixed(1) + "px");
+  knob.style.setProperty("--ts", Math.max(.25, Math.cos(a)).toFixed(2));
+  knob.style.setProperty("--to", Math.max(0, Math.min(1, Math.cos(a) * 1.4 + .3)).toFixed(2));
+  knob.style.setProperty("--k", (v * 120).toFixed(1) + "px");
   knob.setAttribute("aria-valuenow", Math.round(v * 100));
   knob.setAttribute("aria-valuetext", deck.on ? Math.round(v * 100) + " %" : "Apagado");
   led.classList.toggle("on", deck.on);
 }
-function paintLever() { lever.setAttribute("aria-pressed", deck.up ? "true" : "false"); }
+function paintLever() { lever.setAttribute("aria-pressed", deck.up ? "true" : "false"); unitEl.classList.toggle("up", deck.up); }
 function paintSpd() {
-  const i = [33, 45, 78].indexOf(deck.spd); spdBox.style.setProperty("--i", i);
+  const i = [33, 45, 78].indexOf(deck.spd); spdBox.style.setProperty("--i", i); spdBox.dataset.s = deck.spd;
   spdBox.querySelectorAll("button").forEach(b => { const on = +b.dataset.s === deck.spd; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
 }
 // lo que el tocadiscos necesita para sonar: encendido y aguja abajo (si le dan al play, se pone solo)
@@ -1729,22 +1730,26 @@ function setPower(on, quiet) {
 function setVol(v) {
   v = Math.max(0, Math.min(1, v));
   const was = deck.on ? deck.vol : 0;
-  if (v < .04) { if (deck.on) setPower(false); paintKnob(); return; }
+  if (v < .04) { if (deck.on) setPower(false); paintKnob(); tag(knob, "Apagado"); return; }
   deck.vol = v;
   if (!deck.on) setPower(true); else applyVol();
   if (Math.floor(was * 10) !== Math.floor(v * 10)) { click(.04); if (navigator.vibrate) navigator.vibrate(4); }
-  paintKnob(); coachCheck("vol");
+  paintKnob(); tag(knob, "Volumen " + Math.round(v * 100) + " %"); coachCheck("vol");
 }
-// la rueda se gira como una de verdad: arrastrando el dedo alrededor
-let kAng = null, kPos = 0; // kPos: dónde está la rueda de verdad, aunque esté por debajo del clic de encendido
-const angAt = e => { const b = knob.getBoundingClientRect(); return Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) * 180 / Math.PI; };
-knob.addEventListener("pointerdown", e => { kAng = angAt(e); kPos = deck.on ? deck.vol : 0; e.preventDefault(); try { knob.setPointerCapture(e.pointerId); } catch (err) {} });
+// la rueda: en la foto es pequeña, así que se gira deslizando el dedo encima (hacia arriba o a la derecha sube); un toque la enciende
+let kS = null, kPos = 0; // kPos: dónde está la rueda de verdad, aunque esté por debajo del clic de encendido
+knob.addEventListener("pointerdown", e => { kS = { x: e.clientX, y: e.clientY, p: deck.on ? deck.vol : 0, moved: false }; kPos = kS.p; e.preventDefault(); try { knob.setPointerCapture(e.pointerId); } catch (err) {} });
 knob.addEventListener("pointermove", e => {
-  if (kAng === null) return;
-  const a = angAt(e); let d = a - kAng; if (d > 180) d -= 360; if (d < -180) d += 360; kAng = a;
-  kPos = Math.max(0, Math.min(1, kPos + d / 270)); setVol(kPos);
+  if (!kS) return;
+  const d = (e.clientX - kS.x) - (e.clientY - kS.y);
+  if (!kS.moved && Math.abs(d) < 4) return;
+  kS.moved = true; kPos = Math.max(0, Math.min(1, kS.p + d / 160)); setVol(kPos);
 });
-["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => knob.addEventListener(ev, () => { kAng = null; }));
+knob.addEventListener("pointerup", () => {
+  if (kS && !kS.moved) { if (!deck.on) setVol(Math.max(deck.vol, .5)); else tag(knob, "Volumen " + Math.round(deck.vol * 100) + " % · desliza para cambiarlo"); }
+  kS = null;
+});
+["pointercancel", "lostpointercapture"].forEach(ev => knob.addEventListener(ev, () => { kS = null; }));
 knob.addEventListener("wheel", e => { e.preventDefault(); setVol((deck.on ? deck.vol : 0) - Math.sign(e.deltaY) * .05); }, { passive: false });
 knob.addEventListener("keydown", e => {
   const v = deck.on ? deck.vol : 0, k = e.key;
@@ -1753,8 +1758,14 @@ knob.addEventListener("keydown", e => {
 });
 // velocidad
 spdBox.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const s = +b.dataset.s; click(.18);
+  const b = e.target.closest("button"), L = [33, 45, 78];
+  let s = b ? +b.dataset.s : deck.spd;
+  if (s === deck.spd && e.detail !== 0 || !b) { // tocar la corredera la lleva a la posición de al lado, de ida y vuelta como la de verdad
+    let i = L.indexOf(deck.spd) + spdDir; if (i < 0 || i > 2) { spdDir = -spdDir; i = L.indexOf(deck.spd) + spdDir; }
+    s = L[i];
+  }
+  spdDir = s > deck.spd ? 1 : s < deck.spd ? -1 : spdDir;
+  click(.18); tag(spdBox, (s === 33 ? "33⅓" : s) + " vueltas por minuto");
   if (s !== deck.spd) {
     deck.spd = s; applySpd(); paintSpd();
     if (s !== 33 && state === "playing" && !spdWarned) { spdWarned = true; toast(`Así suena a ${s}: rápido y agudo. Los discos grandes van a <b>33⅓</b>`); }
@@ -1767,7 +1778,7 @@ spdBox.addEventListener("keydown", e => {
 });
 // auto stop
 autoSw.addEventListener("click", () => {
-  deck.auto = !deck.auto; click(.2); autoSw.setAttribute("aria-checked", deck.auto);
+  deck.auto = !deck.auto; click(.2); autoSw.setAttribute("aria-checked", deck.auto); tag(autoSw, "Auto stop " + (deck.auto ? "ON" : "OFF"));
   if (deck.auto && runout) { stopRunout(); state = "paused"; motor(deck.up && deck.on); }
   coachCheck("auto");
 });
@@ -1787,7 +1798,7 @@ function setLever(up) {
   }
   coachCheck(up ? "up" : "down");
 }
-lever.addEventListener("click", () => setLever(!deck.up));
+lever.addEventListener("click", () => { setLever(!deck.up); tag(lever, deck.up ? "Aguja arriba" : "Aguja abajo"); });
 const UV = RECORDS.find(r => /^ultraviolence$/i.test(r.t));
 // sin auto stop, al acabar la cara el plato sigue girando con el crujido del surco final
 function startRunout() {
@@ -1812,13 +1823,13 @@ function stopRunout() {
 
 // ---- práctica guiada: aprende aquí lo mismo que hará con el suyo ----
 const STEPS = [
-  { c: "spd", t: "Está puesto a 45. Tus discos grandes van a <b>33⅓</b>: cámbialo en la velocidad (6).", ok: e => e === "spd" && deck.spd === 33 },
-  { c: "knob", t: "Ahora enciéndelo: gira la rueda (8) hacia la derecha, con el dedo, hasta que se encienda la luz roja.", ok: e => e === "power" && deck.on },
-  { c: "lever", t: "Sube la palanca del brazo (4). En el tuyo, después llevas el brazo con la mano hasta el borde del disco.", ok: e => e === "up" },
-  { c: "lever", t: "Bájala: la aguja cae sola en el surco y empieza a sonar.", ok: e => e === "down" },
+  { c: "spd", t: "Está puesto a 45. Tus discos grandes van a <b>33⅓</b>: toca la corredera de velocidad (6), la pequeña de la chapa negra.", ok: e => e === "spd" && deck.spd === 33 },
+  { c: "knob", t: "Ahora enciéndelo: pon el dedo en la rueda (8) y deslízalo hacia arriba hasta que se encienda la luz roja.", ok: e => e === "power" && deck.on },
+  { c: "lever", t: "Toca el brazo (4) para subir la aguja. En el tuyo, con la palanca arriba, llevas el brazo con la mano hasta el borde del disco.", ok: e => e === "up" },
+  { c: "lever", t: "Vuelve a tocarlo: la aguja baja sola al surco y empieza a sonar.", ok: e => e === "down" },
   { c: "knob", t: "Sube un poco el volumen con la misma rueda.", ok: e => e === "vol" && deck.on && deck.vol > .55 },
-  { c: "lever", t: "Para hacer una pausa como en el de verdad: sube otra vez la palanca. El plato sigue girando, la aguja no toca.", ok: e => e === "up" },
-  { c: "auto", t: "Último: el auto stop (5). En ON se para solo al acabar la cara; en OFF sigue girando con su crujidito. Cámbialo para probar.", ok: e => e === "auto" },
+  { c: "lever", t: "Para hacer una pausa como en el de verdad: sube otra vez la aguja. El plato sigue girando, la aguja no toca.", ok: e => e === "up" },
+  { c: "auto", t: "Último: el auto stop (5), el interruptor pequeño de al lado. En ON se para solo al acabar la cara; en OFF sigue girando con su crujidito. Cámbialo para probar.", ok: e => e === "auto" },
 ];
 let step = -1, coachT = 0;
 const coach = $("coach");
@@ -1847,12 +1858,12 @@ function startPractice() {
   stopRunout();
   if (state === "playing" || state === "starting") { showPaused(); audio.pause(); }
   if (deck.up) { deck.up = false; paintLever(); }
-  deck.spd = 45; applySpd(); paintSpd();
+  deck.spd = 45; spdDir = -1; applySpd(); paintSpd();
   deck.vol = .3; if (deck.on) setPower(false, true);
   if (!deck.auto) { deck.auto = true; autoSw.setAttribute("aria-checked", "true"); }
   motor(false);
   step = 0; showStep();
-  $("mandos").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  $("unit").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
 function endPractice() { step = -1; hint(null); coach.hidden = true; coach.classList.remove("done"); }
 $("practica").addEventListener("click", startPractice);
@@ -1881,10 +1892,11 @@ addEventListener("popstate", () => closeGuia(true));
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuia(); });
 document.querySelectorAll(".g-try").forEach(b => b.addEventListener("click", () => {
   closeGuia();
-  setTimeout(() => { $("mandos").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); hint(b.dataset.try, 4200); }, reduce ? 0 : 380);
+  setTimeout(() => { $("unit").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); hint(b.dataset.try, 4200); }, reduce ? 0 : 380);
 }));
 $("guiaPractice").addEventListener("click", () => { closeGuia(); setTimeout(startPractice, reduce ? 0 : 420); });
 applySpd(); paintSpd(); paintKnob(); paintLever();
+addEventListener("resize", paintKnob);
 
 // ================= Notas ♪ y tienda de discos escondidos =================
 const BANK = "discos-notas-v1";
