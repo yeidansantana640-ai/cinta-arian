@@ -404,6 +404,13 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .cd.fu b{color:#8e8e93;text-decoration:line-through;text-decoration-thickness:1.5px}.cd.fu.sel b{color:#fff;text-decoration:none}
 .calley .fx{background:#8e8e9355;border-radius:2px;width:12px}
 .calfu{width:100%;margin-top:10px;background:var(--soft)!important;color:#007aff!important;font-weight:600;font-size:15px;min-height:42px!important;border-radius:12px!important;border:0}
+.hrc{display:flex;align-items:stretch;gap:12px;padding:11px 0;border-top:.5px solid var(--line)}.hrc:first-child{border-top:0}.hrc .md{flex:1;min-width:0}.hrc b{display:block;font-size:16px;font-weight:600}.hrc small{color:var(--mut);font-size:13px}
+.hrt{width:46px;flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}.hrt small{font-weight:400}
+.hrc.ah{background:#007aff0f;margin:0 -16px;padding:11px 16px;border-radius:12px}.hrc.ah small{color:#007aff;font-weight:600}.hrc.ya{opacity:.45}
+.hrr{font-size:12px;color:var(--mut);text-align:center;padding:6px 0;border-top:.5px solid var(--line)}
+.cls{display:flex;align-items:center;justify-content:space-between;margin:14px 0 0;color:inherit}.cls .md{display:flex;flex-direction:column}.cls small{color:var(--mut);font-size:13px}.cls b{font-size:17px;font-weight:600}.cls b.s2{font-size:15px;font-weight:500;color:var(--mut)}
+.fq{font-size:13px;font-weight:600;white-space:nowrap}
+#fRies{color:#ff3b30;display:block!important;margin:0 0 12px}#fRies[hidden]{display:none!important}#fRies b{display:block;padding:4px 0}
 </style>
 </head>
 <body>
@@ -411,7 +418,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 <section id="v-inicio">
   <div class="eyebrow" id="hoyTxt">Hoy</div>
   <h1 id="saludo">Hola</h1>
-  <p class="resu" id="resu"></p><a class="card lnk fAv" id="iFal" href="#faltas" hidden><span id="iFalT"></span><span class="ch">›</span></a><div class="status" id="status">Cargando tus datos…</div>
+  <p class="resu" id="resu"></p><a class="card lnk cls" id="iCls" href="#horario" hidden></a><a class="card lnk fAv" id="iFal" href="#faltas" hidden><span id="iFalT"></span><span class="ch">›</span></a><div class="status" id="status">Cargando tus datos…</div>
   <div class="vis"><a class="card vt" id="iEx" href="#notas"><span class="tag">Próximo examen</span><b class="vn" id="iExN">—</b><span class="vs" id="iExT">Sin exámenes a la vista</span></a>
   <a class="card hero vt" href="#inversiones"><span class="tag">Tu dinero</span><b class="vn" id="iInv">—</b><div class="chg" id="iInvC"></div></a></div><a class="card lnk" href="#gastos"><span>Te quedan este mes</span><b id="iGas">—</b><span class="chev">›</span></a><button type="button" id="iBus" hidden></button>
   <div class="card" id="iDom" hidden><h2>Tu semana</h2><div id="iDomB"></div></div>
@@ -500,12 +507,18 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
   <input type="file" id="dcIn" accept="application/pdf,image/*" hidden>
   <p class="small" style="margin:12px 4px 0">Puedes subir un PDF o hacer una foto. Lo que añades aquí se queda solo en este aparato. Si quieres un documento en todos tus aparatos, mándamelo en el chat con su nombre y lo guardo cifrado con tu PIN y tu llave.</p>
 </section>
+<section id="v-horario" hidden>
+  <div class="hd"><div><div class="eyebrow">Clases</div><h1>Horario</h1></div></div>
+  <div class="seg" role="group" aria-label="Día" style="margin:10px 0 0"><button type="button" data-hd="0">Lun</button><button type="button" data-hd="1">Mar</button><button type="button" data-hd="2">Mié</button><button type="button" data-hd="3">Jue</button><button type="button" data-hd="4">Vie</button></div>
+  <div class="card" id="hrL" style="margin-top:12px"></div>
+</section>
 <section id="v-faltas" hidden>
   <div class="hd"><div><div class="eyebrow">Asistencia</div><h1>Faltas</h1></div></div>
+  <div class="card lnk fAv" id="fRies" hidden></div>
   <div id="fNue"></div>
   <div class="card fTot" id="fTot"></div>
   <div id="fAsg"></div>
-  <p class="small" style="margin:14px 4px 0">Llegan solas desde EVAGD. Injustificada, justificada o retraso, tal como salen allí.</p>
+  <p class="small" style="margin:14px 4px 0">Llegan solas desde EVAGD. "Te quedan" es un cálculo aproximado con tu horario: <span id="fLimTx"></span>. <button type="button" class="lnkb" id="fLimAj" style="font-size:13px">Cambiar</button></p>
 </section>
 <section id="v-pc" hidden>
   <div class="eyebrow">Tu ordenador y tus datos</div><h1>Mi ordenador</h1><div class="card" id="pcEst"><div class="ch"><h2 style="display:flex;align-items:center;gap:10px"><i id="pcDot" style="width:12px;height:12px;border-radius:50%;background:#8e8e93;display:inline-block"></i><span id="pcTxt">Comprobando…</span></h2><button class="sm" id="pcRe">Volver a mirar</button></div><p class="small" id="pcSub" style="margin:6px 0 0"></p><a class="pri" id="pcGo" hidden target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:48px;margin-top:12px;color:#fff">Abrir mis carpetas, fotos y archivos</a></div>
@@ -566,8 +579,8 @@ const tit=t=>{t=String(t||'').replace(/\s*\((cierra|abre)\)\s*$/i,'').replace(/\
   if(L.length>6&&U.length/L.length>.7){t=t.toLowerCase().replace(/^\s*\S/,c=>c.toUpperCase()).replace(/\b(ut|ra|ce|pdf|ict|prl|ip|mk|ii|iii|iv)\b/gi,m=>m.toUpperCase())}return t};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const ICON={docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
-const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero']];
+const ICON={horario:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
+const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['horario','Horario'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero']];
 $('nav').innerHTML=TABS.map(([k,l])=>`<a class="tab" href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
 
 // Listas genéricas
@@ -837,7 +850,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   const g=(id,l,ic,items)=>`<div class="g" ${cerr[id]?'data-cerr':''} data-g="${id}"><button type="button" class="gh" aria-expanded="${!cerr[id]}">${DI(ic)}<span>${l}</span>${CHEV}</button><div class="sub">${items}</div></div>`;
   $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
-   ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
+   ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('horario','Horario',ICON.horario)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
    ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
@@ -863,7 +876,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceState(null,'','#inversiones');h='inversiones';setTimeout(()=>vistaD('g'),0)}vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='horario'||vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(vista==='horario')pintarHorario();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();if(vista==='agenda')return $('calAdd').click();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -1180,7 +1193,7 @@ async function actualizar(pin){
     try{x=await descifrar(remoto,pin)}catch(e){try{localStorage.removeItem('centroPin')}catch(_){}$('lock').hidden=false;return false}
     try{localStorage.setItem('centroPin',pin)}catch(e){}}
   $('lock').hidden=true;if(!INV)INV=structuredClone(SEED);
-  if(Array.isArray(x.faltas))guardarFaltas(x.faltas);mezclar(x);saveLocal();render();avisoFaltas();if(vista==='faltas')pintarFaltas();if(typeof sincronizar==='function')setTimeout(sincronizar,300);if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
+  if(Array.isArray(x.faltas))guardarFaltas(x.faltas);if(x.horario)guardarHor(x.horario);mezclar(x);saveLocal();render();avisoFaltas();if(vista==='faltas')pintarFaltas();if(typeof sincronizar==='function')setTimeout(sincronizar,300);if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
   if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return true}
 let pinBuf='';
 const K=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
@@ -1245,6 +1258,32 @@ $('dcIn').onchange=()=>{const f=$('dcIn').files[0];$('dcIn').value='';if(!f)retu
 document.addEventListener('click',e=>{const o=e.target.closest('[data-dco]');if(o){const i=o.dataset.dco.indexOf(':');return abrirDoc(o.dataset.dco.slice(0,i),o.dataset.dco.slice(i+1))}
   const d=e.target.closest('[data-dcdel]');if(d){const id=d.dataset.dcdel;custom('Borrar documento','<p class="small" style="margin:0">Se borra de este aparato. ¿Seguro?</p>',async()=>{await dcTx('readwrite',st=>st.delete(id));$('sForm').classList.remove('on');pintarDocs()})}});
 
+// ---- Horario de clases y límite de faltas ----
+const HOR=()=>{try{return JSON.parse(localStorage.getItem('centroHor')||'null')}catch(e){return null}};
+const horAj=()=>{const h=HOR()||{};let a={};try{a=JSON.parse(localStorage.getItem('horAj')||'{}')}catch(e){}return{pct:a.pct||h.pct||15,sem:a.sem||h.semanas||26}};
+function guardarHor(h){if(h&&Array.isArray(h.dias))try{localStorage.setItem('centroHor',JSON.stringify(h))}catch(e){}}
+const HCOL=['#007aff','#34c759','#ff9500','#ff3b30','#af52de','#5ac8fa','#ff2d55','#a2845e','#30b0c7'];
+const horCol=c=>{const h=HOR();const k=h?Object.keys(h.asig):[];return HCOL[Math.max(0,k.indexOf(c))%HCOL.length]};
+function limFaltas(nombre){const h=HOR();if(!h)return null;const cod=Object.keys(h.asig).find(k=>h.asig[k]===nombre);if(!cod)return null;
+  const ses=h.dias.reduce((n,d)=>n+d.filter(x=>x[0]===cod).length,0),A=horAj();const lim=Math.floor(ses*A.sem*A.pct/100);
+  const L=faltasL().filter(f=>f.asig===nombre),fi=L.filter(f=>f.tipo==='FI').length,ri=L.filter(f=>f.tipo==='RI').length,cuen=fi+Math.floor(ri/3);return{ses,lim,cuen,quedan:lim-cuen}}
+function riesgoFaltas(){const h=HOR();if(!h)return[];return Object.values(h.asig).map(n=>({n,...limFaltas(n)})).filter(x=>x.lim!=null&&x.quedan<=2).sort((a,b)=>a.quedan-b.quedan)}
+const hm=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+let horDia=null;
+function pintarHorario(){if(!$('hrL'))return;const h=HOR();if(!h){$('hrL').innerHTML='<div class="empty">Tu horario llega con tus datos. Abre la app con tu PIN.</div>';return}
+  const d=new Date(),wd=(d.getDay()+6)%7;if(horDia==null)horDia=wd<5?wd:0;
+  document.querySelectorAll('[data-hd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hd===horDia));
+  const now=d.getHours()*60+d.getMinutes(),esHoy=horDia===wd;
+  $('hrL').innerHTML=h.dias[horDia].map(([c,a,b],i,arr)=>{const ya=esHoy&&now>=hm(b),ah=esHoy&&now>=hm(a)&&now<hm(b);const rec=i>0&&hm(a)-hm(arr[i-1][2])>=15?`<div class="hrr">Recreo · ${arr[i-1][2]} – ${a}</div>`:'';
+    return rec+`<div class="hrc${ah?' ah':''}${ya?' ya':''}"><span class="hrt">${a}<small>${b}</small></span><span class="clb" style="background:${horCol(c)}"></span><span class="md"><b>${esc(h.asig[c])}</b><small>${ah?'Ahora':esc(c)}</small></span></div>`}).join('')}
+function claseAhora(){const h=HOR();if(!h)return null;const d=new Date(),wd=(d.getDay()+6)%7;if(wd>4)return null;const now=d.getHours()*60+d.getMinutes(),D=h.dias[wd];
+  const a=D.find(x=>now>=hm(x[1])&&now<hm(x[2])),s=D.find(x=>hm(x[1])>now);return{a,s,asig:h.asig}}
+function pintarClaseIni(){if(!$('iCls'))return;const c=claseAhora();if(!c||(!c.a&&!c.s)){$('iCls').hidden=true;return}$('iCls').hidden=false;
+  $('iCls').innerHTML=`<span class="md">${c.a?`<small>Ahora</small><b>${esc(c.asig[c.a[0]])}</b>`:''}${c.s?`<small>${c.a?'Después, ':'Siguiente, '}${c.s[1]}</small><b class="${c.a?'s2':''}">${esc(c.asig[c.s[0]])}</b>`:''}</span><span class="ch">›</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b){horDia=+b.dataset.hd;pintarHorario()}
+  if(e.target.closest('#fLimAj')){const A=horAj();custom('Límite de faltas',`<div class="grid2"><div><label for="laP" style="margin-top:0">Porcentaje (%)</label><input id="laP" inputmode="decimal" value="${A.pct}"></div><div><label for="laS" style="margin-top:0">Semanas de clase</label><input id="laS" inputmode="numeric" value="${A.sem}"></div></div><p class="small">Pierdes la evaluación continua si faltas más de ese % de las horas de una asignatura. Cuentan las injustificadas, y cada 3 retrasos cuentan como 1 falta.</p>`,()=>{const p=num($('laP').value),s=parseInt($('laS').value);if(!(p>0&&p<100)||!(s>0&&s<60))return err('Revisa los números.');localStorage.setItem('horAj',JSON.stringify({pct:p,sem:s}));$('sForm').classList.remove('on');pintarFaltas();avisoFaltas()})}});
+setInterval(()=>{if(document.visibilityState==='visible'){pintarClaseIni();if(vista==='horario')pintarHorario()}},60000);
+
 // ---- Faltas (vienen de EVAGD en datos.json; "vista" se guarda en este aparato) ----
 const FT={FI:['Injustificada','Injustificadas','#ff3b30'],FJ:['Justificada','Justificadas','#34c759'],RI:['Retraso','Retrasos','#ff9500']};
 const faltasL=()=>{try{return JSON.parse(localStorage.getItem('centroFaltas')||'[]')}catch(e){return[]}};
@@ -1254,15 +1293,17 @@ function guardarFaltas(arr){if(!Array.isArray(arr))return;const ok=arr.filter(f=
 function verFalta(ids){const v=faltasV();for(const id of ids)v[id]=Date.now();try{localStorage.setItem('faltasVistas',JSON.stringify(v))}catch(e){}pintarFaltas();avisoFaltas();if($('drw').classList.contains('on'))pintarDrw()}
 const fDia=f=>pd(f.f).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+(f.h?' · '+f.h:'');
 const fTag=t=>{const x=FT[t]||[t,t,'#8e8e93'];return`<span class="ftg" style="color:${x[2]};background:${x[2]}1a">${esc(x[0])}</span>`};
-function avisoFaltas(){if(!$('iFal'))return;const n=faltasNuevas().length;$('iFal').hidden=!n;if(n)$('iFalT').innerHTML=`<b>${n===1?'Tienes una falta nueva':'Tienes '+n+' faltas nuevas'}</b>`}
-function pintarFaltas(){if(!$('fAsg'))return;const L=faltasL(),nu=faltasNuevas();
+function avisoFaltas(){if(!$('iFal'))return;const n=faltasNuevas().length,R=riesgoFaltas(),r=R[0];$('iFal').hidden=!n&&!r;
+  const rt=r?(r.quedan<0?`Te has pasado del límite de faltas en ${esc(r.n)}`:r.quedan===0?`No puedes faltar más a ${esc(r.n)}`:`Cuidado: solo te ${r.quedan===1?'queda 1 falta':'quedan '+r.quedan+' faltas'} en ${esc(r.n)}`):'';
+  $('iFalT').innerHTML=[n?`<b>${n===1?'Tienes una falta nueva':'Tienes '+n+' faltas nuevas'}</b>`:'',rt?`<b>${rt}</b>`:''].filter(Boolean).join('<br>');pintarClaseIni()}
+function pintarFaltas(){if(!$('fAsg'))return;const L=faltasL(),nu=faltasNuevas();{const A=horAj();if($('fLimTx'))$('fLimTx').textContent=`límite del ${String(A.pct).replace('.',',')} % de las horas y unas ${A.sem} semanas de clase; cuentan las injustificadas y cada 3 retrasos son 1 falta`;const R=riesgoFaltas();$('fRies').hidden=!R.length;$('fRies').innerHTML=R.map(r=>`<b>${r.quedan<0?'Te has pasado en '+esc(r.n):r.quedan===0?'No puedes faltar más a '+esc(r.n):'Solo te '+(r.quedan===1?'queda 1':'quedan '+r.quedan)+' en '+esc(r.n)}</b>`).join('<br>')}
   $('fNue').innerHTML=nu.length?`<div class="card"><div class="ch"><h2>Faltas nuevas</h2>${nu.length>1?'<button type="button" class="lnkb" data-fvall>Marcar todas</button>':''}</div>${nu.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h)).map(f=>`<div class="frow"><span class="md"><b>${esc(f.asig)}</b><small>${esc(fDia(f))}</small></span>${fTag(f.tipo)}<button type="button" class="fvb" data-fv="${esc(f.id)}">Vista</button></div>`).join('')}</div>`:'';
   if(!L.length){$('fTot').innerHTML='<div class="empty">Aún no hay faltas. Cuando EVAGD ponga alguna, saldrá aquí.</div>';$('fAsg').innerHTML='';return}
   const c={FI:0,FJ:0,RI:0};for(const f of L)c[f.tipo]=(c[f.tipo]||0)+1;
   $('fTot').innerHTML=`<div class="fbig"><b>${L.length}</b><span>faltas en total</span></div><div class="fdes">${Object.keys(FT).filter(k=>c[k]).map(k=>`<span><i style="background:${FT[k][2]}"></i>${c[k]} ${c[k]===1?FT[k][0].toLowerCase():FT[k][1].toLowerCase()}</span>`).join('')}</div>`;
   const G={};for(const e of D.estudios){const k=(e.asig||'').trim();if(k&&!/^Módulo |\(1º\)$/.test(k))G[k]=G[k]||[]}for(const f of L)if(!/\(1º\)$/.test(f.asig))(G[f.asig]||(G[f.asig]=[])).push(f);const ab=JSON.parse(localStorage.getItem('faltasAb')||'{}');
   $('fAsg').innerHTML='<div class="card fl">'+Object.entries(G).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'es')).map(([k,a])=>{const cc={};for(const f of a)cc[f.tipo]=(cc[f.tipo]||0)+1;
-    return`<div class="fa" ${ab[k]?'data-ab':''}><button type="button" class="fah" data-fa="${esc(k)}" aria-expanded="${!!ab[k]}"><span class="md"><b>${esc(k)}</b><small>${a.length?Object.keys(FT).filter(t=>cc[t]).map(t=>cc[t]+' '+(cc[t]===1?FT[t][0]:FT[t][1]).toLowerCase()).join(' · '):'Sin faltas'}</small></span><span class="fn"${a.length?'':' style="color:#34c759"'}>${a.length}</span>${a.length?CHEV:'<span style="width:16px"></span>'}</button><div class="fab">${a.sort((x,y)=>(y.f+y.h).localeCompare(x.f+x.h)).map(f=>`<div class="frow"><span class="md"><small>${esc(fDia(f))}</small></span>${fTag(f.tipo)}</div>`).join('')}</div></div>`}).join('')+'</div>'}
+    return`<div class="fa" ${ab[k]?'data-ab':''}><button type="button" class="fah" data-fa="${esc(k)}" aria-expanded="${!!ab[k]}"><span class="md"><b>${esc(k)}</b><small>${a.length?Object.keys(FT).filter(t=>cc[t]).map(t=>cc[t]+' '+(cc[t]===1?FT[t][0]:FT[t][1]).toLowerCase()).join(' · '):'Sin faltas'}</small></span>${(()=>{const q=limFaltas(k);if(!q)return'';const c=q.quedan<=0?'#ff3b30':q.quedan<=3?'#ff9500':'#8e8e93';return`<span class="fq" style="color:${c}">${q.quedan<0?'Pasado':'Te quedan '+q.quedan}</span>`})()}<span class="fn"${a.length?'':' style="color:#34c759"'}>${a.length}</span>${a.length?CHEV:'<span style="width:16px"></span>'}</button><div class="fab">${a.sort((x,y)=>(y.f+y.h).localeCompare(x.f+x.h)).map(f=>`<div class="frow"><span class="md"><small>${esc(fDia(f))}</small></span>${fTag(f.tipo)}</div>`).join('')}</div></div>`}).join('')+'</div>'}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-fv]');if(v)return verFalta([v.dataset.fv]);if(e.target.closest('[data-fvall]'))return verFalta(faltasNuevas().map(f=>f.id));
   const h=e.target.closest('[data-fa]');if(h){const ab=JSON.parse(localStorage.getItem('faltasAb')||'{}'),k=h.dataset.fa,el=h.parentElement;el.toggleAttribute('data-ab');ab[k]=el.hasAttribute('data-ab');h.setAttribute('aria-expanded',ab[k]);localStorage.setItem('faltasAb',JSON.stringify(ab))}});
 
@@ -1320,7 +1361,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16m';
+const VER='2026-12-16n';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
