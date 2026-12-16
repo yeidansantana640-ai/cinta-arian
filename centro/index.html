@@ -400,6 +400,10 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .cli{display:flex;align-items:stretch;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}.cli:first-child{border-top:0}.clb{width:4px;border-radius:2px;flex:none}
 .clt{background:none!important;border:0;padding:0!important;min-height:0!important;text-align:left;font:inherit;color:inherit;flex:1;min-width:0}.clt b{display:block;font-size:16px;font-weight:600}.clt small{color:var(--mut);font-size:14px}
 #v-inicio .item .x{display:none}
+.cd.fu{background:#8e8e931f!important;border-radius:0!important}.cd.fu0{border-top-left-radius:12px!important;border-bottom-left-radius:12px!important}.cd.fu1{border-top-right-radius:12px!important;border-bottom-right-radius:12px!important}
+.cd.fu b{color:#8e8e93;text-decoration:line-through;text-decoration-thickness:1.5px}.cd.fu.sel b{color:#fff;text-decoration:none}
+.calley .fx{background:#8e8e9355;border-radius:2px;width:12px}
+.calfu{width:100%;margin-top:10px;background:var(--soft)!important;color:#007aff!important;font-weight:600;font-size:15px;min-height:42px!important;border-radius:12px!important;border:0}
 </style>
 </head>
 <body>
@@ -439,7 +443,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
   <div class="hd"><div><div class="eyebrow">Lo que viene</div><h1>Agenda</h1></div></div>
   <div class="card cal"><div class="calh"><b id="calM"></b><button type="button" class="lnkb" id="calHoy">Hoy</button><button type="button" class="calb" id="calP" aria-label="Mes anterior">‹</button><button type="button" class="calb" id="calN" aria-label="Mes siguiente">›</button></div>
     <div class="calw"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="calg" id="calG"></div>
-    <div class="calley"><span><em style="background:#ff3b30"></em>Examen</span><span><em style="background:#ff9500"></em>Entrega</span><span><em style="background:#34c759"></em>Tarea</span><span><em style="background:#007aff"></em>Tuyo</span></div></div>
+    <div class="calley"><span><em style="background:#ff3b30"></em>Examen</span><span><em style="background:#ff9500"></em>Entrega</span><span><em style="background:#34c759"></em>Tarea</span><span><em style="background:#007aff"></em>Tuyo</span><span><em class="fx"></em>Fuera</span></div><button type="button" class="calfu" id="calFu">Marcar días fuera (viaje, vacaciones…)</button></div>
   <div class="card"><div class="ch"><h2 id="calDT">Hoy</h2><button type="button" class="lnkb" id="calAdd">+ Añadir</button></div><div id="calL"></div></div>
   <div class="eyebrow" style="display:block;margin:20px 4px 8px">Lo que viene</div>
   <div class="card" id="lAgenda"></div>
@@ -1191,19 +1195,29 @@ document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.tes
 
 // ---- Agenda como calendario ----
 let calSel=hoy(),calYM=hoy().slice(0,7);
-function calItems(){const it=[];for(const e of D.agenda)if(e.f)it.push({...e,_l:'agenda',_c:'#007aff'});
+function calItems(){const it=[];for(const e of D.agenda)if(e.f&&!e.fuera)it.push({...e,_l:'agenda',_c:'#007aff'});
   for(const e of D.estudios)if(e.f&&e.e!=='no')it.push({...e,_l:'estudios',_c:esExamen(e)?'#ff3b30':'#ff9500'});
   for(const t of D.tareas)if(t.f&&!t.ok)it.push({...t,_l:'tareas',_c:'#34c759'});return it}
+const fueraDe=f=>D.agenda.find(e=>e.fuera&&e.f<=f&&f<=(e.f2||e.f));
 function pintarCal(){if(!$('calG'))return;const I=calItems(),por={};for(const e of I)(por[e.f]||(por[e.f]=[])).push(e);
   const [y,m]=calYM.split('-').map(Number),d1=new Date(y,m-1,1),off=(d1.getDay()+6)%7,nd=new Date(y,m,0).getDate(),H=hoy();
   $('calM').textContent=d1.toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
   let h='';for(let i=0;i<off;i++)h+='<span></span>';
   for(let d=1;d<=nd;d++){const f=y+'-'+pad(m)+'-'+pad(d),L=por[f]||[],cs=[...new Set(L.map(e=>e._c))].slice(0,3);
-    h+=`<button type="button" class="cd${f===H?' hoy':''}${f===calSel?' sel':''}" data-cd="${f}" aria-label="${d}${L.length?', '+L.length+' cosas':''}"><b>${d}</b><i>${cs.map(c=>`<em style="background:${c}"></em>`).join('')}</i></button>`}
+    const fu=fueraDe(f);h+=`<button type="button" class="cd${f===H?' hoy':''}${f===calSel?' sel':''}${fu?' fu'+(fu.f===f?' fu0':'')+((fu.f2||fu.f)===f?' fu1':''):''}" data-cd="${f}" aria-label="${d}${L.length?', '+L.length+' cosas':''}"><b>${d}</b><i>${cs.map(c=>`<em style="background:${c}"></em>`).join('')}</i></button>`}
   $('calG').innerHTML=h;
   const L=(por[calSel]||[]).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
   $('calDT').textContent=calSel===H?'Hoy':pd(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
-  $('calL').innerHTML=L.length?L.map(e=>`<div class="cli"><span class="clb" style="background:${e._c}"></span><button type="button" class="clt" data-ed="${e._l}:${esc(e.id)}"><b>${esc(tit(e.t))}</b><small>${esc([e.h,e._l==='estudios'?(e.asig?asigDe(e):e.a):e._l==='tareas'?'Tarea':''].filter(Boolean).join(' · '))}</small></button></div>`).join(''):'<p class="small" style="margin:4px 0 0">Nada apuntado este día.</p>'}
+  const FU=fueraDe(calSel),fuH=FU?`<div class="cli"><span class="clb" style="background:#8e8e93"></span><button type="button" class="clt" data-fuera="${esc(FU.id)}"><b>Fuera · ${esc(FU.t||'Viaje')}</b><small>${esc(fD(FU.f))}${FU.f2&&FU.f2!==FU.f?' → '+esc(fD(FU.f2)):''}</small></button></div>`:'';
+  $('calL').innerHTML=fuH+(L.length?L.map(e=>`<div class="cli"><span class="clb" style="background:${e._c}"></span><button type="button" class="clt" data-ed="${e._l}:${esc(e.id)}"><b>${esc(tit(e.t))}</b><small>${esc([e.h,e._l==='estudios'?(e.asig?asigDe(e):e.a):e._l==='tareas'?'Tarea':''].filter(Boolean).join(' · '))}</small></button></div>`).join(''):FU?'':'<p class="small" style="margin:4px 0 0">Nada apuntado este día.</p>')}
+
+function fueraForm(it){const o=it||{t:'Viaje',f:calSel,f2:calSel};custom(it?'Días fuera':'Marcar días fuera',`<label for="fuT" style="margin-top:0">Qué es</label><input id="fuT" value="${esc(o.t||'')}" placeholder="Viaje, vacaciones…">
+  <div class="grid2"><div><label for="fuD">Desde</label><input id="fuD" type="date" value="${o.f}"></div><div><label for="fuH">Hasta</label><input id="fuH" type="date" value="${o.f2||o.f}"></div></div>`,()=>{
+  const d=$('fuD').value,h=$('fuH').value||d;if(!d)return err('Pon el primer día.');if(h<d)return err('El último día va después del primero.');
+  const x=it||{id:uid(),c:Date.now(),fuera:1};Object.assign(x,{t:$('fuT').value.trim()||'Viaje',f:d,f2:h,h:''});if(!it)D.agenda.push(x);putItem('agenda',x);$('sForm').classList.remove('on');render();undo=null;toast('Apuntado')});
+  if(it){$('fDel').hidden=false;fCtx.delCustom=()=>borrar('agenda',it.id)}}
+$('calFu').onclick=()=>fueraForm(null);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fuera]');if(!f)return;const it=D.agenda.find(x=>x.id===f.dataset.fuera);if(it)fueraForm(it)});
 $('calG').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;calSel=b.dataset.cd;pintarCal()});
 const calMov=n=>{let [y,m]=calYM.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}calYM=y+'-'+pad(m);pintarCal()};
 $('calP').onclick=()=>calMov(-1);$('calN').onclick=()=>calMov(1);$('calHoy').onclick=()=>{calSel=hoy();calYM=calSel.slice(0,7);pintarCal()};
@@ -1306,7 +1320,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16k';
+const VER='2026-12-16l';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
