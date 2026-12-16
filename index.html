@@ -273,9 +273,35 @@ body.opened .now { opacity: 1; transform: none; }
 .tracks button[aria-pressed="true"] { background: var(--ink); color: var(--brass2); border-color: var(--ink); }
 /* ---------- Los mandos, en el propio tocadiscos: encima de los de la foto, y se mueven como los de verdad ---------- */
 .unit { container-type: inline-size; }
-.ctls { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s ease .25s; }
-.unit.open .ctls { opacity: 1; }
-.unit.open .ctls .m-ctl { pointer-events: auto; }
+/* la esquina de los mandos es una copia exacta de la foto; al tocarla, la "cámara" se acerca (x2,7) y todo se ve grande */
+.ctls { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; visibility: hidden; clip-path: inset(52.5% 2% 10.5% 61%); transform-origin: 96.8% 83.3%;
+  transition: opacity .5s ease, visibility 0s .5s, transform .75s cubic-bezier(.77,0,.175,1); }
+.unit.open:not(.opening) .ctls { opacity: 1; visibility: visible; transition: opacity .5s ease .15s, visibility 0s, transform .75s cubic-bezier(.77,0,.175,1); } /* solo cuando la tapa ya está abierta: así no sale ninguna raya negra al abrir */
+.ctls::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0d0a09 62.5%, #cfc4b2 62.5% 64.5%, #0d0a09 64.5%); /* el forro detrás de la junta de las dos fotos: sin raya */ opacity: 0; transition: opacity .3s; }
+.cbody, .clid { position: absolute; left: 0; bottom: 0; width: 100%; height: 36.43%; display: block; pointer-events: none; }
+.clid { top: 0; bottom: auto; height: 63.57%; }
+.unit.zoom .ctls { z-index: 8; transform: scale(2.703); }
+.unit.zoom .ctls::before { opacity: 1; }
+.unit.zoom.open:not(.opening) .ctls .m-ctl { pointer-events: auto; }
+.zoom-hit { position: absolute; left: 61%; top: 64%; width: 37%; height: 17%; z-index: 7; border: 0; padding: 0; background: none; cursor: zoom-in; display: none; -webkit-tap-highlight-color: transparent; }
+.unit.open:not(.opening):not(.zoom) .zoom-hit { display: block; }
+.zoom-badge { position: absolute; right: 3.5%; top: 82%; z-index: 7; display: flex; align-items: center; gap: 6px; padding: 7px 12px 7px 9px; border-radius: 999px; pointer-events: none;
+  font: 700 12px/1 var(--f-b); color: var(--ink); background: linear-gradient(180deg, #fff6e6, #ecdcc0); box-shadow: 0 8px 18px -8px rgba(0,0,0,.8), inset 0 0 0 1px rgba(214,169,92,.6);
+  opacity: 0; transform: translateY(4px); transition: opacity .4s ease, transform .4s var(--out); }
+.zoom-badge svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.unit.open:not(.opening):not(.zoom) .zoom-badge { opacity: 1; transform: none; transition-delay: .6s; animation: badge 2.6s ease-in-out 1.4s 3; }
+@keyframes badge { 50% { transform: translateY(-3px); } }
+.zoom-x { position: absolute; left: 3%; top: 3%; z-index: 9; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(214,169,92,.55); background: rgba(20,15,13,.82); color: var(--paper); font: 700 14px var(--f-b);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .3s ease, transform .3s var(--out), visibility 0s .3s; }
+.zoom-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.unit.zoom .zoom-x { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease .45s, transform .4s var(--out) .45s, visibility 0s; }
+.zoom-x:active { transform: scale(.96); }
+/* los nombres impresos, que solo se leen de cerca */
+.zl { position: absolute; margin: 0; white-space: nowrap; pointer-events: none; font: 700 1.05cqw/1 var(--f-m); letter-spacing: .06em; text-transform: uppercase; opacity: 0; transition: opacity .3s; }
+.zl.dk { color: #6b5a4b; } .zl.lt { color: rgba(240,231,216,.8); }
+.zl b { display: inline-grid; place-items: center; width: 1.6cqw; height: 1.6cqw; margin-right: .5cqw; border-radius: 50%; border: 1px solid currentColor; font-size: .9cqw; vertical-align: middle; }
+.unit.zoom .zl { opacity: 1; transition: opacity .4s ease .5s; }
 .m-ctl { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .m-ctl::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); } /* dedo cómodo aunque el mando sea pequeño */
 .m-ctl:focus-visible::after, .m-ctl.hint::after { content: ""; position: absolute; inset: -1.2cqw; border-radius: 1.6cqw; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(246,220,160,.9); }
@@ -318,7 +344,7 @@ body.opened .now { opacity: 1; transform: none; }
 .arm-pc { display: block; clip-path: var(--arm); transform-origin: 80% 12%; transition: transform .55s var(--spring); }
 .arm-sh { opacity: 0; transition: opacity .4s ease; background: radial-gradient(4.5% 3% at 77.5% 30.5%, rgba(0,0,0,.75), transparent); }
 .ctls { --arm: polygon(75.00% 11.61%, 76.60% 9.74%, 79.39% 10.67%, 81.89% 12.55%, 83.08% 16.48%, 82.80% 18.91%, 80.78% 21.16%, 79.53% 25.28%, 79.18% 28.28%, 77.30% 31.09%, 76.25% 32.02%, 75.28% 29.96%, 74.86% 22.85%, 74.72% 15.36%); }
-.unit.up .arm-pc { transform: translateY(-2.6cqw) rotate(-3.5deg); }
+.unit.up .arm-pc { transform: translateY(-2.2cqw) rotate(-3.5deg); }
 .unit.up .arm-sh { opacity: 1; }
 
 /* la etiqueta que dice qué has tocado */
@@ -391,7 +417,7 @@ body.guia-on .polvo { opacity: 0; transition: opacity .3s; } /* el polvo dorado 
 .g-sig { margin: 14px 0 0; font: 400 38px/1 "Pinyon Script", var(--f-d); color: #3d2a1e; }
 .g-go { margin-top: 22px; }
 @media (min-width: 640px) { .g-part p, .g-list li, .g-steps li { font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { .spd-th, .sw-k, .arm-pc, .kn-tick { transition: none; } .m-ctl.hint::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spd-th, .sw-k, .arm-pc, .kn-tick, .ctls { transition: none !important; } .zoom-badge { animation: none !important; } .m-ctl.hint::after { animation: none; } }
 /* ---------- El disco entero: su propia pantalla ---------- */
 .alb-btn { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(214,169,92,.5); background: rgba(255,240,210,.05); color: var(--brass2); font-weight: 700; font-size: 14px; transition: background-color .2s, transform .16s var(--out); }
@@ -800,6 +826,8 @@ button, a { touch-action: manipulation; }
     <svg style="display:none" aria-hidden="true"><g id="arm"></g></svg>
     <canvas class="dust" id="dust" aria-hidden="true"></canvas>
     <div class="ctls" id="ctls">
+      <img class="clid" src="denver-tapa.webp?v=3" alt="" aria-hidden="true" width="718" height="466">
+      <img class="cbody" src="denver-cuerpo.webp?v=3" alt="" aria-hidden="true" width="718" height="267">
       <span class="arm-hole" aria-hidden="true"></span>
       <span class="arm-sh" aria-hidden="true"></span>
       <img class="arm-pc" src="denver-cuerpo.webp?v=3" alt="" aria-hidden="true" width="718" height="267">
@@ -814,8 +842,15 @@ button, a { touch-action: manipulation; }
       <button class="sw m-ctl" id="autoSw" data-c="auto" type="button" role="switch" aria-checked="true" aria-label="Auto stop"><span class="sw-k"></span><span class="mk" aria-hidden="true"><i>OFF</i><i>ON</i></span></button>
       <span class="led on" id="led" aria-hidden="true"></span>
       <div class="knob m-ctl" id="knob" data-c="knob" role="slider" tabindex="0" aria-label="Encendido y volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 %"><span class="kn-side"></span><span class="kn-tick"></span></div>
-      <p class="tt-tag" id="ttTag" aria-hidden="true"></p>
+      <p class="zl lt" style="left:63.2%;top:66.2%"><b>4</b>Brazo</p>
+      <p class="zl dk" style="left:62.6%;top:80.4%"><b>6</b>Velocidad</p>
+      <p class="zl dk" style="left:72.1%;top:80.4%"><b>5</b>Auto stop</p>
+      <p class="zl dk" style="left:86.2%;top:80.4%"><b>8</b>Volumen</p>
     </div>
+    <button class="zoom-hit" id="zoomHit" type="button" aria-label="Ver los mandos de cerca"></button>
+    <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg>Mandos</span>
+    <button class="zoom-x" id="zoomX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Volver</button>
+    <p class="tt-tag" id="ttTag" aria-hidden="true"></p>
     <button class="hit hit-disc" id="hitDisc" aria-label="Pausar o seguir"></button>
     <button class="btn-gold open-btn" id="openBtn">Ábrelo</button>
   </section>
@@ -826,7 +861,7 @@ button, a { touch-action: manipulation; }
       <button class="m-guide" id="guiaBtn" type="button" aria-haspopup="dialog" aria-controls="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.5A3.5 3.5 0 0 1 5 16"/><path d="M9 9h5M9 12.5h5"/></svg>Cómo se usa</button>
       <button class="m-guide" id="practica" type="button"><span class="mini-v" aria-hidden="true"></span>Practicar conmigo</button>
     </div>
-    <p class="u-tip">Los mandos están en el tocadiscos: la rueda, el brazo y los dos interruptores pequeños. Tócalos.</p>
+    <p class="u-tip">Toca la esquina de los mandos del tocadiscos y se acerca para que los uses con calma.</p>
   </div>
 
   </div>
@@ -1689,6 +1724,16 @@ function applySpd() {
 }
 const knob = $("knob"), led = $("led"), lever = $("lever"), autoSw = $("autoSw"), spdBox = $("spd");
 const unitEl = $("unit"), ttTag = $("ttTag");
+// acercar la cámara a los mandos: primero se ven grandes y luego se tocan
+function zoom(on) {
+  if (unitEl.classList.contains("zoom") === on) return;
+  unitEl.classList.toggle("zoom", on); ttTag.classList.remove("show");
+  if (on) { click(.08); setTimeout(() => $("zoomX").focus({ preventScroll: true }), reduce ? 0 : 500); }
+  else { $("zoomHit").focus({ preventScroll: true }); }
+}
+$("zoomHit").addEventListener("click", () => zoom(true));
+$("zoomX").addEventListener("click", () => zoom(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.body.classList.contains("guia-on")) zoom(false); });
 let tagT = 0;
 function tag(el, txt) { // la etiqueta encima del mando que acabas de tocar
   ttTag.textContent = txt;
@@ -1836,7 +1881,7 @@ const coach = $("coach");
 function hint(c, ms) {
   document.querySelectorAll(".m-ctl.hint").forEach(el => el.classList.remove("hint"));
   const el = c && document.querySelector(`.m-ctl[data-c="${c}"]`);
-  if (el) { el.classList.add("hint"); if (ms) setTimeout(() => el.classList.remove("hint"), ms); }
+  if (el) { zoom(true); el.classList.add("hint"); if (ms) setTimeout(() => el.classList.remove("hint"), ms); }
 }
 function showStep() {
   const s = STEPS[step];
