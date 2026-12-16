@@ -399,6 +399,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .calley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:8px;padding-top:10px;border-top:.5px solid var(--line)}.calley span{display:inline-flex;align-items:center;gap:5px}
 .cli{display:flex;align-items:stretch;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}.cli:first-child{border-top:0}.clb{width:4px;border-radius:2px;flex:none}
 .clt{background:none!important;border:0;padding:0!important;min-height:0!important;text-align:left;font:inherit;color:inherit;flex:1;min-width:0}.clt b{display:block;font-size:16px;font-weight:600}.clt small{color:var(--mut);font-size:14px}
+#v-inicio .item .x{display:none}
 </style>
 </head>
 <body>
@@ -556,6 +557,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cls=n=>Math.abs(n)<.005?'mut':n>0?'up':'down';
 // id igual en todos los aparatos para la misma compra/gasto (así no se duplica al juntar)
 const idFijo=(b,arr)=>{let id=b,i=2;while(arr.some(x=>x.id===id))id=b+'-'+i++;return id};
+// Títulos de Moodle más limpios: sin "(cierra)" y sin TODO EN MAYÚSCULAS
+const tit=t=>{t=String(t||'').replace(/\s*\((cierra|abre)\)\s*$/i,'').replace(/\s*_\s*/g,' ').trim();const L=t.replace(/[^A-Za-zÁÉÍÓÚÑÜáéíóúñü]/g,''),U=L.replace(/[^A-ZÁÉÍÓÚÑÜ]/g,'');
+  if(L.length>6&&U.length/L.length>.7){t=t.toLowerCase().replace(/^\s*\S/,c=>c.toUpperCase()).replace(/\b(ut|ra|ce|pdf|ict|prl|ip|mk|ii|iii|iv)\b/gi,m=>m.toUpperCase())}return t};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const ICON={docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
@@ -611,7 +615,7 @@ let tf='p';
 const dCell=f=>{if(!f)return'<span class="dot" style="margin:0 19px"></span>';const d=pd(f);return`<div class="date"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('es-ES',{month:'short'}))}</span></div>`};
 const cuando=f=>{if(!f)return'';const n=dias(hoy(),f);return n===0?'Hoy':n===1?'Mañana':n===-1?'Ayer':n<0?'Hace '+(-n)+' días':'En '+n+' días'};
 const esExamen=e=>e.ex===1||e.e==='recu'||(e.n!==''&&e.n!=null)||/exam|prueba|recuperaci|test|cuestionario|evaluaci/i.test(e.t||'');
-function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(t.t)}</div>${(t.asig||t.src)?`<div class="s"${t.asig?' style="color:#007aff"':''}>${esc(t.asig?String(asigDe(t)).replace(/\s*\(1º\)\s*$/,' (1.º)'):t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
+function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done':''}"><button class="chk" data-ok="${L}:${esc(t.id)}" aria-pressed="${!!t.ok}" aria-label="Hecha"></button><button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${L}:${esc(t.id)}"><div class="t">${esc(tit(t.t))}</div>${(t.asig||t.src)?`<div class="s"${t.asig?' style="color:#007aff"':''}>${esc(t.asig?String(asigDe(t)).replace(/\s*\(1º\)\s*$/,' (1.º)'):t.src)}</div>`:""}${t.f?`<div class="s ${!t.ok&&t.f<hoy()?'down':''}">${esc(cuando(t.f))} · ${esc(fD(t.f))}</div>`:''}</button><button class="x" data-del="${L}:${esc(t.id)}" aria-label="Borrar">×</button></div>`}
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(list==='estudios'?e.a+' · '+e.t:e.t)}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'&&e.src?e.src:''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
 // ---- Exámenes: Pendientes | Hechos, separados por asignatura ----
@@ -624,7 +628,7 @@ const asigDe0=e=>asigDe(e)||(e.a==='Campus'?'Campus (sin asignatura)':'EVAGD (si
 const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
 function examRow(e,conA){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
-  return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([conA?asigDe0(e):'',e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
+  return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(tit(e.t))}</b><small>${esc([conA?asigDe0(e):'',e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
 function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
   $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc((k||'Todas').replace(/\s*\(1º\)\s*$/,''))}</button>`).join('');document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
   let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
@@ -737,7 +741,7 @@ function atajos(){const q=new URLSearchParams(location.search);let hizo=false;
 function pintarDomingo(){if(!$('iDom'))return;const d=new Date();const H=hoy();if(d.getDay()!==0){$('iDom').hidden=true;return}
   const hasta=ymd(new Date(d.getTime()+7*864e5));const ex=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&e.f<=hasta).sort(byF);const ta=[...D.tareas,...D.estudios.filter(e=>!esExamen(e))].filter(t=>!t.ok&&t.f&&t.f>H&&t.f<=hasta).length;
   let din='';if(INV){const sm=semaforo(WY['VWCE.DE'],WD['VWCE.DE']&&WD['VWCE.DE'].p);if(sm)din=`El VWCE ${sm.s>=0?'subió':'bajó'} un ${Math.abs(sm.s).toLocaleString('es-ES',{maximumFractionDigits:1})} % esta semana.`;const sem=(INV.gastos||[]).filter(x=>dias(x.f,H)<7).reduce((a,x)=>a+x.eur,0);if(sem)din+=` Gastaste ${fE(sem)} en 7 días.`}
-  $('iDom').hidden=false;$('iDomB').innerHTML=`<p style="margin:6px 0 0">${ex.length?`Tienes ${ex.length===1?'un examen':ex.length+' exámenes'} esta semana: ${ex.map(e=>esc(e.t)+' ('+esc(cuando(e.f).toLowerCase())+')').join(', ')}.`:'No tienes exámenes esta semana.'} ${ta?`Y ${ta} ${ta===1?'entrega':'entregas'}.`:''}</p>${din?`<p class="small" style="margin:8px 0 0">${esc(din)}</p>`:''}`}
+  $('iDom').hidden=false;$('iDomB').innerHTML=`<p style="margin:6px 0 0">${ex.length?`Tienes ${ex.length===1?'un examen':ex.length+' exámenes'} esta semana: ${ex.map(e=>esc(tit(e.t))+' ('+esc(cuando(e.f).toLowerCase())+')').join(', ')}.`:'No tienes exámenes esta semana.'} ${ta?`Y ${ta} ${ta===1?'entrega':'entregas'}.`:''}</p>${din?`<p class="small" style="margin:8px 0 0">${esc(din)}</p>`:''}`}
 // Moodle a veces manda la misma entrega dos veces (fecha cambiada): dejar solo la más nueva
 function dedupEst(){const m=new Map(),keep=[];for(const e of D.estudios){if(!e||!e.t){keep.push(e);continue}const k=[e.a||'',e.asig||'',String(e.t).trim().toLowerCase()].join('|');const o=m.get(k);if(!o){m.set(k,e);keep.push(e);continue}
   const nw=(e.f||'')>=(o.f||'')?e:o,old=nw===e?o:e;if(old.ok&&!nw.ok)nw.ok=old.ok;if((nw.n===''||nw.n==null)&&old.n!==''&&old.n!=null)nw.n=old.n;if(!nw.e&&old.e)nw.e=old.e;m.set(k,nw);keep[keep.indexOf(o)]=nw}D.estudios=keep}
@@ -1199,7 +1203,7 @@ function pintarCal(){if(!$('calG'))return;const I=calItems(),por={};for(const e 
   $('calG').innerHTML=h;
   const L=(por[calSel]||[]).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
   $('calDT').textContent=calSel===H?'Hoy':pd(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
-  $('calL').innerHTML=L.length?L.map(e=>`<div class="cli"><span class="clb" style="background:${e._c}"></span><button type="button" class="clt" data-ed="${e._l}:${esc(e.id)}"><b>${esc(e.t)}</b><small>${esc([e.h,e._l==='estudios'?(e.asig?asigDe(e):e.a):e._l==='tareas'?'Tarea':''].filter(Boolean).join(' · '))}</small></button></div>`).join(''):'<p class="small" style="margin:4px 0 0">Nada apuntado este día.</p>'}
+  $('calL').innerHTML=L.length?L.map(e=>`<div class="cli"><span class="clb" style="background:${e._c}"></span><button type="button" class="clt" data-ed="${e._l}:${esc(e.id)}"><b>${esc(tit(e.t))}</b><small>${esc([e.h,e._l==='estudios'?(e.asig?asigDe(e):e.a):e._l==='tareas'?'Tarea':''].filter(Boolean).join(' · '))}</small></button></div>`).join(''):'<p class="small" style="margin:4px 0 0">Nada apuntado este día.</p>'}
 $('calG').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;calSel=b.dataset.cd;pintarCal()});
 const calMov=n=>{let [y,m]=calYM.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}calYM=y+'-'+pad(m);pintarCal()};
 $('calP').onclick=()=>calMov(-1);$('calN').onclick=()=>calMov(1);$('calHoy').onclick=()=>{calSel=hoy();calYM=calSel.slice(0,7);pintarCal()};
@@ -1302,7 +1306,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16j';
+const VER='2026-12-16k';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
