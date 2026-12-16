@@ -1101,7 +1101,9 @@ $('bPaste').onclick=()=>custom('Pegar datos',`<p class="small" style="margin-top
 function mezclar(x){const mg=merging;merging=true;try{return mezclar0(x)}finally{merging=mg}}
 function mezclar0(x){let n=0;if(x.repaso&&typeof x.repaso==='object'){if(!INV)INV=structuredClone(SEED);INV.repaso=x.repaso;n++}for(const k in D){if(!Array.isArray(x[k]))continue;for(const it of x[k]){if(!it||typeof it.id!=='string')continue;const i=D[k].findIndex(y=>y.id===it.id);if(k==='estudios'&&i>=0&&(it.u||0)<=(D[k][i].u||0)){const L=D[k][i];let c=0;if(it.asig&&L.asig!==it.asig){L.asig=it.asig;c=1}if(it.n!==''&&it.n!=null&&(L.n===''||L.n==null)&&L.e!=='no'){L.n=it.n;c=1}if(c){putItem(k,L);n++}}if(i<0||(it.u||0)>(D[k][i].u||0)){if(i<0)D[k].push(it);else D[k][i]=it;putItem(k,it);n++}}}
   if(x.inv&&x.inv.vwce&&x.inv.cuenta){const vacio=!INV||(!INV.vwce.movs.length&&!INV.cuenta.movs.length);
-    const del=DELs();if(vacio){const keep={pos:INV&&INV.pos,gastos:INV&&INV.gastos,watch:INV&&INV.watch,wOff:INV&&INV.wOff,auto:INV&&INV.auto,paga:INV&&INV.paga};INV={...x.inv};for(const k in keep)if(keep[k])INV[k]=keep[k]}else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!del[m.id]&&!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}
+    const del=DELs();if(!vacio&&x.inv.corte){const c=x.inv.corte;for(const t of['vwce','cuenta']){const rid=new Set(x.inv[t].movs.map(m=>m.id));INV[t].movs=[...x.inv[t].movs.filter(m=>!del[m.id]),...INV[t].movs.filter(m=>!rid.has(m.id)&&(m.f>c||m.auto))]}
+      if(Array.isArray(x.inv.pos)){const rid=new Set(x.inv.pos.map(m=>m.id));INV.pos=[...x.inv.pos.filter(m=>!del[m.id]),...(INV.pos||[]).filter(m=>!rid.has(m.id)&&m.f>c)]}}
+    if(vacio){const keep={pos:INV&&INV.pos,gastos:INV&&INV.gastos,watch:INV&&INV.watch,wOff:INV&&INV.wOff,auto:INV&&INV.auto,paga:INV&&INV.paga};INV={...x.inv};for(const k in keep)if(keep[k])INV[k]=keep[k]}else{for(const t of['vwce','cuenta'])for(const m of x.inv[t].movs)if(!del[m.id]&&!INV[t].movs.some(y=>y.id===m.id))INV[t].movs.push(m);Object.assign(INV.vwce.precios,x.inv.vwce.precios)}
     const igual=(k,a,b)=>a.id===b.id||(Math.abs((a.eur||0)-(b.eur||0))<.01&&a.f===b.f&&(k==='pos'?a.s===b.s&&a.tipo===b.tipo:a.cat===b.cat));
     for(const k of['pos','gastos'])for(const m of x.inv[k]||[])if(m&&m.id&&!del[m.id]&&!(INV[k]||(INV[k]=[])).some(y=>igual(k,y,m)))INV[k].push(m);saveInv();n++}
   return n}
@@ -1210,7 +1212,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16c';
+const VER='2026-12-16d';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
