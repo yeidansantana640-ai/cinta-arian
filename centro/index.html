@@ -390,6 +390,15 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .fah .ch2{width:16px;height:16px;color:#8e8e93;transform:rotate(-90deg);transition:transform .25s}.fa[data-ab] .ch2{transform:none}.fab{display:none;padding:0 0 8px}.fa[data-ab] .fab{display:block}.fab .frow{padding:8px 0}
 .gx h2{margin-bottom:4px}.gx .row{align-items:center}.gx .row:first-of-type{border-top:0}.gx .row b{text-align:right;min-width:0;flex-shrink:1}.gx .row .mut{flex-shrink:0;max-width:55%}
 .dcr{display:flex;align-items:center;gap:6px;border-top:.5px solid var(--line)}.dcr:first-child{border-top:0}.dco{display:flex;align-items:center;gap:14px;flex:1;min-width:0;background:none!important;border:0;padding:12px 0!important;text-align:left;font:inherit;color:inherit;min-height:0!important}.dco .md{flex:1;min-width:0}.dco b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dco small{color:var(--mut);font-size:13px}.dci{width:40px;height:48px;border-radius:8px;background:#ff3b301a;color:#ff3b30;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.cal{padding-bottom:12px}.calh{display:flex;align-items:center;gap:6px;margin-bottom:10px}.calh b{font-size:20px;font-weight:700;flex:1}
+.calb{width:36px;height:36px;min-height:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;font-size:26px;line-height:1;border:0}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.calw span{font-size:12px;font-weight:600;color:var(--mut);padding:4px 0}
+.cd{background:none!important;border:0;min-height:0!important;padding:4px 0 6px!important;display:flex;flex-direction:column;align-items:center;gap:3px;color:inherit;font:inherit;border-radius:12px!important}
+.cd b{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:17px;font-weight:500}.cd.hoy b{color:#ff3b30;font-weight:700}.cd.sel b{background:#1d1d1f;color:#fff}.cd.hoy.sel b{background:#ff3b30;color:#fff}
+.cd i{display:flex;gap:3px;height:6px}.cd em,.calley em{width:6px;height:6px;border-radius:50%;display:inline-block}
+.calley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:8px;padding-top:10px;border-top:.5px solid var(--line)}.calley span{display:inline-flex;align-items:center;gap:5px}
+.cli{display:flex;align-items:stretch;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}.cli:first-child{border-top:0}.clb{width:4px;border-radius:2px;flex:none}
+.clt{background:none!important;border:0;padding:0!important;min-height:0!important;text-align:left;font:inherit;color:inherit;flex:1;min-width:0}.clt b{display:block;font-size:16px;font-weight:600}.clt small{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -427,6 +436,11 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 
 <section id="v-agenda" hidden>
   <div class="hd"><div><div class="eyebrow">Lo que viene</div><h1>Agenda</h1></div></div>
+  <div class="card cal"><div class="calh"><b id="calM"></b><button type="button" class="lnkb" id="calHoy">Hoy</button><button type="button" class="calb" id="calP" aria-label="Mes anterior">‹</button><button type="button" class="calb" id="calN" aria-label="Mes siguiente">›</button></div>
+    <div class="calw"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="calg" id="calG"></div>
+    <div class="calley"><span><em style="background:#ff3b30"></em>Examen</span><span><em style="background:#ff9500"></em>Entrega</span><span><em style="background:#34c759"></em>Tarea</span><span><em style="background:#007aff"></em>Tuyo</span></div></div>
+  <div class="card"><div class="ch"><h2 id="calDT">Hoy</h2><button type="button" class="lnkb" id="calAdd">+ Añadir</button></div><div id="calL"></div></div>
+  <div class="eyebrow" style="display:block;margin:20px 4px 8px">Lo que viene</div>
   <div class="card" id="lAgenda"></div>
 </section>
 
@@ -496,7 +510,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
     <div class="acts"><button id="pcSave">Guardar</button><a class="pri" id="pcOpen" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:14px;text-decoration:none;font-weight:600;min-height:44px" href="#pc">Abrir</a></div>
     <div class="err" id="pcErr"></div></div>
   <div class="card s" id="syC"><h2>Sincronizar mis aparatos</h2><p class="small" style="margin:4px 0 12px" id="syTx">Para que lo que apuntes en el móvil salga en la tablet (y al revés). Se guarda cifrado con tu PIN y tu llave.</p>
-    <label for="syTok" style="margin-top:0">Código de GitHub</label><input id="syTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+    <a class="pri" href="https://github.com/settings/tokens/new?scopes=public_repo&description=Mi%20centro" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;margin-bottom:12px">1. Crear código en GitHub</a><p class="small" style="margin:0 0 10px">Se abre GitHub ya relleno: baja, pulsa el botón verde “Generate token” y copia el código. Luego pégalo aquí.</p><label for="syTok" style="margin-top:0">Código de GitHub</label><input id="syTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
     <div class="acts"><button id="sySave" class="pri">Conectar</button><button id="syLink">Copiar enlace para otro aparato</button></div><p class="small" id="syEst" style="margin:10px 0 0"></p></div>
   <div class="card s"><h2>Copia de seguridad</h2><p class="small" style="margin:4px 0 12px">Guarda todo en un archivo (en iCloud Drive o Archivos). Si cambias de móvil o se borra la app, lo recuperas en un toque. Tu PIN y tu llave no van dentro.</p>
     <div class="acts" style="margin-top:0"><button id="bCopiaG" class="pri">Guardar copia</button><label for="bCopiaR" class="btnl">Recuperar copia</label></div><input type="file" id="bCopiaR" accept=".json,application/json" hidden><p class="small" id="cpUlt" style="margin:10px 0 0"></p></div>
@@ -737,6 +751,7 @@ function render(){dedupEst();for(const e of D.estudios)if(e&&e.a&&!['EVAGD','Cam
   const ns=D.notas.filter(n=>!q||(n.t+' '+n.x).toLowerCase().includes(q)).sort((a,b)=>(b.u||0)-(a.u||0));
   $('lNotas').innerHTML=ns.length?ns.map(n=>`<button class="note" data-ed="notas:${esc(n.id)}"><b>${esc(n.t||'Sin título')}</b><span>${esc(n.x)}</span></button>`).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No hay notas con eso.':'Sin notas todavía. Pulsa + para escribir una.'}</div>`;
   // Agenda
+  if(typeof pintarCal==='function')pintarCal();
   const ag=[...D.agenda.map(e=>({...e,_l:'agenda'})),...D.estudios.filter(e=>e.f&&e.e!=='no').map(e=>({...e,_l:'estudios'}))];const ev=ag.filter(e=>e.f>=H).sort(byF),pas=ag.filter(e=>e.f<H).sort(byF).reverse().slice(0,5);
   $('lAgenda').innerHTML=(ev.length?ev.map(e=>eventoRow(e,e._l)).join(''):'<div class="empty">No tienes nada próximo. Pulsa + para apuntar algo.</div>')+(pas.length?`<div class="tag" style="margin-top:14px">Pasados</div>`+pas.map(e=>eventoRow(e,e._l)).join(''):'');
   // Estudios
@@ -842,7 +857,7 @@ function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceSta
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('bAdd').hidden=vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
-$('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
+$('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();if(vista==='agenda')return $('calAdd').click();abrirForm(LIST[vista]?vista:'tareas',null)};
 
 // ===== Inversiones =====
 const SEED={vwce:{movs:[],precios:{}},cuenta:{movs:[],tae:1.15,ret:19},metas:{meta:10000,boda:0,bodaF:'',mensual:20}};
@@ -1170,6 +1185,27 @@ document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.tes
 
 
 
+// ---- Agenda como calendario ----
+let calSel=hoy(),calYM=hoy().slice(0,7);
+function calItems(){const it=[];for(const e of D.agenda)if(e.f)it.push({...e,_l:'agenda',_c:'#007aff'});
+  for(const e of D.estudios)if(e.f&&e.e!=='no')it.push({...e,_l:'estudios',_c:esExamen(e)?'#ff3b30':'#ff9500'});
+  for(const t of D.tareas)if(t.f&&!t.ok)it.push({...t,_l:'tareas',_c:'#34c759'});return it}
+function pintarCal(){if(!$('calG'))return;const I=calItems(),por={};for(const e of I)(por[e.f]||(por[e.f]=[])).push(e);
+  const [y,m]=calYM.split('-').map(Number),d1=new Date(y,m-1,1),off=(d1.getDay()+6)%7,nd=new Date(y,m,0).getDate(),H=hoy();
+  $('calM').textContent=d1.toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  let h='';for(let i=0;i<off;i++)h+='<span></span>';
+  for(let d=1;d<=nd;d++){const f=y+'-'+pad(m)+'-'+pad(d),L=por[f]||[],cs=[...new Set(L.map(e=>e._c))].slice(0,3);
+    h+=`<button type="button" class="cd${f===H?' hoy':''}${f===calSel?' sel':''}" data-cd="${f}" aria-label="${d}${L.length?', '+L.length+' cosas':''}"><b>${d}</b><i>${cs.map(c=>`<em style="background:${c}"></em>`).join('')}</i></button>`}
+  $('calG').innerHTML=h;
+  const L=(por[calSel]||[]).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
+  $('calDT').textContent=calSel===H?'Hoy':pd(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+  $('calL').innerHTML=L.length?L.map(e=>`<div class="cli"><span class="clb" style="background:${e._c}"></span><button type="button" class="clt" data-ed="${e._l}:${esc(e.id)}"><b>${esc(e.t)}</b><small>${esc([e.h,e._l==='estudios'?(e.asig?asigDe(e):e.a):e._l==='tareas'?'Tarea':''].filter(Boolean).join(' · '))}</small></button></div>`).join(''):'<p class="small" style="margin:4px 0 0">Nada apuntado este día.</p>'}
+$('calG').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;calSel=b.dataset.cd;pintarCal()});
+const calMov=n=>{let [y,m]=calYM.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}calYM=y+'-'+pad(m);pintarCal()};
+$('calP').onclick=()=>calMov(-1);$('calN').onclick=()=>calMov(1);$('calHoy').onclick=()=>{calSel=hoy();calYM=calSel.slice(0,7);pintarCal()};
+$('calAdd').onclick=()=>{abrirForm('agenda',null);setTimeout(()=>{if($('ff-f'))$('ff-f').value=calSel},30)};
+(()=>{let x0=null;const g=$('calG');g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});g.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)calMov(dx<0?1:-1);x0=null},{passive:true})})();
+
 // ---- Documentos: locales en IndexedDB (solo este aparato) + compartidos cifrados en docs/ del repo ----
 const DCDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open('centroDocs',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const dcTx=async(m,fn)=>{const db=await DCDB();return new Promise((ok,ko)=>{const t=db.transaction('d',m),st=t.objectStore('d');const q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)})};
@@ -1266,7 +1302,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16i';
+const VER='2026-12-16j';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
