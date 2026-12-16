@@ -598,8 +598,8 @@ const asigDe=e=>{const a=(e.asig||'').trim();return a?(asigNom()[a]||a):'';}
 const asigDe0=e=>asigDe(e)||(e.a==='Campus'?'Campus (sin asignatura)':'EVAGD (sin asignatura)');
 const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
-function examRow(e){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
-  return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
+function examRow(e,conA){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
+  return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(e.t)}</b><small>${esc([conA?asigDe0(e):'',e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
 function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
   $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc(k||'Todas')}</button>`).join('');
   let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
@@ -608,7 +608,9 @@ function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen),
   const lista=(nVista==='p'?pend:hech).sort(byF);if(nVista==='h')lista.reverse();
   const G={},ORIG={};for(const e of lista){const k=asigDe0(e);(G[k]||(G[k]=[])).push(e);if(e.asig)ORIG[k]=e.asig.trim()}
   const cerr=JSON.parse(localStorage.getItem('asigCerr')||'{}');
-  $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
+  if(nVista==='p'&&!nAsg&&lista.length){const fut=lista.filter(e=>e.f&&e.f>=H).sort(byF),pas=lista.filter(e=>e.f&&e.f<H).sort(byF).reverse(),sin=lista.filter(e=>!e.f);
+    $('lEstudios').innerHTML=(fut.length?`<div class="card">${fut.map(e=>examRow(e,1)).join('')}</div>`:'')+(pas.length||sin.length?`<div class="eyebrow" style="display:block;margin:18px 4px 8px">Ya pasados, falta la nota</div><div class="card">${[...pas,...sin].map(e=>examRow(e,1)).join('')}</div>`:'');}
+  else $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
     return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}${ORIG[k]?` · <span class="ren" data-ren="${esc(ORIG[k])}" role="button" tabindex="0">Cambiar nombre</span>`:''}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
     :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nAsg?' en esta asignatura':'')+'.':'Aún no has puesto ninguna nota'+(nAsg?' en esta asignatura':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
   const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
@@ -1212,7 +1214,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16d';
+const VER='2026-12-16e';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
