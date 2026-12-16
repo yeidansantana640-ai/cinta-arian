@@ -389,6 +389,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 .fah .md{flex:1;min-width:0}.fah b{display:block;font-size:16px;font-weight:600}.fah small{color:var(--mut);font-size:13px}.fn{font-size:20px;font-weight:700;min-width:28px;text-align:right}
 .fah .ch2{width:16px;height:16px;color:#8e8e93;transform:rotate(-90deg);transition:transform .25s}.fa[data-ab] .ch2{transform:none}.fab{display:none;padding:0 0 8px}.fa[data-ab] .fab{display:block}.fab .frow{padding:8px 0}
 .gx h2{margin-bottom:4px}.gx .row{align-items:center}.gx .row:first-of-type{border-top:0}.gx .row b{text-align:right;min-width:0;flex-shrink:1}.gx .row .mut{flex-shrink:0;max-width:55%}
+.dcr{display:flex;align-items:center;gap:6px;border-top:.5px solid var(--line)}.dcr:first-child{border-top:0}.dco{display:flex;align-items:center;gap:14px;flex:1;min-width:0;background:none!important;border:0;padding:12px 0!important;text-align:left;font:inherit;color:inherit;min-height:0!important}.dco .md{flex:1;min-width:0}.dco b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dco small{color:var(--mut);font-size:13px}.dci{width:40px;height:48px;border-radius:8px;background:#ff3b301a;color:#ff3b30;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
 <body>
@@ -473,6 +474,13 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
   </div>
 </section>
 
+<section id="v-docs" hidden>
+  <div class="hd"><div><div class="eyebrow">Papeles importantes</div><h1>Documentos</h1></div></div>
+  <div class="card"><div id="dcList"></div></div>
+  <div class="acts" style="margin-top:14px"><label for="dcIn" class="pri" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;color:#fff;margin:0;cursor:pointer;font-weight:600;flex:1">Añadir documento</label></div>
+  <input type="file" id="dcIn" accept="application/pdf,image/*" hidden>
+  <p class="small" style="margin:12px 4px 0">Puedes subir un PDF o hacer una foto. Lo que añades aquí se queda solo en este aparato. Si quieres un documento en todos tus aparatos, mándamelo en el chat con su nombre y lo guardo cifrado con tu PIN y tu llave.</p>
+</section>
 <section id="v-faltas" hidden>
   <div class="hd"><div><div class="eyebrow">Asistencia</div><h1>Faltas</h1></div></div>
   <div id="fNue"></div>
@@ -536,8 +544,8 @@ const cls=n=>Math.abs(n)<.005?'mut':n>0?'up':'down';
 const idFijo=(b,arr)=>{let id=b,i=2;while(arr.some(x=>x.id===id))id=b+'-'+i++;return id};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const ICON={faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
-const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['faltas','Faltas'],['agenda','Agenda'],['inversiones','Dinero']];
+const ICON={docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
+const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero']];
 $('nav').innerHTML=TABS.map(([k,l])=>`<a class="tab" href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
 
 // Listas genéricas
@@ -807,7 +815,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${it('inversiones:p','Dinero',EURO)}
+   ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
 function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':$('dGas')&&!$('dGas').hidden?'g':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
@@ -832,7 +840,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceState(null,'','#inversiones');h='inversiones';setTimeout(()=>vistaD('g'),0)}vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -1162,6 +1170,27 @@ document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.tes
 
 
 
+// ---- Documentos: locales en IndexedDB (solo este aparato) + compartidos cifrados en docs/ del repo ----
+const DCDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open('centroDocs',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const dcTx=async(m,fn)=>{const db=await DCDB();return new Promise((ok,ko)=>{const t=db.transaction('d',m),st=t.objectStore('d');const q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)})};
+const dcLocal=()=>dcTx('readonly',st=>st.getAll()).catch(()=>[]);
+let dcRem=null;
+async function dcBytes(j){const pin=localStorage.getItem('centroPin'),ll=localStorage.getItem('centroLlave')||'';if(!pin||!ll)throw new Error('pin');
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin+':'+ll),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.it||200000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct)))}
+async function dcRemotos(){if(dcRem)return dcRem;try{const r=await fetch('docs/index.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return dcRem=[];dcRem=JSON.parse(new TextDecoder().decode(await dcBytes(await r.json())))}catch(e){dcRem=null;return[]}return dcRem}
+const dcIco=t=>/pdf/.test(t)?'PDF':'IMG';
+async function pintarDocs(){if(!$('dcList'))return;const L=(await dcLocal()).map(d=>({...d,loc:1})),R=(await dcRemotos()).map(d=>({...d,loc:0}));const all=[...R,...L].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  $('dcList').innerHTML=all.length?all.map(d=>`<div class="dcr"><button type="button" class="dco" data-dco="${d.loc}:${esc(d.id)}"><span class="dci">${dcIco(d.tipo||'')}</span><span class="md"><b>${esc(d.nombre)}</b><small>${esc(d.f?fD(d.f):'')}${d.loc?' · Solo en este aparato':' · En todos tus aparatos'}</small></span></button>${d.loc?`<button type="button" class="x" data-dcdel="${esc(d.id)}" aria-label="Borrar">×</button>`:''}</div>`).join(''):'<div class="empty">Aún no tienes documentos. Añade tu DNI, la tarjeta sanitaria o lo que quieras tener a mano.</div>'}
+async function abrirDoc(loc,id){const w=null;let blob;try{if(+loc){const d=(await dcLocal()).find(x=>x.id===id);blob=d&&d.blob}else{const d=(await dcRemotos()).find(x=>x.id===id);const r=await fetch('docs/'+d.file+'?t='+Date.now(),{cache:'no-store'});blob=new Blob([await dcBytes(await r.json())],{type:d.tipo||'application/pdf'})}}catch(e){return toast('No se pudo abrir el documento')}
+  if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)}
+$('dcIn').onchange=()=>{const f=$('dcIn').files[0];$('dcIn').value='';if(!f)return;if(f.size>25e6)return toast('Ese archivo es muy grande (máx. 25 MB)');
+  custom('Nombre del documento',`<label for="dcN" style="margin-top:0">Cómo se llama</label><input id="dcN" placeholder="Ej. DNI, Tarjeta sanitaria" value="${esc(f.name.replace(/\.[^.]+$/,''))}">`,async()=>{const n=$('dcN').value.trim();if(!n)return err('Ponle un nombre.');
+    try{const buf=await f.arrayBuffer();await dcTx('readwrite',st=>st.put({id:uid(),nombre:n,f:hoy(),tipo:f.type||'application/pdf',blob:new Blob([buf],{type:f.type||'application/pdf'})}));$('sForm').classList.remove('on');toast('Documento guardado');pintarDocs()}catch(e){err('No se pudo guardar en este aparato.')}});setTimeout(()=>$('dcN')&&$('dcN').select(),60)};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-dco]');if(o){const i=o.dataset.dco.indexOf(':');return abrirDoc(o.dataset.dco.slice(0,i),o.dataset.dco.slice(i+1))}
+  const d=e.target.closest('[data-dcdel]');if(d){const id=d.dataset.dcdel;custom('Borrar documento','<p class="small" style="margin:0">Se borra de este aparato. ¿Seguro?</p>',async()=>{await dcTx('readwrite',st=>st.delete(id));$('sForm').classList.remove('on');pintarDocs()})}});
+
 // ---- Faltas (vienen de EVAGD en datos.json; "vista" se guarda en este aparato) ----
 const FT={FI:['Injustificada','Injustificadas','#ff3b30'],FJ:['Justificada','Justificadas','#34c759'],RI:['Retraso','Retrasos','#ff9500']};
 const faltasL=()=>{try{return JSON.parse(localStorage.getItem('centroFaltas')||'[]')}catch(e){return[]}};
@@ -1237,7 +1266,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16h';
+const VER='2026-12-16i';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
