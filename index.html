@@ -49,14 +49,14 @@ button { font: inherit; color: inherit; }
 @keyframes foil { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 
 /* ---------- La habitación ---------- */
-.amb { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.amb { position: fixed; inset: -25vh 0; /* más alto que la pantalla: en iPhone, al hacer scroll, no deja franjas negras */ z-index: 0; pointer-events: none; overflow: hidden; }
 .amb i { position: absolute; inset: -35%; background: center / cover no-repeat; opacity: 0; filter: blur(70px) saturate(1.6) brightness(.55); transition: opacity 2.2s ease; animation: amb 80s linear infinite; }
 .amb i.on { opacity: .8; }
 @media (min-width: 980px) { .amb i.on { opacity: .5; } }
 .amb::before { content: ""; position: absolute; inset: 0;
   background: radial-gradient(70% 45% at 50% 48%, rgba(214,169,92,.16), transparent 70%), radial-gradient(60% 40% at 80% 6%, rgba(120,60,30,.16), transparent 70%); }
 @keyframes amb { to { transform: rotate(360deg); } }
-.vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(5,3,2,.78) 100%); }
+.vig { position: fixed; inset: -25vh 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(5,3,2,.78) 100%); }
 .grain { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
   animation: grain .9s steps(5) infinite; }
@@ -290,72 +290,37 @@ body.opened .now { opacity: 1; transform: none; }
 .sh-in { position: relative; }
 /* el tocadiscos visto desde arriba */
 .dk { position: relative; border-radius: 22px; padding: 10px; background: linear-gradient(180deg, #f4ecdd, #dcd0bb); box-shadow: 0 26px 40px -26px rgba(0,0,0,.95), inset 0 -3px 0 rgba(0,0,0,.08); }
+.dk { position: relative; }
 .dk svg { display: block; width: 100%; height: auto; border-radius: 14px; }
 .sheet.open .dk { animation: dkIn .7s cubic-bezier(.23,1,.32,1) .12s both; }
 @keyframes dkIn { from { opacity: 0; transform: translateY(18px) scale(.96); } }
-.dk-now { margin: 12px 2px 0; min-height: 1.4em; text-align: center; font: italic 400 15px/1.4 var(--f-d); color: #cdbfa9; text-wrap: balance; }
+.dk-now { display: none; margin: 12px 2px 0; min-height: 1.4em; text-align: center; font: italic 400 15px/1.4 var(--f-d); color: #cdbfa9; text-wrap: balance; }
 .dk-now b { font-style: normal; font-weight: 600; color: var(--paper); }
-/* los cuatro mandos */
-.m-plate { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding: 18px 10px 14px; border-radius: 20px;
-  background: radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(180deg, #1b1715, #100d0c);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.04), 0 24px 40px -24px rgba(0,0,0,.95), 0 0 0 1px rgba(214,169,92,.16); }
-.m-ctl { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; min-height: 128px; padding: 8px 4px; border-radius: 14px; transition: background-color .3s; }
-.m-lb { margin: 0; min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; font: 10px/1.2 var(--f-m); letter-spacing: .14em; text-transform: uppercase; color: #e9dfcf; text-align: center; }
-.m-lb b, .g-sec .n, .g-part > .n { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(214,169,92,.7); color: var(--brass2); font: 700 9px var(--f-m); letter-spacing: 0; }
-.m-ctl.hint { background: rgba(214,169,92,.09); }
-.m-ctl.hint::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(246,220,160,.75); animation: hint 1.6s ease-in-out infinite; }
-@keyframes hint { 50% { box-shadow: 0 0 0 1.5px rgba(246,220,160,.2), 0 0 22px rgba(214,169,92,.35); } }
-/* 8 · rueda */
-.knob { --a: 81deg; position: relative; width: 80px; height: 80px; border-radius: 50%; cursor: grab; touch-action: none; outline: none;
-  background: repeating-conic-gradient(from 0deg, #3a3330 0 3deg, #171312 3deg 6deg); box-shadow: 0 10px 18px -6px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); }
-.knob::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; pointer-events: none; /* la escala impresa */
-  background: conic-gradient(from -135deg, rgba(233,223,207,.55) 0 1.5deg, transparent 1.5deg 27deg, rgba(233,223,207,.55) 27deg 28.5deg, transparent 28.5deg 54deg, rgba(233,223,207,.55) 54deg 55.5deg, transparent 55.5deg 81deg, rgba(233,223,207,.55) 81deg 82.5deg, transparent 82.5deg 108deg, rgba(233,223,207,.55) 108deg 109.5deg, transparent 109.5deg 135deg, rgba(233,223,207,.55) 135deg 136.5deg, transparent 136.5deg 162deg, rgba(233,223,207,.55) 162deg 163.5deg, transparent 163.5deg 189deg, rgba(233,223,207,.55) 189deg 190.5deg, transparent 190.5deg 216deg, rgba(233,223,207,.55) 216deg 217.5deg, transparent 217.5deg 243deg, rgba(233,223,207,.55) 243deg 244.5deg, transparent 244.5deg 268.5deg, rgba(246,220,160,.9) 268.5deg 270deg, transparent 270deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); mask: radial-gradient(closest-side, transparent 86%, #000 87%, #000 99%, transparent); }
-.kn-cap { position: absolute; inset: 9px; border-radius: 50%; transform: rotate(var(--a)); transition: transform .12s var(--out);
-  background: radial-gradient(circle at 38% 30%, #4a423e, #1d1817 55%, #0e0b0a); box-shadow: inset 0 1px 1px rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.8); }
-.kn-cap i { position: absolute; left: 50%; top: 5px; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 2px; background: #f1e7d6; box-shadow: 0 0 6px rgba(246,220,160,.6); }
-.knob:active { cursor: grabbing; }
-.knob:focus-visible { box-shadow: 0 0 0 3px rgba(246,220,160,.8), 0 10px 18px -6px rgba(0,0,0,.9); }
-.led { position: absolute; top: 10px; right: 16%; width: 8px; height: 8px; border-radius: 50%; background: #3a1a16; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); transition: background-color .25s, box-shadow .25s; }
-.led.on { background: #ff5a44; box-shadow: 0 0 8px 1px rgba(255,90,68,.85), 0 0 18px rgba(255,90,68,.45); }
-/* 6 · velocidad */
-.spd { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 150px; height: 46px; padding: 4px; border-radius: 12px; margin-bottom: 17px;
-  background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); }
-.spd-th { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; transform: translateX(calc(var(--i) * 100%)); transition: transform .34s var(--spring);
-  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 6px rgba(0,0,0,.7); }
-.spd button { position: relative; z-index: 1; border: 0; background: none; cursor: pointer; font: 700 13px var(--f-m); color: #9a8e82; border-radius: 9px; transition: color .25s; }
-.spd button[aria-checked="true"] { color: #1a1412; }
-.spd button:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 1px; }
-/* 5 · auto stop */
-.sw { display: flex; align-items: center; gap: 9px; min-height: 46px; margin-bottom: 17px; border: 0; background: none; cursor: pointer; padding: 0 4px; }
-.sw-t { font: 700 10px var(--f-m); letter-spacing: .12em; color: #6f655c; transition: color .25s; }
-.sw[aria-checked="false"] .sw-t:first-child, .sw[aria-checked="true"] .sw-t:last-child { color: #f1e7d6; }
-.sw-tr { position: relative; width: 54px; height: 28px; border-radius: 999px; background: #0b0908; box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06); }
-.sw-k { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; transition: transform .3s var(--spring);
-  background: linear-gradient(180deg, #d9d2c8, #9d958b); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 4px rgba(0,0,0,.7); }
-.sw[aria-checked="true"] .sw-k { transform: translateX(26px); }
-.sw:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 8px; }
-/* 4 · palanca del brazo */
-.lever { position: relative; width: 120px; height: 66px; border: 0; background: none; cursor: pointer; padding: 0; }
-.lv-slot { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; border-radius: 6px; background: #0b0908; box-shadow: inset 0 2px 4px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.06); }
-.lv-arm { position: absolute; left: 50%; top: 33px; width: 46px; height: 12px; margin-left: -6px; transform-origin: 6px 50%; transform: rotate(14deg); transition: transform .45s var(--spring); }
-.lv-arm::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e9e2d8, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.8); }
-.lv-arm i { position: absolute; left: 8px; top: 3px; right: 0; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #e6dfd5, #8f877d); box-shadow: 0 2px 4px rgba(0,0,0,.7); }
-.lever[aria-pressed="true"] .lv-arm { transform: translateY(-18px) rotate(-14deg); }
-.lv-t { position: absolute; right: 64%; font: 700 9px var(--f-m); letter-spacing: .1em; color: #6f655c; transition: color .25s; }
-.lv-up { top: 6px; } .lv-dn { bottom: 6px; }
-.lever[aria-pressed="true"] .lv-up, .lever[aria-pressed="false"] .lv-dn { color: #f1e7d6; }
-.lever:focus-visible { outline: 2px solid rgba(246,220,160,.8); outline-offset: 2px; border-radius: 10px; }
-/* la etiqueta que dice qué has tocado */
-.tt-tag { position: absolute; z-index: 3; left: 0; top: 0; margin: 0; padding: 7px 12px; white-space: nowrap; pointer-events: none; border-radius: 999px;
-  font: 700 13px/1 var(--f-b); color: var(--ink); background: linear-gradient(180deg, #fff6e6, #ecdcc0); box-shadow: 0 8px 18px -8px rgba(0,0,0,.9), inset 0 0 0 1px rgba(214,169,92,.55);
-  opacity: 0; transform: translate(-50%, -100%) translateY(4px) scale(.94); transition: opacity .2s ease, transform .25s var(--out); }
-.tt-tag.show { opacity: 1; transform: translate(-50%, -100%); }
-.m-practice { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 14px; cursor: pointer;
-  border: 1px solid rgba(214,169,92,.45); background: linear-gradient(180deg, rgba(255,240,210,.07), rgba(255,240,210,.02)); color: var(--paper); font: 700 15px var(--f-b); transition: background-color .2s, transform .16s var(--out); }
-.m-practice .mini-v { width: 28px; height: 28px; }
-.m-practice:active { transform: scale(.98); }
-@media (hover: hover) { .m-practice:hover { background: rgba(255,240,210,.1); } .sh-x:hover { background: rgba(255,240,210,.12); } }
+.g-sec .n, .g-part > .n { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(214,169,92,.7); color: var(--brass2); font: 700 9px var(--f-m); letter-spacing: 0; }
+/* el tutorial */
+.tu-bar { height: 3px; margin: 0 2px 14px; border-radius: 2px; background: rgba(246,220,160,.14); overflow: hidden; }
+.tu-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass2)); transform-origin: 0 50%; transform: scaleX(0); transition: transform .5s cubic-bezier(.23,1,.32,1); }
+.tu-hi { fill: none; stroke: #f6dca0; stroke-width: 7; animation: tuHi 1.6s ease-in-out infinite; }
+@keyframes tuHi { 50% { stroke-opacity: .25; stroke-width: 16; } }
+.tu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.tu-row .tu-n { margin: 0; }
+.tu-replay { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px 0 9px; border-radius: 999px; cursor: pointer;
+  border: 0; background: rgba(12,9,8,.78); color: #e9dfcf; font: 700 12px var(--f-b); box-shadow: inset 0 0 0 1px rgba(246,220,160,.25); transition: transform .16s var(--out); }
+.tu-replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tu-replay:active { transform: scale(.95); }
+.tu-card { min-height: 190px; padding: 18px 4px 6px; }
+.tu-n { margin: 0 0 6px; font: 10px var(--f-m); letter-spacing: .24em; text-transform: uppercase; color: var(--brass2); }
+.tu-t { margin: 0 0 8px; font: 600 26px/1.15 var(--f-d); color: var(--paper); letter-spacing: -.01em; text-wrap: balance; }
+.tu-p { margin: 0; font: 400 17px/1.55 var(--f-b); color: #e3d8c7; text-wrap: pretty; }
+.tu-p b { color: var(--paper); }
+.tu-card .in { animation: tuIn .45s cubic-bezier(.23,1,.32,1) both; }
+.tu-card .tu-t.in { animation-delay: .04s; } .tu-card .tu-p.in { animation-delay: .08s; }
+@keyframes tuIn { from { opacity: 0; transform: translateY(8px); } }
+.tu-nav { display: flex; gap: 10px; margin-top: 14px; }
+.tu-back { flex: none; justify-content: center; min-width: 96px; }
+.tu-back:disabled { opacity: .35; cursor: default; }
+.tu-next { display: flex; align-items: center; flex: 1; min-height: 52px; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .tu-hi, .tu-card .in { animation: none; } .tu-bar i { transition: none; } }
 /* debajo del tocadiscos: el botón que abre el panel y la guía */
 .u-tools { position: relative; z-index: 9; margin-top: 26px; opacity: 0; transition: opacity .8s ease .5s; }
 body.opened .u-tools { opacity: 1; }
@@ -834,7 +799,7 @@ button, a { touch-action: manipulation; }
 
   <div class="u-tools" id="uTools">
     <div class="u-row">
-      <button class="btn-gold u-ctl" id="shOpen" type="button" aria-haspopup="dialog" aria-controls="sheet"><span class="mini-v" aria-hidden="true"></span>Controlar el tocadiscos</button>
+      <button class="btn-gold u-ctl" id="shOpen" type="button" aria-haspopup="dialog" aria-controls="sheet"><span class="mini-v" aria-hidden="true"></span>Aprende con el tuyo</button>
       <button class="m-guide" id="guiaBtn" type="button" aria-haspopup="dialog" aria-controls="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5A3.5 3.5 0 0 1 18 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.5A3.5 3.5 0 0 1 5 16"/><path d="M9 9h5M9 12.5h5"/></svg>Cómo se usa</button>
     </div>
   </div>
@@ -898,84 +863,93 @@ button, a { touch-action: manipulation; }
   <div class="sh-bg" id="shBg"></div>
   <div class="sh-panel" id="shPanel">
     <div class="sh-grab" aria-hidden="true"></div>
-    <div class="sh-head"><h2 id="shT">Tu tocadiscos</h2><button class="sh-x" id="shClose" type="button" aria-label="Cerrar">✕</button></div>
-    <div class="sh-in">
-      <div class="coach" id="coach" hidden><p id="coachT" aria-live="polite"></p><button type="button" id="coachX" aria-label="Dejar de practicar">✕</button></div>
-      <div class="dk" aria-hidden="true">
-        <svg viewBox="0 0 1600 1000">
-          <defs>
-            <radialGradient id="dkRec" cx="50%" cy="50%" r="50%"><stop offset=".3" stop-color="#1d1b1b"/><stop offset=".97" stop-color="#0b0a0a"/><stop offset="1" stop-color="#262424"/></radialGradient>
-            <linearGradient id="dkSheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <linearGradient id="dkTube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77716a"/><stop offset=".45" stop-color="#f2ece3"/><stop offset="1" stop-color="#8d867e"/></linearGradient>
-            <linearGradient id="dkPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1c1d"/><stop offset="1" stop-color="#0c0c0d"/></linearGradient>
-            <clipPath id="dkLblC"><circle cx="470" cy="500" r="140"/></clipPath>
-            <filter id="dkBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
-          </defs>
-          <rect width="1600" height="1000" rx="40" fill="url(#dkPlate)"/>
-          <rect x="6" y="6" width="1588" height="988" rx="36" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="2"/>
-          <circle cx="470" cy="500" r="452" fill="#050505"/>
-          <circle cx="470" cy="500" r="440" fill="#2c2b2b" stroke="#4a4847" stroke-width="4"/>
-          <circle cx="470" cy="500" r="420" fill="#141313"/>
+    <div class="sh-head"><h2 id="shT">Aprende con el tuyo</h2><button class="sh-x" id="shClose" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="tu-bar" aria-hidden="true"><i id="tuBar"></i></div>
+    <div class="dk">
+      <svg viewBox="0 0 1600 1000" aria-hidden="true">
+        <defs>
+          <radialGradient id="dkRec" cx="50%" cy="50%" r="50%"><stop offset=".3" stop-color="#1d1b1b"/><stop offset=".97" stop-color="#0b0a0a"/><stop offset="1" stop-color="#262424"/></radialGradient>
+          <linearGradient id="dkSheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="dkTube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77716a"/><stop offset=".45" stop-color="#f2ece3"/><stop offset="1" stop-color="#8d867e"/></linearGradient>
+          <linearGradient id="dkPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1c1d"/><stop offset="1" stop-color="#0c0c0d"/></linearGradient>
+          <linearGradient id="dkMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eee8df"/><stop offset="1" stop-color="#8f877d"/></linearGradient>
+          <clipPath id="dkLblC"><circle cx="470" cy="500" r="140"/></clipPath>
+          <filter id="dkBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <rect width="1600" height="1000" rx="40" fill="url(#dkPlate)"/>
+        <rect x="6" y="6" width="1588" height="988" rx="36" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="2"/>
+        <!-- toma de corriente, detrás -->
+        <rect x="1395" y="0" width="110" height="34" rx="8" fill="#050505" stroke="#3b393a" stroke-width="3"/>
+        <text x="1450" y="66" fill="rgba(233,223,207,.45)" font-size="26" font-family="ui-monospace, monospace" text-anchor="middle">DC 5V</text>
+        <!-- plato -->
+        <circle cx="470" cy="500" r="452" fill="#050505"/>
+        <circle cx="470" cy="500" r="440" fill="#2c2b2b" stroke="#4a4847" stroke-width="4"/>
+        <circle cx="470" cy="500" r="420" fill="#141313"/>
+        <g fill="none" stroke="rgba(255,255,255,.035)" stroke-width="3"><circle cx="470" cy="500" r="380"/><circle cx="470" cy="500" r="300"/><circle cx="470" cy="500" r="220"/></g>
+        <!-- el vinilo -->
+        <g id="tuDrop">
           <g id="dkRecG">
             <circle cx="470" cy="500" r="410" fill="url(#dkRec)"/>
             <g fill="none" stroke="rgba(255,255,255,.045)" stroke-width="2" transform="translate(470 500)"><circle r="395"/><circle r="381"/><circle r="367"/><circle r="353"/><circle r="339"/><circle r="325"/><circle r="311"/><circle r="297"/><circle r="283"/><circle r="269"/><circle r="255"/><circle r="241"/><circle r="227"/><circle r="213"/><circle r="199"/><circle r="185"/><circle r="171"/><circle r="157"/></g>
             <circle cx="470" cy="500" r="160" fill="#080808"/>
-            <circle cx="470" cy="500" r="140" fill="#b9873a"/>
+            <circle cx="470" cy="500" r="140" fill="#3d5f86"/>
             <image id="dkLbl" href="" x="330" y="360" width="280" height="280" preserveAspectRatio="xMidYMid slice" clip-path="url(#dkLblC)"/>
             <circle cx="470" cy="500" r="140" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="5"/>
             <rect x="465" y="372" width="10" height="34" rx="5" fill="rgba(255,255,255,.6)"/>
           </g>
           <circle cx="470" cy="500" r="410" fill="url(#dkSheen)"/>
-          <circle cx="470" cy="500" r="15" fill="#d7d1c8" stroke="#6e6861" stroke-width="3"/>
-          <rect x="1112" y="660" width="76" height="30" rx="10" fill="#252425" stroke="#3b393a" stroke-width="2"/>
-          <text x="1470" y="930" fill="rgba(233,223,207,.45)" font-size="34" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="4">VPL-130</text>
-          <circle id="dkLed" cx="1470" cy="780" r="14" fill="#3a1a16"/>
-          <circle cx="1470" cy="660" r="62" fill="#0a0a0a" stroke="#2c2b2b" stroke-width="6"/>
-          <circle cx="1470" cy="660" r="44" fill="#1b1a1a"/>
-          <rect id="dkKnobI" x="1466" y="618" width="8" height="26" rx="4" fill="#efe6d8" transform="rotate(81 1470 660)"/>
-          <g id="dkArmSh" filter="url(#dkBlur)" opacity=".55" fill="#000">
-            <rect x="1105" y="20" width="90" height="80" rx="16"/><rect x="1139" y="100" width="22" height="660" rx="11"/><path d="M1112 750h76l-6 128h-64z"/>
-          </g>
-          <circle cx="1150" cy="130" r="74" fill="#101010" stroke="#2d2c2c" stroke-width="5"/>
-          <g id="dkArm">
-            <rect x="1105" y="20" width="90" height="80" rx="16" fill="#2a2928" stroke="#484644" stroke-width="3"/>
-            <rect x="1113" y="30" width="74" height="10" rx="5" fill="rgba(255,255,255,.12)"/>
-            <circle cx="1150" cy="130" r="40" fill="#3a3938" stroke="#5a5856" stroke-width="3"/>
-            <rect x="1139" y="100" width="22" height="660" rx="11" fill="url(#dkTube)"/>
-            <path d="M1112 750h76l-6 128h-64z" fill="#151414" stroke="#3a3938" stroke-width="3"/>
-            <rect x="1122" y="846" width="56" height="22" rx="4" fill="#d3262b"/>
-            <path d="M1188 770l46 -10" stroke="#cfc8bf" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="1150" cy="130" r="12" fill="#cfc8bf"/>
-          </g>
-        </svg>
-      </div>
-      <p class="dk-now" id="dkNow"></p>
-      <div class="m-plate">
-        <div class="m-ctl" data-c="knob">
-          <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Encendido y volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 %"><span class="kn-cap"><i></i></span></div>
-          <span class="led on" id="led" aria-hidden="true"></span>
-          <p class="m-lb"><b>8</b>Encendido y volumen</p>
-        </div>
-        <div class="m-ctl" data-c="spd">
-          <div class="spd" id="spd" role="radiogroup" aria-label="Velocidad">
-            <span class="spd-th" aria-hidden="true"></span>
-            <button type="button" role="radio" aria-checked="true" data-s="33">33⅓</button>
-            <button type="button" role="radio" aria-checked="false" data-s="45" tabindex="-1">45</button>
-            <button type="button" role="radio" aria-checked="false" data-s="78" tabindex="-1">78</button>
-          </div>
-          <p class="m-lb"><b>6</b>Velocidad</p>
-        </div>
-        <div class="m-ctl" data-c="auto">
-          <button class="sw" id="autoSw" type="button" role="switch" aria-checked="true" aria-label="Auto stop"><span class="sw-t">OFF</span><span class="sw-tr"><span class="sw-k"></span></span><span class="sw-t">ON</span></button>
-          <p class="m-lb"><b>5</b>Auto stop</p>
-        </div>
-        <div class="m-ctl" data-c="lever">
-          <button class="lever" id="lever" type="button" aria-pressed="false" aria-label="Palanca del brazo: subir o bajar la aguja"><span class="lv-slot"></span><span class="lv-arm"><i></i></span><span class="lv-t lv-up">ARRIBA</span><span class="lv-t lv-dn">ABAJO</span></button>
-          <p class="m-lb"><b>4</b>Palanca del brazo</p>
-        </div>
-      </div>
-      <button class="m-practice" id="practica" type="button"><span class="mini-v" aria-hidden="true"></span>Practicar conmigo, paso a paso</button>
-      <p class="tt-tag" id="ttTag" aria-hidden="true"></p>
+        </g>
+        <circle cx="470" cy="500" r="15" fill="#d7d1c8" stroke="#6e6861" stroke-width="3"/>
+        <!-- 6 velocidad y 5 auto stop -->
+        <g font-family="ui-monospace, monospace" font-size="26" text-anchor="middle" fill="rgba(233,223,207,.5)">
+          <text x="782" y="872">33</text><text x="850" y="872">45</text><text x="918" y="872">78</text>
+          <text x="1010" y="872">OFF</text><text x="1074" y="872">ON</text>
+        </g>
+        <rect x="750" y="892" width="200" height="30" rx="15" fill="#050505" stroke="#2c2b2b" stroke-width="2"/>
+        <rect id="tuSpd" x="822" y="886" width="56" height="42" rx="10" fill="url(#dkMetal)"/>
+        <rect x="985" y="892" width="114" height="30" rx="15" fill="#050505" stroke="#2c2b2b" stroke-width="2"/>
+        <rect id="tuAuto" x="1047" y="886" width="56" height="42" rx="10" fill="url(#dkMetal)"/>
+        <!-- apoyo del brazo -->
+        <rect x="1112" y="660" width="76" height="30" rx="10" fill="#252425" stroke="#3b393a" stroke-width="2"/>
+        <!-- 8 rueda y 7 luz -->
+        <text x="1470" y="960" fill="rgba(233,223,207,.45)" font-size="30" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="4">VPL-130</text>
+        <circle id="dkLed" cx="1470" cy="790" r="14" fill="#3a1a16"/>
+        <circle cx="1470" cy="660" r="70" fill="#0a0a0a" stroke="#2c2b2b" stroke-width="6"/>
+        <circle cx="1470" cy="660" r="50" fill="#1b1a1a"/>
+        <rect id="dkKnobI" x="1466" y="614" width="8" height="28" rx="4" fill="#efe6d8" transform="rotate(-135 1470 660)"/>
+        <!-- 4 palanca del brazo -->
+        <circle cx="1300" cy="300" r="26" fill="#101010" stroke="#3b393a" stroke-width="3"/>
+        <g id="tuCue"><rect x="1300" y="290" width="110" height="20" rx="10" fill="url(#dkMetal)"/><circle cx="1405" cy="300" r="16" fill="#e6dfd5"/></g>
+        <!-- el brazo -->
+        <g id="dkArmSh" filter="url(#dkBlur)" opacity=".55" fill="#000">
+          <rect x="1105" y="20" width="90" height="80" rx="16"/><rect x="1139" y="100" width="22" height="660" rx="11"/><path d="M1112 750h76l-6 128h-64z"/>
+        </g>
+        <circle cx="1150" cy="130" r="74" fill="#101010" stroke="#2d2c2c" stroke-width="5"/>
+        <g id="dkArm">
+          <rect x="1105" y="20" width="90" height="80" rx="16" fill="#2a2928" stroke="#484644" stroke-width="3"/>
+          <rect x="1113" y="30" width="74" height="10" rx="5" fill="rgba(255,255,255,.12)"/>
+          <circle cx="1150" cy="130" r="40" fill="#3a3938" stroke="#5a5856" stroke-width="3"/>
+          <rect x="1139" y="100" width="22" height="660" rx="11" fill="url(#dkTube)"/>
+          <path d="M1112 750h76l-6 128h-64z" fill="#151414" stroke="#3a3938" stroke-width="3"/>
+          <rect x="1122" y="846" width="56" height="22" rx="4" fill="#d3262b"/>
+          <path d="M1188 770l46 -10" stroke="#cfc8bf" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="1150" cy="130" r="12" fill="#cfc8bf"/>
+          <g id="tuCap"><rect x="1100" y="812" width="100" height="82" rx="14" fill="rgba(225,228,232,.5)" stroke="rgba(255,255,255,.7)" stroke-width="3"/></g>
+        </g>
+        <!-- la pinza que sujeta el brazo -->
+        <g id="tuClip"><rect x="1108" y="664" width="84" height="20" rx="8" fill="url(#dkMetal)"/></g>
+        <!-- dónde mirar -->
+        <circle id="tuHi" class="tu-hi" cx="470" cy="500" r="60"/>
+      </svg>
+    </div>
+    <div class="tu-card" aria-live="polite">
+      <div class="tu-row"><p class="tu-n" id="tuN"></p><button class="tu-replay" id="tuReplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Verlo otra vez</button></div>
+      <h3 class="tu-t" id="tuT"></h3>
+      <p class="tu-p" id="tuP"></p>
+    </div>
+    <div class="tu-nav">
+      <button class="m-guide tu-back" id="tuBack" type="button">Atrás</button>
+      <button class="btn-gold tu-next" id="tuNext" type="button">Hecho, siguiente</button>
     </div>
   </div>
 </div>
@@ -1003,10 +977,10 @@ button, a { touch-action: manipulation; }
       <section class="g-sec">
         <h3>Los mandos</h3>
         <div class="g-parts">
-          <div class="g-part"><span class="n">8</span><div><p><b>Rueda de encendido y volumen.</b> Gírala hacia la derecha: hace clic, se enciende la luz (<span class="n">7</span>) y con el mismo giro subes el volumen. Toda a la izquierda, hasta el clic: apagado.</p><button type="button" class="g-try" data-try="knob">Probarlo aquí</button></div></div>
-          <div class="g-part"><span class="n">6</span><div><p><b>Velocidad.</b> 33⅓ para los discos grandes (Ultraviolence va a 33⅓), 45 para los singles pequeños y 78 solo para discos muy antiguos. Si suena como una ardilla o a cámara lenta, es esto.</p><button type="button" class="g-try" data-try="spd">Probarlo aquí</button></div></div>
-          <div class="g-part"><span class="n">5</span><div><p><b>Auto stop.</b> En ON, cuando acaba la cara, el plato se para solo. En OFF sigue girando con ese crujidito del final hasta que devuelvas el brazo a su sitio.</p><button type="button" class="g-try" data-try="auto">Probarlo aquí</button></div></div>
-          <div class="g-part"><span class="n">4</span><div><p><b>Palanca del brazo.</b> Sube y baja la aguja sola y con suavidad. Es la forma buena de empezar y de hacer una pausa: así nunca rayas el disco con el pulso.</p><button type="button" class="g-try" data-try="lever">Probarlo aquí</button></div></div>
+          <div class="g-part"><span class="n">8</span><div><p><b>Rueda de encendido y volumen.</b> Gírala hacia la derecha: hace clic, se enciende la luz (<span class="n">7</span>) y con el mismo giro subes el volumen. Toda a la izquierda, hasta el clic: apagado.</p></div></div>
+          <div class="g-part"><span class="n">6</span><div><p><b>Velocidad.</b> 33⅓ para los discos grandes (Ultraviolence va a 33⅓), 45 para los singles pequeños y 78 solo para discos muy antiguos. Si suena como una ardilla o a cámara lenta, es esto.</p></div></div>
+          <div class="g-part"><span class="n">5</span><div><p><b>Auto stop.</b> En ON, cuando acaba la cara, el plato se para solo. En OFF sigue girando con ese crujidito del final hasta que devuelvas el brazo a su sitio.</p></div></div>
+          <div class="g-part"><span class="n">4</span><div><p><b>Palanca del brazo.</b> Sube y baja la aguja sola y con suavidad. Es la forma buena de empezar y de hacer una pausa: así nunca rayas el disco con el pulso.</p></div></div>
           <div class="g-part"><span class="n">10</span><div><p><b>El brazo</b>, con la cápsula y la aguja en la punta (<span class="n">12</span>). Se mueve cogiéndolo por la pestañita de la cápsula, nunca por la aguja.</p></div></div>
           <div class="g-part"><span class="n">3</span><div><p><b>Adaptador de 45.</b> La piececita para los discos pequeños con el agujero grande: se pone encima del eje y el disco encima.</p></div></div>
           <div class="g-part"><span class="n">2</span><div><p><b>La tapa.</b> Ciérrala siempre que no lo uses: el polvo es lo que más estropea la aguja y los discos.</p></div></div>
@@ -1062,7 +1036,7 @@ button, a { touch-action: manipulation; }
       <footer class="g-end">
         <p class="g-last">Y ya lo sabes todo. El primero que pongas, que sea Ultraviolence: cara A, 33⅓, volumen bajito y luego para arriba.</p>
         <p class="g-sig">con cariño, Yeidan</p>
-        <button class="btn-gold g-go" id="guiaPractice" type="button">Practicar en el de aquí</button>
+        <button class="btn-gold g-go" id="guiaPractice" type="button">Empezar el tutorial</button>
       </footer>
     </div>
   </div>
@@ -1761,264 +1735,140 @@ audio.addEventListener("error", async () => {
   if (cur === p && p.preview) { const was = state; audio.src = p.preview; if (was === "playing" || was === "changing") start(); }
 });
 
-// ================= Los mandos (los mismos que su Denver VPL-130) =================
+// ================= El tocadiscos suena siempre como viene de fábrica: 33⅓, auto stop, aguja abajo =================
 const RATE = { 33: 1, 45: 1.35, 78: 2.34 };
-let gainN = null, runout = null, spdWarned = false, spdDir = 1;
-function applyVol() {
-  const g = deck.on ? deck.vol * deck.vol : 0;
-  if (!gainN) {
-    try { audio.volume = g; } catch (e) {}
-    // en iPhone el volumen del audio no se deja tocar: entonces el sonido pasa por Web Audio (las dos fuentes permiten CORS)
-    if (Math.abs(audio.volume - g) > .02) {
-      try { const a = ctx(), src = a.createMediaElementSource(audio); gainN = a.createGain(); src.connect(gainN).connect(a.destination); } catch (e) {}
-    }
-  }
-  if (gainN) { audio.volume = 1; try { gainN.gain.setTargetAtTime(g, ac.currentTime, .03); } catch (e) { gainN.gain.value = g; } }
-  if (runout) runout.g.gain.value = .5 * g;
+function ready() {}
+function paintLever() {}
+function startRunout() {}
+function stopRunout() {}
+const UV = RECORDS.find(r => /^ultraviolence$/i.test(r.t));
+
+// ================= Tutorial: aprende con el tuyo delante, paso a paso =================
+// cada paso dice cómo queda el dibujo al terminarlo; el dibujo se mueve hasta ahí, como lo haría ella con el suyo
+const T0 = { cap: 1, rec: 0, spd: 45, on: 0, vol: 0, clip: 1, cue: 0, arm: 0, spin: 0 };
+const TU = [
+  { t: "Un sitio firme y enchufado", p: "Ponlo sobre una mesa plana y firme: nunca en la cama ni en el sofá, que la aguja salta. Enchufa el adaptador en la toma de atrás (14). Solo ese cargador.", hi: [1450, 20, 70], s: {} },
+  { t: "Quita el capuchón de la aguja", p: "En la punta del brazo hay un capuchón de plástico transparente. Tira de él hacia delante, con cuidado. Guárdalo: se vuelve a poner al terminar.", hi: [1150, 855, 85], s: { cap: 0 } },
+  { t: "Pon el disco", p: "Sácalo de la funda cogiéndolo por el borde y por la etiqueta, sin tocar los surcos. Encaja el agujero en el eje del centro. Si es un disco pequeño, pon antes el adaptador (3).", hi: [470, 500, 70], s: { rec: 1 } },
+  { t: "Elige la velocidad", p: "Mueve la palanquita de velocidad (6) a <b>33⅓</b>. Los discos grandes, como Ultraviolence, van a 33⅓. Los pequeños, a 45.", hi: [850, 905, 120], s: { spd: 33 } },
+  { t: "Enciéndelo", p: "Gira la rueda (8) hacia la derecha hasta que haga clic. Se enciende la luz roja (7). Déjala bajita, que el volumen se sube luego.", hi: [1470, 700, 115], s: { on: 1, vol: .3 } },
+  { t: "Suelta la pinza del brazo", p: "El brazo viene sujeto con una pinza pequeña para que no se mueva en el viaje. Ábrela con el dedo y déjala abierta.", hi: [1150, 674, 70], s: { clip: 0 } },
+  { t: "Sube la palanca", p: "Levanta la palanca del brazo (4). Así la aguja sube sola y con suavidad: nunca la bajes con el pulso.", hi: [1340, 300, 80], s: { cue: 1 } },
+  { t: "Lleva el brazo al borde del disco", p: "Con la palanca arriba, coge el brazo por la pestañita de la punta y llévalo hasta encima del borde del disco. El plato empieza a girar solo.", hi: [800, 700, 110], s: { arm: 31, spin: 1 } },
+  { t: "Baja la palanca", p: "Baja la palanca (4) despacio. La aguja cae sola en el surco y empieza a sonar. Así de fácil.", hi: [1340, 300, 80], s: { cue: 0 } },
+  { t: "Ajusta el volumen", p: "Sube el volumen con la misma rueda (8). Para hacer una pausa, sube la palanca: la aguja se levanta y el disco no se raya.", hi: [1470, 700, 115], s: { vol: .7 } },
+  { t: "Cuando acaba la cara", p: "Con el auto stop (5) en <b>ON</b>, al acabar el plato se para solo. En OFF sigue girando con un crujidito hasta que devuelvas el brazo.", hi: [1043, 905, 85], s: { arm: 40, spin: 0 } },
+  { t: "Guárdalo bien", p: "Sube la palanca, lleva el brazo a su apoyo y bájala. Pon la pinza y el capuchón, y apágalo girando la rueda a la izquierda hasta el clic. Para la cara B, dale la vuelta al disco cogiéndolo por el borde.", hi: [1150, 674, 90], s: { arm: 0, clip: 1, cap: 1, on: 0, vol: 0 } },
+  { t: "Ya sabes usarlo", p: "Eso es todo. El primero que suene en el tuyo, que sea <b>Ultraviolence</b>: cara A, a 33⅓, volumen bajito y luego para arriba. 🤍", hi: null, s: { rec: 1, arm: 31, spin: 1, on: 1, vol: .5, cap: 0, clip: 0 } },
+];
+// lo que tiene que estar hecho al llegar a cada paso (todo lo de los anteriores)
+const TUS = TU.map((st, i) => Object.assign({}, T0, ...TU.slice(0, i).map(x => x.s)));
+let tuI = 0, tuOpen = false, tuFocus = null, tuRaf = 0, tuT = 0, tuGo = 0;
+const V = { cap: 1, rec: 0, spd: 45, on: 0, vol: 0, clip: 1, cue: 0, arm: 0, lift: 0, w: 0, ang: 0 }; // lo que se ve ahora mismo
+let tuTarget = Object.assign({}, T0);
+const sheet = $("sheet"), dkRec = $("dkRecG"), dkArm = $("dkArm"), dkArmSh = $("dkArmSh");
+function tuShow(i, instant) {
+  tuI = Math.max(0, Math.min(TU.length - 1, i));
+  const st = TU[tuI];
+  $("tuN").textContent = tuI === TU.length - 1 ? "Listo" : `Paso ${tuI + 1} de ${TU.length - 1}`;
+  $("tuT").textContent = st.t; $("tuP").innerHTML = st.p;
+  for (const el of [$("tuN"), $("tuT"), $("tuP")]) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
+  $("tuBar").style.transform = `scaleX(${(tuI + 1) / TU.length})`;
+  $("tuBack").disabled = tuI === 0;
+  $("tuNext").textContent = tuI === TU.length - 1 ? "Terminar" : tuI === 0 ? "Hecho, empezamos" : "Hecho, siguiente";
+  const hi = $("tuHi");
+  if (st.hi) { hi.setAttribute("cx", st.hi[0]); hi.setAttribute("cy", st.hi[1]); hi.setAttribute("r", st.hi[2]); hi.style.display = ""; } else hi.style.display = "none";
+  // primero como estaba, y enseguida se hace el movimiento del paso
+  tuTarget = Object.assign({}, TUS[tuI]);
+  if (instant) Object.assign(V, tuTarget, { lift: tuTarget.cue, w: tuTarget.spin ? 200 : 0 });
+  clearTimeout(tuGo); tuGo = setTimeout(() => { tuTarget = Object.assign({}, TUS[tuI], st.s); }, reduce ? 0 : 650);
 }
-function applySpd() {
-  const r = RATE[deck.spd];
-  audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = false; // como en el de verdad: más rápido es más agudo
-  audio.defaultPlaybackRate = r; audio.playbackRate = r; spin = r;
-  if (target) motor(true);
+function tuDraw(dt) {
+  const t = tuTarget, k = reduce ? 1 : Math.min(1, dt * 4), kf = reduce ? 1 : Math.min(1, dt * 7);
+  for (const key of ["cap", "rec", "on", "cue"]) V[key] += (t[key] - V[key]) * kf;
+  const clipT = t.clip && V.arm > 2 ? 0 : t.clip; // la pinza se cierra cuando el brazo ya está en su apoyo
+  V.clip += (clipT - V.clip) * kf;
+  V.spd += (t.spd - V.spd) * kf; V.vol += (t.vol - V.vol) * kf;
+  // el brazo no se mueve mientras la pinza lo sujeta, y viaja siempre levantado
+  const armT = V.clip > .5 ? 0 : t.arm;
+  V.arm += (armT - V.arm) * (reduce ? 1 : Math.min(1, dt * 2.2));
+  const moving = Math.abs(armT - V.arm) > 1;
+  V.lift += ((t.cue || moving ? 1 : 0) - V.lift) * kf;
+  V.w += ((t.spin ? 200 : 0) - V.w) * (reduce ? 1 : Math.min(1, dt * 1.6)); V.ang = (V.ang + V.w * dt) % 360;
+  // dibujo
+  dkRec.setAttribute("transform", `rotate(${V.ang.toFixed(2)} 470 500)`);
+  const d = $("tuDrop"), sc = 1 + (1 - V.rec) * .12;
+  d.setAttribute("opacity", V.rec.toFixed(3)); d.setAttribute("transform", `translate(${(470 * (1 - sc)).toFixed(1)} ${(500 * (1 - sc)).toFixed(1)}) scale(${sc.toFixed(4)})`);
+  const rot = `rotate(${V.arm.toFixed(2)} 1150 130)`;
+  dkArm.setAttribute("transform", `translate(${(-8 * V.lift).toFixed(1)} ${(-24 * V.lift).toFixed(1)}) ${rot}`);
+  dkArmSh.setAttribute("transform", `translate(${(16 + 10 * V.lift).toFixed(1)} ${(20 + 22 * V.lift).toFixed(1)}) ${rot}`);
+  dkArmSh.setAttribute("opacity", (.55 - .25 * V.lift).toFixed(2));
+  $("tuCap").setAttribute("opacity", V.cap.toFixed(3)); $("tuCap").setAttribute("transform", `translate(${(30 * (1 - V.cap)).toFixed(1)} ${(70 * (1 - V.cap)).toFixed(1)})`);
+  $("tuClip").setAttribute("transform", `rotate(${(-80 * (1 - V.clip)).toFixed(1)} 1192 674)`);
+  $("tuCue").setAttribute("transform", `rotate(${(-38 * V.cue).toFixed(1)} 1300 300)`);
+  const sx = V.spd <= 45 ? 782 + (V.spd - 33) / 12 * 68 : 850 + (V.spd - 45) / 33 * 68;
+  $("tuSpd").setAttribute("x", (sx - 28).toFixed(1));
+  $("tuAuto").setAttribute("x", 1043);
+  $("dkLed").setAttribute("fill", V.on > .5 ? "#ff5a44" : "#3a1a16");
+  $("dkKnobI").setAttribute("transform", `rotate(${(-135 + 270 * V.vol).toFixed(1)} 1470 660)`);
 }
-const knob = $("knob"), led = $("led"), lever = $("lever"), autoSw = $("autoSw"), spdBox = $("spd");
-const unitEl = $("unit"), ttTag = $("ttTag"), sheet = $("sheet");
-let tagT = 0;
-function tag(el, txt) { // la etiqueta encima del mando que acabas de tocar
-  ttTag.textContent = txt;
-  const u = ttTag.offsetParent.getBoundingClientRect(), b = el.getBoundingClientRect(), w = ttTag.offsetWidth / 2 + 6;
-  ttTag.style.left = Math.max(w, Math.min(u.width - w, b.left - u.left + b.width / 2)) + "px";
-  ttTag.style.top = (b.top - u.top - 8) + "px";
-  ttTag.classList.add("show"); clearTimeout(tagT); tagT = setTimeout(() => ttTag.classList.remove("show"), 1500);
+function tuLoop(now) {
+  const dt = Math.min(.1, (now - (tuT || now)) / 1000); tuT = now;
+  tuDraw(dt);
+  if (tuOpen || !sheet.hidden) tuRaf = requestAnimationFrame(tuLoop); else { tuRaf = 0; tuT = 0; }
 }
-// ---- el panel "Controlar el tocadiscos": sale de abajo, con el vinilo, el brazo y los mandos en grande ----
-let shOpen = false, shFocus = null, shRaf = 0, armA = 0, armL = 0, lastLbl = null, lastNow = "";
-const dkRec = $("dkRecG"), dkArm = $("dkArm"), dkArmSh = $("dkArmSh"), dkLbl = $("dkLbl"), dkLed = $("dkLed"), dkKnobI = $("dkKnobI");
-function openSheet() {
-  if (shOpen) return;
-  shOpen = true; shFocus = document.activeElement;
+function openTuto(at) {
+  if (tuOpen) return;
+  tuOpen = true; tuFocus = document.activeElement;
+  if (UV && UV.cover) $("dkLbl").setAttribute("href", UV.cover);
   sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add("open");
   document.body.classList.add("lock", "guia-on");
   history.pushState({ sheet: 1 }, "");
-  click(.08); shDraw(); if (!shRaf) shRaf = requestAnimationFrame(shLoop);
-  setTimeout(() => { if (shOpen) $("shClose").focus({ preventScroll: true }); }, reduce ? 0 : 450);
+  tuShow(at || 0, true);
+  if (!tuRaf) tuRaf = requestAnimationFrame(tuLoop);
+  setTimeout(() => { if (tuOpen) $("tuNext").focus({ preventScroll: true }); }, reduce ? 0 : 450);
 }
-function closeSheet(fromHistory) {
-  if (!shOpen) return;
-  shOpen = false; sheet.classList.remove("open"); document.body.classList.remove("lock", "guia-on");
-  ttTag.classList.remove("show");
-  setTimeout(() => { if (!shOpen) sheet.hidden = true; }, reduce ? 0 : 520);
-  if (shFocus) shFocus.focus({ preventScroll: true });
+function closeTuto(fromHistory) {
+  if (!tuOpen) return;
+  tuOpen = false; sheet.classList.remove("open"); document.body.classList.remove("lock", "guia-on");
+  setTimeout(() => { if (!tuOpen) sheet.hidden = true; }, reduce ? 0 : 520);
+  if (tuFocus) tuFocus.focus({ preventScroll: true });
   if (!fromHistory && history.state && history.state.sheet) history.back();
 }
-function shDraw() {
-  dkRec.setAttribute("transform", `rotate(${spinAngle().toFixed(2)} 470 500)`);
-  dkRec.style.display = cur ? "" : "none";
-  const img = cur && cur.cover || "";
-  if (img !== lastLbl) { lastLbl = img; dkLbl.setAttribute("href", img); }
-  // el brazo: en su apoyo si el plato no gira; sobre el disco si gira, y avanzando hacia dentro con la canción
-  const on = !!cur && deck.on && state !== "idle"; // en pausa se queda sobre el disco, levantado
-  const p = on && audio.duration ? Math.min(1, audio.currentTime / audio.duration) : 0;
-  const tA = on ? 31 + p * 9 : 0;
-  armA += (tA - armA) * (reduce ? 1 : .05);
-  const tL = deck.up || (on && target === 0) || Math.abs(tA - armA) > 1.2 ? 1 : 0; // al viajar va levantado, como cuando lo llevas con la mano
-  armL += (tL - armL) * (reduce ? 1 : .14);
-  const rot = `rotate(${armA.toFixed(2)} 1150 130)`;
-  dkArm.setAttribute("transform", `translate(${(-8 * armL).toFixed(1)} ${(-24 * armL).toFixed(1)}) ${rot}`);
-  dkArmSh.setAttribute("transform", `translate(${(16 + 10 * armL).toFixed(1)} ${(20 + 22 * armL).toFixed(1)}) ${rot}`);
-  dkArmSh.setAttribute("opacity", (.55 - .25 * armL).toFixed(2));
-  dkLed.setAttribute("fill", deck.on ? "#ff5a44" : "#3a1a16");
-  dkKnobI.setAttribute("transform", `rotate(${(-135 + 270 * (deck.on ? deck.vol : 0)).toFixed(1)} 1470 660)`);
-  const now = !cur ? "Sin disco. Baja la aguja y te pongo <b>Ultraviolence</b>."
-    : !deck.on ? `<b>${esc(cur.t)}</b> · apagado: gira la rueda`
-    : state === "playing" ? `Suena <b>${esc(cur.t)}</b> · ${esc(cur.a)}`
-    : deck.up ? `<b>${esc(cur.t)}</b> · aguja arriba: bájala para que suene`
-    : state === "changing" || state === "starting" ? `Poniendo <b>${esc(cur.t)}</b>…` : `<b>${esc(cur.t)}</b> · en pausa`;
-  if (now !== lastNow) { lastNow = now; $("dkNow").innerHTML = now; }
-}
-function shLoop() {
-  if (!shOpen && sheet.hidden) { shRaf = 0; return; }
-  shDraw(); shRaf = requestAnimationFrame(shLoop);
-}
-$("shOpen").addEventListener("click", openSheet);
-$("shClose").addEventListener("click", () => closeSheet());
-$("shBg").addEventListener("click", () => closeSheet());
-addEventListener("popstate", () => closeSheet(true));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && shOpen) closeSheet(); });
-// deslizar el panel hacia abajo lo cierra
+$("shOpen").addEventListener("click", () => openTuto(0));
+$("shClose").addEventListener("click", () => closeTuto());
+$("shBg").addEventListener("click", () => closeTuto());
+$("tuBack").addEventListener("click", () => { click(.06); tuShow(tuI - 1, true); });
+$("tuNext").addEventListener("click", () => {
+  click(.08);
+  if (tuI === TU.length - 1) { earn("practica", 3, "por aprender a usar el tocadiscos"); closeTuto(); return; }
+  tuShow(tuI + 1);
+});
+$("tuReplay").addEventListener("click", () => { click(.05); tuShow(tuI, true); });
+addEventListener("popstate", () => closeTuto(true));
+document.addEventListener("keydown", e => {
+  if (!tuOpen) return;
+  if (e.key === "Escape") closeTuto();
+  else if (e.key === "ArrowRight") $("tuNext").click();
+  else if (e.key === "ArrowLeft" && tuI > 0) $("tuBack").click();
+});
+// deslizar: hacia abajo cierra; a los lados cambia de paso
 (() => {
-  const pn = $("shPanel"); let y0 = null, dy = 0;
-  pn.addEventListener("touchstart", e => { if (pn.scrollTop > 0 || e.target.closest(".m-plate")) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
-  pn.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); pn.style.transition = "none"; pn.style.transform = dy ? `translateY(${dy}px)` : ""; }, { passive: true });
-  pn.addEventListener("touchend", () => { if (y0 === null) return; pn.style.transition = ""; pn.style.transform = ""; if (dy > 110) closeSheet(); y0 = null; });
+  const pn = $("shPanel"); let x0 = null, y0 = null, dy = 0, dx = 0;
+  pn.addEventListener("touchstart", e => { if (pn.scrollTop > 0) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; }, { passive: true });
+  pn.addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (dy > 0 && dy > Math.abs(dx)) { pn.style.transition = "none"; pn.style.transform = `translateY(${dy}px)`; }
+  }, { passive: true });
+  pn.addEventListener("touchend", () => {
+    if (y0 === null) return;
+    pn.style.transition = ""; pn.style.transform = "";
+    if (dy > 110 && dy > Math.abs(dx)) closeTuto();
+    else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0 && tuI < TU.length - 1) $("tuNext").click(); else if (dx > 0 && tuI > 0) $("tuBack").click(); }
+    y0 = null;
+  });
 })();
-function paintKnob() {
-  const v = deck.on ? deck.vol : 0;
-  knob.style.setProperty("--a", (-135 + 270 * v).toFixed(1) + "deg");
-  knob.setAttribute("aria-valuenow", Math.round(v * 100));
-  knob.setAttribute("aria-valuetext", deck.on ? Math.round(v * 100) + " %" : "Apagado");
-  led.classList.toggle("on", deck.on);
-}
-function paintLever() { lever.setAttribute("aria-pressed", deck.up ? "true" : "false"); }
-function paintSpd() {
-  const i = [33, 45, 78].indexOf(deck.spd); spdBox.style.setProperty("--i", i);
-  spdBox.querySelectorAll("button").forEach(b => { const on = +b.dataset.s === deck.spd; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-}
-// lo que el tocadiscos necesita para sonar: encendido y aguja abajo (si le dan al play, se pone solo)
-function ready() {
-  if (!deck.on) { deck.vol = Math.max(deck.vol, .6); setPower(true, true); }
-  if (deck.up) { deck.up = false; paintLever(); }
-  if (gainN) ctx();
-}
-function setPower(on, quiet) {
-  if (deck.on === on) return;
-  deck.on = on; click(on ? .3 : .22);
-  if (!on) { stopRunout(); if (state === "playing" || state === "starting") { showPaused(); audio.pause(); } motor(false); }
-  else if (deck.up && cur) motor(true);
-  applyVol(); paintKnob();
-  if (!quiet) coachCheck("power");
-}
-function setVol(v) {
-  v = Math.max(0, Math.min(1, v));
-  const was = deck.on ? deck.vol : 0;
-  if (v < .04) { if (deck.on) setPower(false); paintKnob(); tag(knob, "Apagado"); return; }
-  deck.vol = v;
-  if (!deck.on) setPower(true); else applyVol();
-  if (Math.floor(was * 10) !== Math.floor(v * 10)) { click(.04); if (navigator.vibrate) navigator.vibrate(4); }
-  paintKnob(); tag(knob, "Volumen " + Math.round(v * 100) + " %"); coachCheck("vol");
-}
-// la rueda: en la foto es pequeña, así que se gira deslizando el dedo encima (hacia arriba o a la derecha sube); un toque la enciende
-let kS = null, kPos = 0; // kPos: dónde está la rueda de verdad, aunque esté por debajo del clic de encendido
-knob.addEventListener("pointerdown", e => { kS = { x: e.clientX, y: e.clientY, p: deck.on ? deck.vol : 0, moved: false }; kPos = kS.p; e.preventDefault(); try { knob.setPointerCapture(e.pointerId); } catch (err) {} });
-knob.addEventListener("pointermove", e => {
-  if (!kS) return;
-  const d = (e.clientX - kS.x) - (e.clientY - kS.y);
-  if (!kS.moved && Math.abs(d) < 4) return;
-  kS.moved = true; kPos = Math.max(0, Math.min(1, kS.p + d / 160)); setVol(kPos);
-});
-knob.addEventListener("pointerup", () => {
-  if (kS && !kS.moved) { if (!deck.on) setVol(Math.max(deck.vol, .5)); else tag(knob, "Volumen " + Math.round(deck.vol * 100) + " % · desliza para cambiarlo"); }
-  kS = null;
-});
-["pointercancel", "lostpointercapture"].forEach(ev => knob.addEventListener(ev, () => { kS = null; }));
-knob.addEventListener("wheel", e => { e.preventDefault(); setVol((deck.on ? deck.vol : 0) - Math.sign(e.deltaY) * .05); }, { passive: false });
-knob.addEventListener("keydown", e => {
-  const v = deck.on ? deck.vol : 0, k = e.key;
-  const n = k === "ArrowUp" || k === "ArrowRight" ? v + .05 : k === "ArrowDown" || k === "ArrowLeft" ? v - .05 : k === "Home" ? 0 : k === "End" ? 1 : null;
-  if (n === null) return; e.preventDefault(); setVol(n);
-});
-// velocidad
-spdBox.addEventListener("click", e => {
-  const b = e.target.closest("button"), L = [33, 45, 78];
-  let s = b ? +b.dataset.s : deck.spd;
-  if (s === deck.spd && e.detail !== 0 || !b) { // tocar la corredera la lleva a la posición de al lado, de ida y vuelta como la de verdad
-    let i = L.indexOf(deck.spd) + spdDir; if (i < 0 || i > 2) { spdDir = -spdDir; i = L.indexOf(deck.spd) + spdDir; }
-    s = L[i];
-  }
-  spdDir = s > deck.spd ? 1 : s < deck.spd ? -1 : spdDir;
-  click(.18); tag(spdBox, (s === 33 ? "33⅓" : s) + " vueltas por minuto");
-  if (s !== deck.spd) {
-    deck.spd = s; applySpd(); paintSpd();
-    if (s !== 33 && state === "playing" && !spdWarned) { spdWarned = true; toast(`Así suena a ${s}: rápido y agudo. Los discos grandes van a <b>33⅓</b>`); }
-  }
-  coachCheck("spd");
-});
-spdBox.addEventListener("keydown", e => {
-  const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0; if (!d) return;
-  e.preventDefault(); const L = [33, 45, 78], b = spdBox.querySelector(`[data-s="${L[(L.indexOf(deck.spd) + d + 3) % 3]}"]`); b.click(); b.focus();
-});
-// auto stop
-autoSw.addEventListener("click", () => {
-  deck.auto = !deck.auto; click(.2); autoSw.setAttribute("aria-checked", deck.auto); tag(autoSw, "Auto stop " + (deck.auto ? "ON" : "OFF"));
-  if (deck.auto && runout) { stopRunout(); state = "paused"; motor(deck.up && deck.on); }
-  coachCheck("auto");
-});
-// palanca del brazo: subirla levanta la aguja (pausa, el plato sigue girando); bajarla la posa y suena
-function setLever(up) {
-  if (deck.up === up) return;
-  deck.up = up; paintLever();
-  if (up) {
-    stopRunout(); click(.1);
-    if (state === "playing" || state === "starting") { audio.pause(); showPaused(); }
-    motor(deck.on && !!cur);
-  } else {
-    crackle(.35, .04);
-    if (!deck.on) toast("La aguja ya está abajo, pero el tocadiscos está <b>apagado</b>: gira la rueda");
-    else if (!cur) put(UV || list()[mod(Math.round(pos), items.length)]);
-    else if (cur.preview && state !== "playing" && state !== "changing" && state !== "starting") toggle();
-  }
-  coachCheck(up ? "up" : "down");
-}
-lever.addEventListener("click", () => { setLever(!deck.up); tag(lever, deck.up ? "Aguja arriba" : "Aguja abajo"); });
-const UV = RECORDS.find(r => /^ultraviolence$/i.test(r.t));
-// sin auto stop, al acabar la cara el plato sigue girando con el crujido del surco final
-function startRunout() {
-  stopRunout();
-  try {
-    const a = ctx(), sr = a.sampleRate, len = 1.8 / RATE[deck.spd], n = Math.floor(sr * len), buf = a.createBuffer(1, n, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * .035 + (Math.random() < .0012 ? (Math.random() * 2 - 1) * .45 : 0);
-    for (let i = 0; i < 260; i++) d[Math.floor(sr * .01) + i] += Math.sin(i / 9) * Math.exp(-i / 70) * .8; // el "tac" de cada vuelta
-    const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
-    bp.type = "bandpass"; bp.frequency.value = 1600; bp.Q.value = .5; g.gain.value = .5 * (deck.vol * deck.vol);
-    s.buffer = buf; s.loop = true; s.connect(bp).connect(g).connect(a.destination); s.start();
-    runout = { s, g };
-  } catch (e) {}
-  state = "runout"; setIcon(false); motor(true);
-  const me = runout; setTimeout(() => { if (runout && runout === me) { stopRunout(); state = "paused"; motor(false); } }, 90000); // no gira para siempre
-}
-function stopRunout() {
-  if (!runout) return;
-  try { runout.g.gain.setTargetAtTime(0, ac.currentTime, .04); runout.s.stop(ac.currentTime + .25); } catch (e) {}
-  runout = null;
-}
-
-// ---- práctica guiada: aprende aquí lo mismo que hará con el suyo ----
-const STEPS = [
-  { c: "spd", t: "Está puesto a 45. Tus discos grandes van a <b>33⅓</b>: ponlo en la velocidad (6).", ok: e => e === "spd" && deck.spd === 33 },
-  { c: "knob", t: "Ahora enciéndelo: pon el dedo en la rueda (8) y deslízalo hacia arriba hasta que se encienda la luz roja.", ok: e => e === "power" && deck.on },
-  { c: "lever", t: "Sube la palanca del brazo (4) y mira cómo se levanta. En el tuyo, luego llevas el brazo con la mano hasta el borde del disco.", ok: e => e === "up" },
-  { c: "lever", t: "Bájala: el brazo va al disco, la aguja baja sola al surco y empieza a sonar.", ok: e => e === "down" },
-  { c: "knob", t: "Sube un poco el volumen con la misma rueda.", ok: e => e === "vol" && deck.on && deck.vol > .55 },
-  { c: "lever", t: "Para hacer una pausa como en el de verdad: sube otra vez la palanca. El plato sigue girando, la aguja no toca.", ok: e => e === "up" },
-  { c: "auto", t: "Último: el auto stop (5). En ON se para solo al acabar la cara; en OFF sigue girando con su crujidito. Cámbialo para probar.", ok: e => e === "auto" },
-];
-let step = -1, coachT = 0;
-const coach = $("coach");
-function hint(c, ms) {
-  document.querySelectorAll(".m-ctl.hint").forEach(el => el.classList.remove("hint"));
-  const el = c && document.querySelector(`.m-ctl[data-c="${c}"]`);
-  if (el) { openSheet(); el.classList.add("hint"); if (ms) setTimeout(() => el.classList.remove("hint"), ms); }
-}
-function showStep() {
-  const s = STEPS[step];
-  $("coachT").innerHTML = `<small>Paso ${step + 1} de ${STEPS.length}</small><span class="in">${s.t}</span>`;
-  hint(s.c);
-}
-function coachCheck(ev) {
-  if (step < 0 || !STEPS[step].ok(ev)) return;
-  step++;
-  if (step < STEPS.length) return setTimeout(showStep, 350);
-  step = -1; hint(null); coach.classList.add("done");
-  if (!deck.auto) { deck.auto = true; autoSw.setAttribute("aria-checked", "true"); } // se queda como viene de fábrica
-  $("coachT").innerHTML = `<small>Hecho</small><span class="in">Ya sabes usarlo. El de verdad funciona igual, y el primero que suene, que sea Ultraviolence. 🤍</span>`;
-  earn("practica", 3, "por aprender a usar el tocadiscos");
-  clearTimeout(coachT); coachT = setTimeout(endPractice, 9000);
-}
-function startPractice() {
-  clearTimeout(coachT); coach.classList.remove("done"); coach.hidden = false;
-  stopRunout();
-  if (state === "playing" || state === "starting") { showPaused(); audio.pause(); }
-  if (deck.up) { deck.up = false; paintLever(); }
-  deck.spd = 45; spdDir = -1; applySpd(); paintSpd();
-  deck.vol = .3; if (deck.on) setPower(false, true);
-  if (!deck.auto) { deck.auto = true; autoSw.setAttribute("aria-checked", "true"); }
-  motor(false);
-  openSheet(); step = 0; showStep();
-}
-function endPractice() { step = -1; hint(null); coach.hidden = true; coach.classList.remove("done"); }
-$("practica").addEventListener("click", startPractice);
-$("coachX").addEventListener("click", endPractice);
 
 // ---- la guía ----
 let guiaFocus = null;
@@ -2041,12 +1891,7 @@ $("guiaBtn").addEventListener("click", openGuia);
 $("guiaClose").addEventListener("click", () => closeGuia());
 addEventListener("popstate", () => closeGuia(true));
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuia(); });
-document.querySelectorAll(".g-try").forEach(b => b.addEventListener("click", () => {
-  closeGuia();
-  setTimeout(() => hint(b.dataset.try, 4200), reduce ? 0 : 460);
-}));
-$("guiaPractice").addEventListener("click", () => { closeGuia(); setTimeout(startPractice, reduce ? 0 : 460); });
-applySpd(); paintSpd(); paintKnob(); paintLever();
+$("guiaPractice").addEventListener("click", () => { closeGuia(); setTimeout(() => openTuto(0), reduce ? 0 : 460); });
 
 // ================= Notas ♪ y tienda de discos escondidos =================
 const BANK = "discos-notas-v1";
