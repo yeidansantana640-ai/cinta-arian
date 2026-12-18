@@ -413,6 +413,17 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 #fRies{color:#ff3b30;display:block!important;margin:0 0 12px}#fRies[hidden]{display:none!important}#fRies b{display:block;padding:4px 0}
 .dseg{display:flex!important;overflow-x:auto;scrollbar-width:none}.dseg::-webkit-scrollbar{display:none}.dseg button{flex:1 0 auto;white-space:nowrap;padding:0 12px!important}
 #iFalT b{color:#ff3b30}
+#cMode{position:fixed;inset:0;z-index:60;background:var(--bg,#f2f2f7);overflow-y:auto;-webkit-overflow-scrolling:touch}#cMode[hidden]{display:none}
+.cmw{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+.cmh{display:flex;justify-content:space-between;align-items:center;min-height:44px}.cmh .lnkb{font-size:17px}
+body.cmOn{overflow:hidden}
+.cmopen{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;color:inherit;margin-bottom:12px;background:linear-gradient(135deg,#fff7ec,#fff)!important}.cmopen .md{flex:1}.cmopen b{display:block;font-size:17px}.cmopen small{color:var(--mut)}.cmopen .ch{color:#f7931a;font-size:22px}
+.cmr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;color:inherit;margin-bottom:10px}.cmr .md{flex:1;min-width:0}.cmr b{display:block;font-size:17px}.cmr small{color:var(--mut);font-size:13px}
+.cmc{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;min-width:62px}.cmc small{font-weight:400}
+@media (max-width:520px){.cmr{flex-wrap:wrap}.cmr .md{flex-basis:calc(100% - 60px)}.cmc{flex:1;align-items:flex-start;min-width:0}}
+.tmo{text-align:center}.tmb{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#007aff,#c7c7cc 50%,#ff3b30);margin:10px 0 6px}.tmb i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #0003;transform:translate(-50%,-50%)}
+.tml{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.tmt{display:block;font-size:34px;font-weight:700;margin-top:14px;letter-spacing:-.02em}
+.cmav{margin:16px 4px 0;text-align:center}
 </style>
 </head>
 <body>
@@ -463,6 +474,7 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
   <div class="eyebrow">Tu dinero</div><h1>Dinero</h1>
   <div id="dSeg" role="group" aria-label="Vista" class="seg dseg" style="max-width:600px;margin:12px 0 4px"><button data-dv="p" aria-pressed="true">Principal</button><button data-dv="r" aria-pressed="false">Inversiones</button><button data-dv="c" aria-pressed="false">Cripto</button><button data-dv="x" aria-pressed="false">Práctica</button><button data-dv="g" aria-pressed="false">Gastos</button></div>
   <div id="dCri" hidden>
+  <button type="button" class="card cmopen" data-cmopen><span class="md"><b>Abrir modo cripto</b><small>Mercado, termómetro, cuánto meter y plan de salida</small></span><span class="ch">›</span></button>
   <div class="card" id="cTu"></div>
   <p class="small" style="margin:14px 4px 10px">Toca una para ver su ficha. El semáforo de cripto es más exigente que el de las empresas, porque sube y baja mucho más. No es consejo de compra.</p>
   <div id="cList" class="wgrid"></div>
@@ -568,6 +580,13 @@ body.scr .navbg{background:#f9f9f9ee;-webkit-backdrop-filter:saturate(180%) blur
 <button class="mbtn" id="mBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="drw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button>
 <div class="drwB" id="drwB"></div>
 <nav class="drw" id="drw" aria-label="Menú" aria-hidden="true"></nav>
+<div id="cMode" hidden><div class="cmw">
+  <div class="cmh"><button type="button" class="lnkb" id="cmX">‹ Salir</button><button type="button" class="lnkb" id="cmP">Pedir análisis a Claude</button></div>
+  <div class="eyebrow" style="display:block">Modo cripto</div><h1 style="margin:2px 0 12px">Cripto</h1>
+  <div class="seg dseg" role="group" aria-label="Sección"><button type="button" data-cmv="m">Mercado</button><button type="button" data-cmv="t">Termómetro</button><button type="button" data-cmv="c">Calcular</button><button type="button" data-cmv="s">Salida</button></div>
+  <div id="cmB" style="margin-top:12px"></div>
+  <p class="small cmav">Es un análisis, no una garantía. La cripto puede caer más del 50 %. No es consejo de compra.</p>
+</div></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button class="sm" id="toastUndo">Deshacer</button></div>
 
 <div class="sheet" id="sForm" role="dialog" aria-modal="true" aria-labelledby="fT"><form class="panel" id="fForm"><h2 id="fT"></h2><div id="fBody"></div><div class="err" id="fErr"></div><div class="acts"><button type="button" id="fDel" hidden>Borrar</button><button type="button" id="fX">Cancelar</button><button class="pri">Guardar</button></div></form></div>
@@ -1314,6 +1333,53 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-prc]');if(
   const w=e.target.closest('#cList [data-w],#etfL [data-w]');if(w)detalle(w.dataset.w)});
 setInterval(()=>{if(document.visibilityState!=='visible'||vista!=='inversiones')return;if($('dCri')&&!$('dCri').hidden)cargarLista(CRIS(),pintarCri);if($('dPra')&&!$('dPra').hidden){topT=0;cargarTop()}},60000);
 
+// ---- Modo cripto (pantalla completa): Mercado, Termómetro, Calcular, Salida ----
+const feeRev=e=>{if(e<=0)return 0;const t=e<2?e*.5:e<5?.99:e<25?1.49:e<100?1.99:e<150?2.49:e<200?2.99:0;return Math.max(e*.0149,t)};
+let FNG=null;async function cargarFng(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');const j=await r.json();const d=j&&j.data&&j.data[0];if(d){FNG={v:+d.value,t:d.value_classification};localStorage.setItem('centroFng',JSON.stringify(FNG))}}catch(e){try{FNG=JSON.parse(localStorage.getItem('centroFng')||'null')}catch(_){}}}
+function rsi(cl,n=14){if(!cl||cl.length<n+1)return null;let g=0,l=0;for(let i=cl.length-n;i<cl.length;i++){const d=cl[i]-cl[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function criDatos(s){const d=WD[s],y=WY[s];if(!d||!d.p)return null;const p=d.p;const ma=y&&y.length>=150?y.slice(-200).reduce((a,b)=>a+b,0)/Math.min(200,y.length):null;
+  return{p,c1:(p/d.prev-1)*100,c7:y&&y.length>8?(p/y[y.length-8]-1)*100:null,c365:y&&y.length>200?(p/y[0]-1)*100:null,ma,dma:ma?(p/ma-1)*100:null,rsi:rsi(y?y.concat([p]):null)}}
+function termo(){const b=criDatos('BTC-EUR');const parts=[];if(FNG)parts.push(FNG.v);if(b&&b.dma!=null)parts.push(Math.max(0,Math.min(100,50+b.dma*1.5)));if(b&&b.rsi!=null)parts.push(b.rsi);
+  if(!parts.length)return null;const sc=parts.reduce((a,c)=>a+c,0)/parts.length;const k=sc<35?'miedo':sc>65?'euforia':'neutral';
+  return{sc,k,b,t:{miedo:'Miedo',neutral:'Neutral',euforia:'Euforia'}[k],f:{miedo:'Mercado con miedo: suele haber precios más bajos, pero puede seguir cayendo. Si metes, que sea poco y sin prisa.',neutral:'Mercado tranquilo: si quieres, sigue con algo pequeño y fijo, sin perseguir subidas.',euforia:'Mercado eufórico: no es buen momento para meter más. Si tienes ganancias, es momento de mirar tu plan de salida.'}[k],c:{miedo:'#007aff',neutral:'#8e8e93',euforia:'#ff3b30'}[k]}}
+let cmV='m';
+function cmTotales(){let tot=0;try{tot=calcV().val+calcC().saldo+posTot().val}catch(e){}const A=posAgg().filter(a=>esCri(a.s)&&a.part>1e-12);const val=A.reduce((n,a)=>n+a.part*((WD[a.s]&&WD[a.s].p)||0),0);return{tot,val,A,max:tot*.05}}
+function pintarCM(){if(!$('cmB')||!INV)return;document.querySelectorAll('[data-cmv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cmv===cmV));const T=cmTotales();let h='';
+  if(cmV==='m'){h=CRIS().map(w=>{const d=criDatos(w.s);const f=v=>v==null?'—':`<span class="${cls(v)}">${v>=0?'▲':'▼'} ${fS(v,1)} %</span>`;
+      return`<button type="button" class="card cmr" data-w="${esc(w.s)}"><span class="wl" style="background:${w.c}">${esc(w.n.slice(0,2).toUpperCase())}</span><span class="md"><b>${esc(w.n)}</b><small>${d?fE(d.p):'Cargando…'}</small></span><span class="cmc"><small>24 h</small>${f(d&&d.c1)}</span><span class="cmc"><small>7 días</small>${f(d&&d.c7)}</span><span class="cmc"><small>1 año</small>${f(d&&d.c365)}</span></button>`}).join('')}
+  else if(cmV==='t'){const M=termo();if(!M)h='<div class="card"><p class="small" style="margin:0">Cargando datos del mercado…</p></div>';else{const b=M.b||{};
+    h=`<div class="card tmo"><div class="tmb"><i style="left:${Math.max(2,Math.min(98,M.sc))}%;background:${M.c}"></i></div><div class="tml"><span>Miedo</span><span>Neutral</span><span>Euforia</span></div><b class="tmt" style="color:${M.c}">${M.t}</b><p style="margin:6px 0 0;font-size:17px">${M.f}</p></div>
+    <div class="card"><h2>De dónde sale</h2>${FNG?`<div class="row"><span class="mut">Índice de miedo y codicia</span><b>${FNG.v} / 100</b></div>`:''}${b.dma!=null?`<div class="row"><span class="mut">Bitcoin frente a su media de 200 días</span><b class="${cls(b.dma)}">${fS(b.dma,1)} %</b></div>`:''}${b.rsi!=null?`<div class="row"><span class="mut">RSI de 14 días (más de 70 = muy subido)</span><b>${Math.round(b.rsi)}</b></div>`:''}<p class="small" style="margin:8px 0 0">Se mira Bitcoin porque arrastra al resto del mercado.</p></div>`}}
+  else if(cmV==='c'){const libre=Math.max(0,T.max-T.val);const ej=[10,25,50,100,200].map(e=>`<div class="row"><span class="mut">Compras ${fE(e,0)}</span><b>${fE(feeRev(e))} <small class="mut">(${fS(feeRev(e)/e*100,1).replace('+','')} %)</small></b></div>`).join('');
+    const sug=libre<5?0:libre<25?Math.floor(libre):Math.min(Math.floor(libre),99);
+    h=`<div class="card"><h2>Cuánto podrías meter</h2><div class="row"><span class="mut">Tu dinero total</span><b>${fE(T.tot)}</b></div><div class="row"><span class="mut">Máximo en cripto (5 %)</span><b>${fE(T.max)}</b></div><div class="row"><span class="mut">Ya tienes en cripto</span><b>${fE(T.val)}</b></div><div class="row"><span class="mut">Te queda hasta el 5 %</span><b>${fE(libre)}</b></div></div>
+    <div class="card"><h2>Lo que te cobra Revolut</h2><p class="small" style="margin:0 0 6px">Plan Estándar: 1,49 % o un mínimo según lo que compres, lo que sea mayor. Vender cobra lo mismo.</p>${ej}</div>
+    <div class="card"><h2>Mi sugerencia</h2><p style="margin:0;font-size:16px">${sug?`Mejor <b>una compra de ${fE(sug,0)}</b> que muchas pequeñas: así la comisión es ${fE(feeRev(sug))} (${fS(feeRev(sug)/sug*100,1).replace('+','')} %). Compras de 5 o 10 € pierden mucho en comisiones. Cuando tu dinero total crezca, el 5 % también crecerá.`:'Ahora mismo ya estás en tu 5 % (o casi). Lo prudente es no meter más en cripto y seguir con tu VWCE.'}</p></div>`}
+  else{const st=(INV.criPlan&&INV.criPlan.stop)||30;const L=T.A.length?T.A.map(a=>({n:a.n||(CRI[a.s]&&CRI[a.s].n)||a.s,coste:a.coste||a.part*(WD[a.s]?WD[a.s].p:0),val:a.part*((WD[a.s]&&WD[a.s].p)||0)})):[{n:'Ejemplo con 25 €',coste:25,val:25,ej:1}];
+    h=`<div class="card"><div class="ch"><h2>Límite de pérdida</h2><button type="button" class="lnkb" id="cmSt">Cambiar</button></div><p style="margin:0;font-size:16px">Si una cripto cae un <b>${st} %</b> desde lo que pusiste, vendes y no esperas a que "vuelva".</p></div>`+
+    L.map(x=>{const v=x.coste;const r1=v*1.5*.25-feeRev(v*1.5*.25),r2=v*2*.25-feeRev(v*2*.25),sl=v*(1-st/100);const now=x.val&&x.coste?(x.val/x.coste-1)*100:0;
+      return`<div class="card"><div class="ch"><h2>${esc(x.n)}</h2>${x.ej?'':`<span class="pill ${cls(now)}">${fS(now,1)} %</span>`}</div><p class="small" style="margin:0 0 6px">Pusiste ${fE(v)}${x.ej?' (es un ejemplo, aún no tienes cripto apuntada)':''}.</p>
+      <div class="row"><span><b>Si sube un 50 %</b><br><small class="mut">vendes un 25 %</small></span><b class="up">recibes ${fE(r1)}</b></div>
+      <div class="row"><span><b>Si sube un 100 %</b><br><small class="mut">vendes otro 25 %</small></span><b class="up">recibes ${fE(r2)}</b></div>
+      <div class="row"><span><b>Si cae un ${st} %</b><br><small class="mut">vendes todo</small></span><b class="down">pierdes ${fE(v-sl+feeRev(sl))}</b></div></div>`}).join('')}
+  $('cmB').innerHTML=h}
+function abrirCM(){$('cMode').hidden=false;document.body.classList.add('cmOn');$('cMode').scrollTop=0;pintarCM();cargarFng().then(pintarCM);cargarLista(CRIS(),pintarCM)}
+function cerrarCM(){$('cMode').hidden=true;document.body.classList.remove('cmOn')}
+function cmPrompt(){const M=termo(),T=cmTotales();const l=CRIS().map(w=>{const d=criDatos(w.s);return d?`- ${w.n}: ${fE(d.p)}; 24 h ${fS(d.c1,1)} %; 7 días ${d.c7!=null?fS(d.c7,1)+' %':'—'}; 1 año ${d.c365!=null?fS(d.c365,1)+' %':'—'}${d.dma!=null?`; vs media 200 días ${fS(d.dma,1)} %`:''}${d.rsi!=null?`; RSI14 ${Math.round(d.rsi)}`:''}`:''}).filter(Boolean).join('\n');
+  return`Actúa como un analista prudente de criptomonedas para un principiante de Canarias que invierte a largo plazo con Revolut (plan Estándar: 1,49 % o mínimo por orden).
+Datos de hoy (${fD(hoy())}):
+${l}
+Termómetro: ${M?M.t+' ('+Math.round(M.sc)+'/100)':'sin datos'}${FNG?`; índice de miedo y codicia ${FNG.v}`:''}.
+Mi situación: dinero total ${fE(T.tot)}, en cripto ${fE(T.val)}, mi límite es el 5 % (${fE(T.max)}).
+1) Explícame en pocas frases cómo está el mercado y por qué.
+2) ¿Tiene sentido meter algo ahora, cuánto como máximo y en una sola compra o varias, teniendo en cuenta las comisiones?
+3) Revisa mi plan de salida: vender el 25 % al +50 %, otro 25 % al +100 % y todo si cae un ${(INV.criPlan&&INV.criPlan.stop)||30} %.
+No me des señales de comprar hoy y vender mañana, dime los riesgos claros y recuerda que no hay garantías.`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cmopen]'))return abrirCM();if(e.target.closest('#cmX'))return cerrarCM();const v=e.target.closest('[data-cmv]');if(v){cmV=v.dataset.cmv;pintarCM();$('cMode').scrollTop=0;return}
+  if(e.target.closest('#cmSt')){const st=(INV.criPlan&&INV.criPlan.stop)||30;custom('Límite de pérdida',`<label for="cmS" style="margin-top:0">Vendo todo si cae (%)</label><input id="cmS" inputmode="numeric" value="${st}"><p class="small">Lo normal es entre 20 y 40 %. Tú decides.</p>`,()=>{const n=parseInt($('cmS').value);if(!(n>=5&&n<=90))return err('Pon un número entre 5 y 90.');INV.criPlan={stop:n};saveLocal();$('sForm').classList.remove('on');pintarCM()});return}
+  if(e.target.closest('#cmP')){const t=cmPrompt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado: pégalo en Claude'),()=>custom('Pregunta para Claude',`<textarea style="min-height:260px">${esc(t)}</textarea>`,()=>$('sForm').classList.remove('on')));return}
+  const w=e.target.closest('#cmB [data-w]');if(w)detalle(w.dataset.w)});
+
 // ---- Horario de clases y límite de faltas ----
 const HOR=()=>{try{return JSON.parse(localStorage.getItem('centroHor')||'null')}catch(e){return null}};
 const horAj=()=>{const h=HOR()||{};let a={};try{a=JSON.parse(localStorage.getItem('horAj')||'{}')}catch(e){}return{pct:a.pct||h.pct||15,sem:a.sem||h.semanas||26}};
@@ -1417,7 +1483,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-16q';
+const VER='2026-12-18a';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
