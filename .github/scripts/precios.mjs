@@ -20,5 +20,6 @@ for(const s of Object.keys(SYMS)){for(const [iv,rg] of [...RANGES,...(s==='VWCE.
   const n=await noticias(NQ(s));out.news[s]=n&&n.length?n:(old.news?.[s]||[])}
 for(const s of Object.keys(globalThis.CRI)){for(const [iv,rg] of [['5m','1d'],['15m','1d'],['1d','1mo'],['1d','1y']]){const k=`${s}|${iv}|${rg}`;const r=await globalThis.criChart(s,iv,rg,fet);if(r&&r.timestamp.length){out.c[k]=r;ok++}else{console.log('fallo',k);if(old.c?.[k])out.c[k]=old.c[k]}await new Promise(r=>setTimeout(r,2500))}}
 {const t=await globalThis.criTop(fet);out.top=t&&t.length?t:(old.top||[]);console.log('top',out.top.length)}
+try{const r=await fetch('https://api.alternative.me/fng/?limit=365');const j=await r.json();const v=(j.data||[]).map(d=>({t:+d.timestamp*1000,v:+d.value})).filter(x=>x.t>0).sort((a,b)=>a.t-b.t);out.fng=v.length>10?v:(old.fng||[]);console.log('fng',out.fng.length)}catch(e){out.fng=old.fng||[];console.log('fng error',e.message)}
 console.log('series ok',ok);if(!ok&&old.t)out.t=old.t;
 fs.writeFileSync(OUT,JSON.stringify(out));
