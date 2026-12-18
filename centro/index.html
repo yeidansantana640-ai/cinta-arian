@@ -422,6 +422,23 @@ body.cmOn{overflow:hidden}
 .cmc{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;min-width:62px}.cmc small{font-weight:400}
 @media (max-width:520px){.cmr{flex-wrap:wrap}.cmr .md{flex-basis:calc(100% - 60px)}.cmc{flex:1;align-items:flex-start;min-width:0}}
 .tmo{text-align:center}.tmb{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#007aff,#c7c7cc 50%,#ff3b30);margin:10px 0 6px}.tmb i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #0003;transform:translate(-50%,-50%)}
+.cmw{transition:max-width .2s}#cMode.wide .cmw{max-width:1480px;padding-left:28px;padding-right:28px}#cMode.wide .dseg{display:none!important}
+.cmg{display:grid;grid-template-columns:290px minmax(0,1fr) 360px;gap:18px;align-items:start}
+.cmL,.cmR{position:sticky;top:8px;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin}.cmL{padding:10px!important}.cmR .card{margin-bottom:12px}
+.cmk{margin-bottom:10px}.cml{display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border:0;background:none;font:inherit;color:inherit;text-align:left;border-radius:12px;cursor:pointer;transition:background-color .15s}
+.cml:hover{background:#0000000a}.cml[aria-current=true]{background:#007aff14}.cml .md{flex:1;min-width:0}.cml b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cml small{color:var(--mut);font-size:12px}.cml .q{text-align:right;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.35}
+.wl.sm{width:34px;height:34px;border-radius:10px;font-size:11px;flex:none}.cmr .wl{flex:none}
+.cmch{padding-bottom:12px!important}.cmhd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cmid{display:flex;align-items:center;gap:10px}.cmid b{display:block;font-size:17px}.cmid small{color:var(--mut);font-size:13px}
+.rgs{display:inline-flex;background:#7676801f;border-radius:9px;padding:2px}.rgs button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:7px;color:inherit;cursor:pointer}.rgs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0002}
+.cmpx{margin:12px 0 6px;font-size:15px;font-weight:600}.cmp{font-size:34px;font-weight:700;letter-spacing:-.025em;margin-right:6px;font-variant-numeric:tabular-nums}#cMode.wide .cmp{font-size:44px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.lg i.ds{height:0;border-top:2px dashed;background:none!important}
+.chw{position:relative;margin:0 -4px}.chw svg{display:block;touch-action:pan-y}.chw .lbl{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-weight:600}.chw .ax{font-size:11px;fill:#8e8e93;font-variant-numeric:tabular-nums}.chl{text-align:center;padding:90px 0}
+.cht{position:absolute;pointer-events:none;background:#fffffff2;backdrop-filter:blur(10px);border-radius:12px;box-shadow:0 6px 20px #0000001f;padding:8px 11px;font-size:12px;line-height:1.45;white-space:nowrap;z-index:2}
+.rsl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;margin-top:4px}.rsl small{color:var(--mut);font-weight:400}
+.lec .lr{padding:10px 0;border-top:.5px solid var(--line)}.lec .lr:first-of-type{border-top:0}.lec .lr b{font-size:15px}.lec .lr p{margin:2px 0;font-size:15px}.lec .lr small{color:var(--mut);font-size:13px;display:block}
+.asi .asit{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:4px 0 0;line-height:1.2}.asiv{margin:12px 0 0;padding-top:12px;border-top:.5px solid var(--line);font-size:15px}.asib{width:100%;margin-top:14px;min-height:46px;border-radius:12px;font-size:16px}
+.cvd .vdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cvd .vdh small{display:block;color:var(--mut);font-size:13px}.cvd .vdh b{font-size:19px;letter-spacing:-.01em}.cvd p{margin:4px 0 0;font-size:15px;font-weight:400}
+.his{background:#f2f2f7;border-radius:12px;padding:11px 13px;margin-top:12px;font-size:14px;line-height:1.45;text-align:left}.his small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
 .tml{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.tmt{display:block;font-size:34px;font-weight:700;margin-top:14px;letter-spacing:-.02em}
 .cmav{margin:16px 4px 0;text-align:center}
 </style>
@@ -582,8 +599,8 @@ body.cmOn{overflow:hidden}
 <nav class="drw" id="drw" aria-label="Menú" aria-hidden="true"></nav>
 <div id="cMode" hidden><div class="cmw">
   <div class="cmh"><button type="button" class="lnkb" id="cmX">‹ Salir</button><button type="button" class="lnkb" id="cmP">Pedir análisis a Claude</button></div>
-  <div class="eyebrow" style="display:block">Modo cripto</div><h1 style="margin:2px 0 12px">Cripto</h1>
-  <div class="seg dseg" role="group" aria-label="Sección"><button type="button" data-cmv="m">Mercado</button><button type="button" data-cmv="t">Termómetro</button><button type="button" data-cmv="c">Calcular</button><button type="button" data-cmv="s">Salida</button></div>
+  <div class="eyebrow" style="display:block">Modo cripto</div><h1 style="margin:2px 0 12px">Mercado</h1>
+  <div class="seg dseg" role="group" aria-label="Sección"><button type="button" data-cmv="a">Asistente</button><button type="button" data-cmv="m">Mercado</button><button type="button" data-cmv="g">Gráfico</button><button type="button" data-cmv="t">Termómetro</button><button type="button" data-cmv="c">Calcular</button><button type="button" data-cmv="s">Salida</button></div>
   <div id="cmB" style="margin-top:12px"></div>
   <p class="small cmav">Es un análisis, no una garantía. La cripto puede caer más del 50 %. No es consejo de compra.</p>
 </div></div>
@@ -1333,52 +1350,177 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-prc]');if(
   const w=e.target.closest('#cList [data-w],#etfL [data-w]');if(w)detalle(w.dataset.w)});
 setInterval(()=>{if(document.visibilityState!=='visible'||vista!=='inversiones')return;if($('dCri')&&!$('dCri').hidden)cargarLista(CRIS(),pintarCri);if($('dPra')&&!$('dPra').hidden){topT=0;cargarTop()}},60000);
 
-// ---- Modo cripto (pantalla completa): Mercado, Termómetro, Calcular, Salida ----
+// ---- Modo cripto (pantalla completa): Asistente, Mercado, Gráfico, Termómetro, Calcular, Salida ----
 const feeRev=e=>{if(e<=0)return 0;const t=e<2?e*.5:e<5?.99:e<25?1.49:e<100?1.99:e<150?2.49:e<200?2.99:0;return Math.max(e*.0149,t)};
 let FNG=null;async function cargarFng(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');const j=await r.json();const d=j&&j.data&&j.data[0];if(d){FNG={v:+d.value,t:d.value_classification};localStorage.setItem('centroFng',JSON.stringify(FNG))}}catch(e){try{FNG=JSON.parse(localStorage.getItem('centroFng')||'null')}catch(_){}}}
 function rsi(cl,n=14){if(!cl||cl.length<n+1)return null;let g=0,l=0;for(let i=cl.length-n;i<cl.length;i++){const d=cl[i]-cl[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function rsiS(cl,n=14){const o=new Array(cl.length).fill(null);if(cl.length<=n)return o;let g=0,l=0;for(let i=1;i<=n;i++){const d=cl[i]-cl[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<cl.length;i++){const d=cl[i]-cl[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l)}return o}
+function smaS(cl,n){const o=new Array(cl.length).fill(null);let s=0;for(let i=0;i<cl.length;i++){s+=cl[i];if(i>=n)s-=cl[i-n];if(i>=n-1)o[i]=s/n}return o}
 function criDatos(s){const d=WD[s],y=WY[s];if(!d||!d.p)return null;const p=d.p;const ma=y&&y.length>=150?y.slice(-200).reduce((a,b)=>a+b,0)/Math.min(200,y.length):null;
   return{p,c1:(p/d.prev-1)*100,c7:y&&y.length>8?(p/y[y.length-8]-1)*100:null,c365:y&&y.length>200?(p/y[0]-1)*100:null,ma,dma:ma?(p/ma-1)*100:null,rsi:rsi(y?y.concat([p]):null)}}
 function termo(){const b=criDatos('BTC-EUR');const parts=[];if(FNG)parts.push(FNG.v);if(b&&b.dma!=null)parts.push(Math.max(0,Math.min(100,50+b.dma*1.5)));if(b&&b.rsi!=null)parts.push(b.rsi);
   if(!parts.length)return null;const sc=parts.reduce((a,c)=>a+c,0)/parts.length;const k=sc<35?'miedo':sc>65?'euforia':'neutral';
   return{sc,k,b,t:{miedo:'Miedo',neutral:'Neutral',euforia:'Euforia'}[k],f:{miedo:'Mercado con miedo: suele haber precios más bajos, pero puede seguir cayendo. Si metes, que sea poco y sin prisa.',neutral:'Mercado tranquilo: si quieres, sigue con algo pequeño y fijo, sin perseguir subidas.',euforia:'Mercado eufórico: no es buen momento para meter más. Si tienes ganancias, es momento de mirar tu plan de salida.'}[k],c:{miedo:'#007aff',neutral:'#8e8e93',euforia:'#ff3b30'}[k]}}
-let cmV='m';
+// Monedas del mercado (las 4 primeras son las de la app; el resto solo para mirar)
+const CMX=[['BTC','bitcoin','Bitcoin','#f7931a'],['ETH','ethereum','Ethereum','#627eea'],['SOL','solana','Solana','#9945ff'],['XRP','ripple','XRP','#23292f'],['BNB','binancecoin','BNB','#f0b90b'],['ADA','cardano','Cardano','#0033ad'],['DOGE','dogecoin','Dogecoin','#c2a633'],['AVAX','avalanche-2','Avalanche','#e84142'],['LINK','chainlink','Chainlink','#2a5ada'],['DOT','polkadot','Polkadot','#e6007a']].map(([b,id,n,c])=>({s:b+'-EUR',b,id,n,c}));
+const MKE_X=['SAN.MC','AAPL','MSFT','NVDA','AMZN','GOOGL','ASML','MC.PA'];
+function MKE(){const cat=(EMP&&EMP.catalogo)||[];const L=[];const add=w=>{if(w&&w.s&&w.s!=='VWCE.DE'&&!esCri(w.s)&&!L.some(x=>x.s===w.s))L.push(w)};(INV?wList():[]).forEach(add);((EMP&&EMP.seguir)||[]).forEach(add);
+  MKE_X.forEach(s=>{const c=cat.find(x=>x[0]===s);add(c?{s,n:c[1],c:c[2]}:{s,n:s,c:'#1c1c1e'})});return L}
+const cmNom=s=>{const c=CMX.find(x=>x.s===s);if(c)return c;return MKE().find(x=>x.s===s)||{s,n:s,c:'#1c1c1e'}};
+const esCmx=s=>CMX.some(x=>x.s===s);
+let MK={};try{MK=JSON.parse(localStorage.getItem('centroMk')||'{}')}catch(e){}
+async function cargarMk(){try{const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&ids='+CMX.map(x=>x.id).join(',')+'&price_change_percentage=24h,7d,1y');if(!r.ok)throw 0;const j=await r.json();
+    for(const x of j){const c=CMX.find(z=>z.id===x.id);if(c)MK[c.s]={p:x.current_price,c1:x.price_change_percentage_24h_in_currency??x.price_change_percentage_24h,c7:x.price_change_percentage_7d_in_currency,c365:x.price_change_percentage_1y_in_currency,t:Date.now()}}
+    localStorage.setItem('centroMk',JSON.stringify(MK))}catch(e){try{const r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(CMX.map(x=>x.b+'EUR'))));if(r.ok){for(const x of await r.json()){const c=CMX.find(z=>z.b+'EUR'===x.symbol);if(c)MK[c.s]=Object.assign(MK[c.s]||{},{p:+x.lastPrice,c1:+x.priceChangePercent,t:Date.now()})}}}catch(_){}}}
+// Velas diarias: Binance (abre desde España); si no, CoinGecko; si no, solo cierres
+async function bnK(sym,iv,lim,st){try{const r=await fetch('https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+iv+'&limit='+lim+(st?'&startTime='+st:''));if(!r.ok)return null;const j=await r.json();const v=j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).filter(x=>x.c>0);return v.length?v:null}catch(e){return null}}
+async function cgOhlc(id){try{const r=await fetch('https://api.coingecko.com/api/v3/coins/'+id+'/ohlc?vs_currency=eur&days=365');if(!r.ok)return null;const j=await r.json();const v=j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).filter(x=>x.c>0);return v.length>20?v:null}catch(e){return null}}
+const VEL={};
+async function velas(s){if(VEL[s]&&Date.now()-VEL[s].t<5*60e3)return VEL[s].v;const C=CMX.find(x=>x.s===s);let v=null;
+  if(C){v=await bnK(C.b+'EUR','1d',1000);if(!v)v=await cgOhlc(C.id)}
+  if(!v){const r=await fetchY('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval=1d&range=1y');if(r&&r.timestamp){const q=r.indicators.quote[0];v=r.timestamp.map((t,i)=>({t:t*1000,c:q.close[i]})).filter(x=>x.c>0)}}
+  if((!v||!v.length)&&WY[s]&&WY[s].length>20){const y=WY[s],n=Date.now();v=y.map((c,i)=>({t:n-(y.length-1-i)*864e5,c}))}
+  if(!v||!v.length){VEL[s]={t:Date.now()-4*60e3,v:null,mal:1};return null}if(v[0].o==null){v.forEach((x,i)=>{x.o=i?v[i-1].c:x.c;x.h=Math.max(x.o,x.c);x.l=Math.min(x.o,x.c)});v.lin=1}
+  const d=WD[s]||MK[s];if(d&&d.p){const u=v[v.length-1];if(Date.now()-u.t<864e5*1.5){u.c=d.p;u.h=Math.max(u.h,d.p);u.l=Math.min(u.l,d.p)}}
+  VEL[s]={t:Date.now(),v};return v}
+// Histórico largo de Bitcoin y Ethereum (cierres diarios desde 2017) para "en situaciones parecidas…"
+let HIS=null;try{HIS=JSON.parse(localStorage.getItem('centroHis')||'null')}catch(e){}
+let hisP=null;function cargarHis(){if(HIS&&Date.now()-HIS.t<864e5)return Promise.resolve(HIS);if(hisP)return hisP;
+  hisP=(async()=>{const o={t:Date.now()};for(const [k,sym] of [['BTC','BTCUSDT'],['ETH','ETHUSDT']]){let st=Date.UTC(2017,7,17),all=[];for(let i=0;i<6;i++){const r=await bnK(sym,'1d',1000,st);if(!r)break;all=all.concat(r.map(x=>+x.c.toPrecision(6)));st=r[r.length-1].t+864e5;if(r.length<1000)break}if(all.length>800)o[k]=all}
+    if(o.BTC){HIS=o;try{localStorage.setItem('centroHis',JSON.stringify(o))}catch(e){}}hisP=null;return HIS})();return hisP}
+const banda=(r,d)=>[r<40?0:r<60?1:2,d<-10?0:d<10?1:d<40?2:3];
+const HC={};
+function parecidos(k){const cl=HIS&&HIS[k];if(!cl||cl.length<700)return null;const key=k+cl.length;if(HC[key])return HC[key];const R=rsiS(cl),M=smaS(cl,200),n0=cl.length-1;if(R[n0]==null||!M[n0])return null;
+  const [b1,b2]=banda(R[n0],(cl[n0]/M[n0]-1)*100);let n=0,up=0,peor=0;const rets=[];
+  for(let i=200;i+365<cl.length;i++){if(R[i]==null||!M[i])continue;const [x1,x2]=banda(R[i],(cl[i]/M[i]-1)*100);if(x1!==b1||x2!==b2)continue;n++;const f=cl[i+365];if(f>cl[i])up++;rets.push(f/cl[i]-1);let mn=Infinity;for(let j=i+1;j<=i+365;j++)if(cl[j]<mn)mn=cl[j];peor=Math.min(peor,mn/cl[i]-1)}
+  const o=n<20?{n}:(rets.sort((a,b)=>a-b),{n,pct:up/n*100,med:rets[Math.floor(n/2)]*100,peor:peor*100,rsi:R[n0],dma:(cl[n0]/M[n0]-1)*100});HC[key]=o;return o}
+const HISH=(k,nm)=>{const h=parecidos(k);if(!h)return`<div class="his"><b>Histórico, no predicción</b><br>${HIS?'No hay bastantes días parecidos para comparar.':'Cargando el histórico desde 2017…'}</div>`;if(!h.pct&&h.pct!==0)return`<div class="his"><b>Histórico, no predicción</b><br>Solo ${h.n} días parecidos desde 2017: muy pocos para sacar nada.</div>`;
+  return`<div class="his"><b>Histórico, no predicción</b><br>En días parecidos a hoy desde 2017 (mismo RSI y misma distancia a su media de 200 días), ${esc(nm)} estaba más alto 12 meses después <b>el ${Math.round(h.pct)} % de las veces</b> (de ${h.n} días). La peor caída en esos 12 meses fue de <b class="down">${fS(h.peor,0)} %</b>.<small>Son días muy pegados entre sí, así que valen menos de lo que parece. El pasado no se repite igual.</small></div>`};
+// Análisis técnico: medias, RSI, cruces, soportes y resistencias
+function anTec(v){const cl=v.map(x=>x.c),n=cl.length,p=cl[n-1];const m50=smaS(cl,50),m200=smaS(cl,200),R=rsiS(cl);const a={p,m50:m50[n-1],m200:m200[n-1],rsi:R[n-1],m50S:m50,m200S:m200,R};
+  for(let i=n-1;i>n-46&&i>1;i--){if(!(m50[i]&&m200[i]&&m50[i-1]&&m200[i-1]))break;if(m50[i]>m200[i]&&m50[i-1]<=m200[i-1]){a.cruce='oro';a.cruceD=n-1-i;break}if(m50[i]<m200[i]&&m50[i-1]>=m200[i-1]){a.cruce='muerte';a.cruceD=n-1-i;break}}
+  const st=Math.max(0,n-365),w=v.lin?5:6,lv=[];for(let i=st+w;i<n-2;i++){let lo=true,hi=true;for(let j=i-w;j<=Math.min(n-1,i+w);j++){if(v[j].l<v[i].l)lo=false;if(v[j].h>v[i].h)hi=false}if(lo)lv.push(v[i].l);if(hi)lv.push(v[i].h)}
+  lv.sort((x,y)=>x-y);const G=[];for(const x of lv){const g=G[G.length-1];if(g&&x/g.v<1.035){g.s+=x;g.n++;g.v=g.s/g.n}else G.push({v:x,s:x,n:1})}
+  a.sop=G.filter(g=>g.v<p*.99).sort((x,y)=>y.v-x.v).slice(0,2).map(g=>g.v);a.res=G.filter(g=>g.v>p*1.01).sort((x,y)=>x.v-y.v).slice(0,2).map(g=>g.v);return a}
+function lecciones(a,nm){const L=[];const pc=(x,y)=>fS((x/y-1)*100,1)+' %';
+  if(a.m200)L.push([a.p>a.m200?'Tendencia de fondo: sube':'Tendencia de fondo: baja',`${esc(nm)} está ${a.p>a.m200?'por encima':'por debajo'} de su media de 200 días (${pc(a.p,a.m200)}).`,'La media de 200 días es el precio medio de casi un año. Estar por encima suele indicar que el mercado va bien a largo plazo.']);
+  else if(a.m50)L.push(['Tendencia corta',`Está ${a.p>a.m50?'por encima':'por debajo'} de su media de 50 días (${pc(a.p,a.m50)}).`,'Con menos de un año de datos no se puede calcular la media de 200 días.']);
+  if(a.cruce)L.push([a.cruce==='oro'?'Cruce dorado':'Cruce de la muerte',`Hace ${a.cruceD===0?'nada':a.cruceD+' días'} la media de 50 cruzó ${a.cruce==='oro'?'por encima':'por debajo'} de la de 200.`,a.cruce==='oro'?'Mucha gente lo ve como señal de fuerza. Ojo: falla a menudo y llega tarde.':'Se ve como señal de debilidad. También falla a menudo y llega tarde.']);
+  else if(a.m50&&a.m200)L.push(['Medias',`La media de 50 días está ${a.m50>a.m200?'por encima':'por debajo'} de la de 200.`,'Si la corta va por encima de la larga, el impulso reciente es mejor que el del año.']);
+  if(a.rsi!=null)L.push(['RSI: '+Math.round(a.rsi),a.rsi>70?'Muy subida a corto plazo (sobrecompra).':a.rsi<30?'Muy castigada a corto plazo (sobreventa).':'Ni muy subida ni muy castigada.','El RSI va de 0 a 100. Más de 70: ha subido muy rápido. Menos de 30: ha caído muy rápido. No dice cuándo se gira.']);
+  if(a.sop[0])L.push(['Soporte',`${fN(a.sop[0])} € (${pc(a.sop[0],a.p)}).`,'Precio donde antes dejó de caer y rebotó. Si lo rompe hacia abajo, puede caer más.']);
+  if(a.res[0])L.push(['Resistencia',`${fN(a.res[0])} € (${pc(a.res[0],a.p)}).`,'Precio donde antes dejó de subir. Si lo supera, suele ser buena señal.']);
+  return L}
+const fN=n=>n>=1000?Math.round(n).toLocaleString('es-ES'):n>=10?n.toLocaleString('es-ES',{maximumFractionDigits:2}):n.toLocaleString('es-ES',{maximumSignificantDigits:4});
+// Lo que haría hoy con cada moneda (reglas fijas, prudentes)
+const stopP=()=>(INV.criPlan&&INV.criPlan.stop)||30;
+function datosDe(s){const d=esCri(s)?criDatos(s):null,mk=MK[s],w=WD[s],V=VEL[s]&&VEL[s].v;const o={p:(d&&d.p)||(mk&&mk.p)||(w&&w.p)||(V&&V[V.length-1].c)||null};
+  o.c1=d?d.c1:mk&&mk.c1!=null?mk.c1:w&&w.prev?(w.p/w.prev-1)*100:null;o.c7=mk&&mk.c7!=null?mk.c7:d?d.c7:null;o.c365=mk&&mk.c365!=null?mk.c365:d?d.c365:WY[s]&&WY[s].length>200&&o.p?(o.p/WY[s][0]-1)*100:null;
+  if(V&&V.length>30){const a=anTec(V);o.rsi=a.rsi;o.dma=a.m200?(a.p/a.m200-1)*100:null}else if(d){o.rsi=d.rsi;o.dma=d.dma}return o}
+function veredicto(s){const T=cmTotales(),libre=Math.max(0,T.max-T.val),M=termo(),d=datosDe(s),st=stopP(),nm=cmNom(s).n;const a=T.A.find(x=>x.s===s);const sug=Math.min(Math.floor(libre),99);
+  if(!esCmx(s)){const sm=WY[s]&&d.p?luz(semaforo(WY[s],d.p)):null;return{k:'emp',t:sm?sm.t:'Sin datos',c:sm?{v:'#34c759',a:'#ff9500',r:'#ff3b30'}[sm.c]:'#8e8e93',rs:[sm?sm.d:'Cargando precios…','En Revolut cada orden de acciones cuesta 1 €: junta 30–50 € antes de comprar. Tu base sigue siendo VWCE.']}}
+  if(a){const val=a.part*(d.p||0),g=a.coste?(val/a.coste-1)*100:0;
+    if(g<=-st)return{k:'stop',t:'Revisa tu límite',c:'#ff3b30',rs:[`Vas ${fS(g,1)} %. Llegaste a tu límite de −${st} %: tu plan dice vender y no esperar a que "vuelva".`]};
+    if(g>=100)return{k:'recoger',t:'Recoge beneficios',c:'#34c759',rs:[`Vas ${fS(g,1)} %. Tu plan dice vender otro 25 % (unos ${fE(val*.25)}).`]};
+    if(g>=50)return{k:'recoger',t:'Recoge beneficios',c:'#34c759',rs:[`Vas ${fS(g,1)} %. Tu plan dice vender un 25 % (unos ${fE(val*.25)}) y dejar correr el resto.`]}}
+  const alt=!/^(BTC|ETH)-/.test(s);
+  if(T.val>=T.max)return{k:'quieto',t:a?'No toques':'No compres más',c:'#ff9500',rs:[`Ya tienes ${fE(T.val)} en cripto, tu 5 % es ${fE(T.max)}.`,a?`Vas ${fS(a.coste?(a.part*(d.p||0)/a.coste-1)*100:0,1)} %: lejos de tu +50 % y de tu −${st} %.`:'Lo que sobre, a tu VWCE.']};
+  if(libre<10)return{k:'quieto',t:'Espera',c:'#8e8e93',rs:[`Solo te quedan ${fE(libre)} hasta tu 5 %. Con tan poco, la comisión se come mucho.`]};
+  if(alt)return{k:'esperar',t:'Mejor Bitcoin o Ethereum',c:'#8e8e93',rs:[`${esc(nm)} es más arriesgada y sube y baja más. Para empezar, Bitcoin o Ethereum.`]};
+  const rs=[];if(d.rsi!=null)rs.push(d.rsi>70?`RSI ${Math.round(d.rsi)}: ha subido muy rápido.`:d.rsi<30?`RSI ${Math.round(d.rsi)}: ha caído muy rápido.`:`RSI ${Math.round(d.rsi)}: normal.`);
+  if(d.dma!=null)rs.push(`Está ${fS(d.dma,1)} % frente a su media de 200 días.`);
+  if((M&&M.k==='euforia')||(d.rsi||0)>72||(d.dma||0)>60)return{k:'esperar',t:'Espera',c:'#ff9500',rs:[M&&M.k==='euforia'?'El termómetro marca euforia: comprar ahora suele ser comprar caro.':'Ha subido mucho y rápido: comprar ahora es comprar caro.',...rs]};
+  if((M&&M.k==='miedo')||(d.dma!=null&&d.dma<-10))return{k:'comprar',t:'Compra pequeña',c:'#34c759',rs:[`Si quieres, una sola compra de ${fE(sug,0)} como mucho (comisión ${fE(feeRev(sug))}).`,'Hay miedo: suele haber mejores precios, pero puede seguir cayendo.',...rs]};
+  return{k:'comprar',t:a?'Puedes sumar poco':'Puedes comprar poco',c:'#007aff',rs:[`Mercado tranquilo. Si quieres, una compra de ${fE(sug,0)} y nada más (comisión ${fE(feeRev(sug))}).`,...rs]}}
+let cmV='a',cmK='c',cmSel='BTC-EUR',cmRg='1A',cmVR='c';
+const cmWide=()=>matchMedia('(min-width:1100px)').matches;
 function cmTotales(){let tot=0;try{tot=calcV().val+calcC().saldo+posTot().val}catch(e){}const A=posAgg().filter(a=>esCri(a.s)&&a.part>1e-12);const val=A.reduce((n,a)=>n+a.part*((WD[a.s]&&WD[a.s].p)||0),0);return{tot,val,A,max:tot*.05}}
-function pintarCM(){if(!$('cmB')||!INV)return;document.querySelectorAll('[data-cmv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cmv===cmV));const T=cmTotales();let h='';
-  if(cmV==='m'){h=CRIS().map(w=>{const d=criDatos(w.s);const f=v=>v==null?'—':`<span class="${cls(v)}">${v>=0?'▲':'▼'} ${fS(v,1)} %</span>`;
-      return`<button type="button" class="card cmr" data-w="${esc(w.s)}"><span class="wl" style="background:${w.c}">${esc(w.n.slice(0,2).toUpperCase())}</span><span class="md"><b>${esc(w.n)}</b><small>${d?fE(d.p):'Cargando…'}</small></span><span class="cmc"><small>24 h</small>${f(d&&d.c1)}</span><span class="cmc"><small>7 días</small>${f(d&&d.c7)}</span><span class="cmc"><small>1 año</small>${f(d&&d.c365)}</span></button>`}).join('')}
-  else if(cmV==='t'){const M=termo();if(!M)h='<div class="card"><p class="small" style="margin:0">Cargando datos del mercado…</p></div>';else{const b=M.b||{};
-    h=`<div class="card tmo"><div class="tmb"><i style="left:${Math.max(2,Math.min(98,M.sc))}%;background:${M.c}"></i></div><div class="tml"><span>Miedo</span><span>Neutral</span><span>Euforia</span></div><b class="tmt" style="color:${M.c}">${M.t}</b><p style="margin:6px 0 0;font-size:17px">${M.f}</p></div>
-    <div class="card"><h2>De dónde sale</h2>${FNG?`<div class="row"><span class="mut">Índice de miedo y codicia</span><b>${FNG.v} / 100</b></div>`:''}${b.dma!=null?`<div class="row"><span class="mut">Bitcoin frente a su media de 200 días</span><b class="${cls(b.dma)}">${fS(b.dma,1)} %</b></div>`:''}${b.rsi!=null?`<div class="row"><span class="mut">RSI de 14 días (más de 70 = muy subido)</span><b>${Math.round(b.rsi)}</b></div>`:''}<p class="small" style="margin:8px 0 0">Se mira Bitcoin porque arrastra al resto del mercado.</p></div>`}}
-  else if(cmV==='c'){const libre=Math.max(0,T.max-T.val);const ej=[10,25,50,100,200].map(e=>`<div class="row"><span class="mut">Compras ${fE(e,0)}</span><b>${fE(feeRev(e))} <small class="mut">(${fS(feeRev(e)/e*100,1).replace('+','')} %)</small></b></div>`).join('');
-    const sug=libre<5?0:libre<25?Math.floor(libre):Math.min(Math.floor(libre),99);
-    h=`<div class="card"><h2>Cuánto podrías meter</h2><div class="row"><span class="mut">Tu dinero total</span><b>${fE(T.tot)}</b></div><div class="row"><span class="mut">Máximo en cripto (5 %)</span><b>${fE(T.max)}</b></div><div class="row"><span class="mut">Ya tienes en cripto</span><b>${fE(T.val)}</b></div><div class="row"><span class="mut">Te queda hasta el 5 %</span><b>${fE(libre)}</b></div></div>
+const pctH=v=>v==null||isNaN(v)?'<span class="mut">—</span>':`<span class="${cls(v)}">${v>=0?'▲':'▼'} ${fS(v,1).replace(/^[+−]/,'')} %</span>`;
+const LOGO=(w,cl)=>{const t=(w.b||w.n).slice(0,w.b?4:2).toUpperCase();return`<span class="wl${cl?' '+cl:''}" style="background:${w.c};font-size:${t.length>3?(cl?8.5:10):t.length>2?(cl?10:13):(cl?11:14)}px">${esc(t)}</span>`};
+function cmLista(compact){const L=cmK==='c'?CMX:MKE();const seg=`<div class="seg cmk" role="group" aria-label="Mercado"><button type="button" data-cmk="c" aria-pressed="${cmK==='c'}">Cripto</button><button type="button" data-cmk="e" aria-pressed="${cmK==='e'}">Empresas</button></div>`;
+  return seg+L.map(w=>{const d=datosDe(w.s);if(compact)return`<button type="button" class="cml" data-cms="${esc(w.s)}" aria-current="${w.s===cmSel}">${LOGO(w,'sm')}<span class="md"><b>${esc(w.n)}</b><small>${esc(w.b||w.s)}</small></span><span class="q">${d.p?fN(d.p)+' €':'…'}<br>${pctH(d.c1)}</span></button>`;
+    return`<button type="button" class="card cmr" data-cms="${esc(w.s)}">${LOGO(w)}<span class="md"><b>${esc(w.n)}</b><small>${d.p?fN(d.p)+' €':'Cargando…'}</small></span><span class="cmc"><small>24 h</small>${pctH(d.c1)}</span><span class="cmc"><small>7 días</small>${pctH(d.c7)}</span><span class="cmc"><small>1 año</small>${pctH(d.c365)}</span></button>`}).join('')}
+function cmGrafico(){const w=cmNom(cmSel),d=datosDe(cmSel);const rgs=(esCmx(cmSel)?['3M','6M','1A','3A']:['3M','6M','1A']).map(r=>`<button type="button" data-cmr="${r}" aria-pressed="${r===cmRg}">${r}</button>`).join('');
+  return`<div class="card cmch"><div class="cmhd"><div class="cmid">${LOGO(w)}<div><b>${esc(w.n)}</b><small>${esc(w.b||w.s)}</small></div></div><div class="rgs">${rgs}</div></div>
+  <div class="cmpx"><span class="cmp">${d.p?fN(d.p)+' €':'—'}</span> ${pctH(d.c1)}<small class="mut"> hoy</small></div>
+  <div class="lg"><span><i style="background:#007aff"></i>Media 50 d</span><span><i style="background:#ff9500"></i>Media 200 d</span><span><i class="ds" style="border-color:#34c759"></i>Soporte</span><span><i class="ds" style="border-color:#ff3b30"></i>Resistencia</span></div>
+  <div class="chw" id="cmCh"></div><div class="rsl"><span>RSI 14</span><small>70 = muy subida · 30 = muy castigada</small></div><div class="chw" id="cmRs"></div></div>`}
+function cmLec(){const V=VEL[cmSel]&&VEL[cmSel].v;if(!V)return'';const L=lecciones(anTec(V),cmNom(cmSel).n);return`<div class="card lec"><h2>Lo que dice el gráfico</h2>${L.map(([t,x,q])=>`<div class="lr"><b>${t}</b><p>${x}</p><small>${q}</small></div>`).join('')}<p class="small" style="margin:10px 0 0">Esto sirve para aprender a leer un gráfico. No es una señal para comprar hoy y vender mañana.</p></div>`}
+function vdH(s,big){const v=veredicto(s),w=cmNom(s);const bt=/^(BTC|ETH)-/.test(s);return`<div class="card cvd${big?' big':''}"><div class="vdh">${LOGO(w,'sm')}<span class="md"><small>${esc(w.n)}</small><b style="color:${v.c}">${v.t}</b></span></div>${v.rs.map(r=>`<p>${r}</p>`).join('')}${bt?HISH(s.slice(0,3),w.n):''}</div>`}
+function cmAsis(){const T=cmTotales(),M=termo();const own=T.A.map(a=>a.s);const L=[...new Set([...own,'BTC-EUR','ETH-EUR',...(cmSel!=='BTC-EUR'&&cmSel!=='ETH-EUR'?[cmSel]:[])])];
+  const vs=L.map(s=>({s,v:veredicto(s)}));const urg=vs.find(x=>x.v.k==='stop')||vs.find(x=>x.v.k==='recoger');const b=vs.find(x=>x.s==='BTC-EUR').v;
+  const top=urg?`${urg.v.t} en ${esc(cmNom(urg.s).n)}.`:b.k==='comprar'?`Si quieres cripto, una compra pequeña de Bitcoin y nada más.`:b.k==='esperar'?'Esperar. El mercado está caro.':'No tocar nada.';
+  const V=VEL[cmSel]&&VEL[cmSel].v;const a=V?anTec(V):null;const nm=cmNom(cmSel).n;
+  const ve=a?`Estás mirando <b>${esc(nm)}</b> (${cmRg}). ${a.m200?`Va ${a.p>a.m200?'por encima':'por debajo'} de su media de 200 días`:`Va ${a.p>(a.m50||a.p)?'por encima':'por debajo'} de su media de 50 días`}${a.rsi!=null?`, con RSI ${Math.round(a.rsi)}`:''}.${a.sop[0]?` Soporte cerca de ${fN(a.sop[0])} €.`:''}${a.res[0]?` Resistencia en ${fN(a.res[0])} €.`:''}`:'';
+  return`<div class="card asi"><div class="eyebrow" style="display:block">Hoy yo haría</div><p class="asit">${top}</p><p class="small" style="margin:6px 0 0">Tu plan principal no cambia: 20 € a VWCE y 20 € a la cuenta cada mes.${M?` Termómetro: <b style="color:${M.c}">${M.t}</b>.`:''}</p>${ve?`<p class="asiv">${ve}</p>`:''}<button type="button" class="pri asib" data-cmp>Preguntar a Claude con estos datos</button></div>`+vs.map(x=>vdH(x.s)).join('')}
+function cmTermo(){const M=termo();if(!M)return'<div class="card"><p class="small" style="margin:0">Cargando datos del mercado…</p></div>';const b=M.b||{};
+  return`<div class="card tmo"><div class="tmb"><i style="left:${Math.max(2,Math.min(98,M.sc))}%;background:${M.c}"></i></div><div class="tml"><span>Miedo</span><span>Neutral</span><span>Euforia</span></div><b class="tmt" style="color:${M.c}">${M.t}</b><p style="margin:6px 0 0;font-size:17px">${M.f}</p>${HISH('BTC','Bitcoin')}</div>
+    <div class="card"><h2>De dónde sale</h2>${FNG?`<div class="row"><span class="mut">Índice de miedo y codicia</span><b>${FNG.v} / 100</b></div>`:''}${b.dma!=null?`<div class="row"><span class="mut">Bitcoin frente a su media de 200 días</span><b class="${cls(b.dma)}">${fS(b.dma,1)} %</b></div>`:''}${b.rsi!=null?`<div class="row"><span class="mut">RSI de 14 días (más de 70 = muy subido)</span><b>${Math.round(b.rsi)}</b></div>`:''}<p class="small" style="margin:8px 0 0">Se mira Bitcoin porque arrastra al resto del mercado.</p></div>`}
+function cmCalc(){const T=cmTotales(),libre=Math.max(0,T.max-T.val);const ej=[10,25,50,100,200].map(e=>`<div class="row"><span class="mut">Compras ${fE(e,0)}</span><b>${fE(feeRev(e))} <small class="mut">(${fS(feeRev(e)/e*100,1).replace('+','')} %)</small></b></div>`).join('');
+  const sug=libre<5?0:libre<25?Math.floor(libre):Math.min(Math.floor(libre),99);
+  return`<div class="card"><h2>Cuánto podrías meter</h2><div class="row"><span class="mut">Tu dinero total</span><b>${fE(T.tot)}</b></div><div class="row"><span class="mut">Máximo en cripto (5 %)</span><b>${fE(T.max)}</b></div><div class="row"><span class="mut">Ya tienes en cripto</span><b>${fE(T.val)}</b></div><div class="row"><span class="mut">Te queda hasta el 5 %</span><b>${fE(libre)}</b></div></div>
     <div class="card"><h2>Lo que te cobra Revolut</h2><p class="small" style="margin:0 0 6px">Plan Estándar: 1,49 % o un mínimo según lo que compres, lo que sea mayor. Vender cobra lo mismo.</p>${ej}</div>
     <div class="card"><h2>Mi sugerencia</h2><p style="margin:0;font-size:16px">${sug?`Mejor <b>una compra de ${fE(sug,0)}</b> que muchas pequeñas: así la comisión es ${fE(feeRev(sug))} (${fS(feeRev(sug)/sug*100,1).replace('+','')} %). Compras de 5 o 10 € pierden mucho en comisiones. Cuando tu dinero total crezca, el 5 % también crecerá.`:'Ahora mismo ya estás en tu 5 % (o casi). Lo prudente es no meter más en cripto y seguir con tu VWCE.'}</p></div>`}
-  else{const st=(INV.criPlan&&INV.criPlan.stop)||30;const L=T.A.length?T.A.map(a=>({n:a.n||(CRI[a.s]&&CRI[a.s].n)||a.s,coste:a.coste||a.part*(WD[a.s]?WD[a.s].p:0),val:a.part*((WD[a.s]&&WD[a.s].p)||0)})):[{n:'Ejemplo con 25 €',coste:25,val:25,ej:1}];
-    h=`<div class="card"><div class="ch"><h2>Límite de pérdida</h2><button type="button" class="lnkb" id="cmSt">Cambiar</button></div><p style="margin:0;font-size:16px">Si una cripto cae un <b>${st} %</b> desde lo que pusiste, vendes y no esperas a que "vuelva".</p></div>`+
-    L.map(x=>{const v=x.coste;const r1=v*1.5*.25-feeRev(v*1.5*.25),r2=v*2*.25-feeRev(v*2*.25),sl=v*(1-st/100);const now=x.val&&x.coste?(x.val/x.coste-1)*100:0;
-      return`<div class="card"><div class="ch"><h2>${esc(x.n)}</h2>${x.ej?'':`<span class="pill ${cls(now)}">${fS(now,1)} %</span>`}</div><p class="small" style="margin:0 0 6px">Pusiste ${fE(v)}${x.ej?' (es un ejemplo, aún no tienes cripto apuntada)':''}.</p>
-      <div class="row"><span><b>Si sube un 50 %</b><br><small class="mut">vendes un 25 %</small></span><b class="up">recibes ${fE(r1)}</b></div>
-      <div class="row"><span><b>Si sube un 100 %</b><br><small class="mut">vendes otro 25 %</small></span><b class="up">recibes ${fE(r2)}</b></div>
-      <div class="row"><span><b>Si cae un ${st} %</b><br><small class="mut">vendes todo</small></span><b class="down">pierdes ${fE(v-sl+feeRev(sl))}</b></div></div>`}).join('')}
-  $('cmB').innerHTML=h}
-function abrirCM(){$('cMode').hidden=false;document.body.classList.add('cmOn');$('cMode').scrollTop=0;pintarCM();cargarFng().then(pintarCM);cargarLista(CRIS(),pintarCM)}
+function cmSalida(){const T=cmTotales(),st=stopP();const L=T.A.length?T.A.map(a=>({n:a.n||(CRI[a.s]&&CRI[a.s].n)||a.s,coste:a.coste||a.part*(WD[a.s]?WD[a.s].p:0),val:a.part*((WD[a.s]&&WD[a.s].p)||0)})):[{n:'Ejemplo con 25 €',coste:25,val:25,ej:1}];
+  return`<div class="card"><div class="ch"><h2>Límite de pérdida</h2><button type="button" class="lnkb" id="cmSt">Cambiar</button></div><p style="margin:0;font-size:16px">Si una cripto cae un <b>${st} %</b> desde lo que pusiste, vendes y no esperas a que "vuelva".</p></div>`+
+  L.map(x=>{const v=x.coste;const r1=v*1.5*.25-feeRev(v*1.5*.25),r2=v*2*.25-feeRev(v*2*.25),sl=v*(1-st/100);const now=x.val&&x.coste?(x.val/x.coste-1)*100:0;
+    return`<div class="card"><div class="ch"><h2>${esc(x.n)}</h2>${x.ej?'':`<span class="pill ${cls(now)}">${fS(now,1)} %</span>`}</div><p class="small" style="margin:0 0 6px">Pusiste ${fE(v)}${x.ej?' (es un ejemplo, aún no tienes cripto apuntada)':''}.</p>
+    <div class="row"><span><b>Si sube un 50 %</b><br><small class="mut">vendes un 25 %</small></span><b class="up">recibes ${fE(r1)}</b></div>
+    <div class="row"><span><b>Si sube un 100 %</b><br><small class="mut">vendes otro 25 %</small></span><b class="up">recibes ${fE(r2)}</b></div>
+    <div class="row"><span><b>Si cae un ${st} %</b><br><small class="mut">vendes todo</small></span><b class="down">pierdes ${fE(v-sl+feeRev(sl))}</b></div></div>`}).join('')}
+// Gráfico de velas con medias, soportes y RSI (SVG)
+function dibujar(){const box=$('cmCh'),rb=$('cmRs');if(!box)return;const V=VEL[cmSel]&&VEL[cmSel].v;if(!V){box.innerHTML=`<p class="small chl">${VEL[cmSel]&&VEL[cmSel].mal?'No se pudo cargar el gráfico ahora. Prueba en un rato.':'Cargando gráfico…'}</p>`;rb.innerHTML='';return}
+  const a=anTec(V),N=V.length,k=Math.min(N,{'3M':90,'6M':180,'1A':365,'3A':1095}[cmRg]||365),s0=N-k,v=V.slice(s0);const W=box.clientWidth||340,wide=cmWide(),H=wide?430:260,HR=wide?110:80,RA=58,PW=W-RA,T=10,B=H-24;
+  const ma5=a.m50S.slice(s0),ma2=a.m200S.slice(s0);let lo=Infinity,hi=-Infinity;v.forEach((x,i)=>{lo=Math.min(lo,x.l);hi=Math.max(hi,x.h);for(const m of [ma5[i],ma2[i]])if(m){lo=Math.min(lo,m);hi=Math.max(hi,m)}});
+  const lv=[...a.sop.map(x=>[x,'#34c759','Soporte']),...a.res.map(x=>[x,'#ff3b30','Resistencia'])].filter(([x])=>x>lo*.9&&x<hi*1.1);lv.forEach(([x])=>{lo=Math.min(lo,x);hi=Math.max(hi,x)});const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+  const X=i=>(i+.5)*PW/k,Y=p=>B-(B-T)*(p-lo)/(hi-lo);let h='';
+  const tk=4;for(let j=0;j<=tk;j++){const p=lo+(hi-lo)*j/tk,y=Y(p);h+=`<line x1="0" x2="${PW}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e5e5ea" stroke-width="1"/><text x="${W-4}" y="${(y+4).toFixed(1)}" text-anchor="end" class="ax">${fN(p)}</text>`}
+  const step=Math.max(1,Math.round(k/(wide?7:4)));for(let i=Math.round(step/2);i<k;i+=step){const dt=new Date(v[i].t);h+=`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="ax">${dt.toLocaleDateString('es-ES',k>400?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'})}</text>`}
+  const vela=!V.lin&&PW/k>=2;if(vela){const cw=Math.max(1,PW/k*.66);v.forEach((x,i)=>{const c=x.c>=x.o?'#34c759':'#ff3b30',xx=X(i).toFixed(1),y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));h+=`<line x1="${xx}" x2="${xx}" y1="${Y(x.h).toFixed(1)}" y2="${Y(x.l).toFixed(1)}" stroke="${c}" stroke-width="1"/><rect x="${(X(i)-cw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1,y2-y1).toFixed(1)}" rx="${cw>4?1:0}" fill="${c}"/>`})}
+  else{const d=v.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x.c).toFixed(1)).join('');h+=`<defs><linearGradient id="cmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c1e" stop-opacity=".12"/><stop offset="1" stop-color="#1c1c1e" stop-opacity="0"/></linearGradient></defs><path d="${d}L${X(k-1).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z" fill="url(#cmG)"/><path d="${d}" fill="none" stroke="#1c1c1e" stroke-width="1.8" stroke-linejoin="round"/>`}
+  const mp=(m,c)=>{let d='',on=0;m.forEach((y,i)=>{if(y==null){on=0;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1);on=1});return d?`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>`:''};h+=mp(ma2,'#ff9500')+mp(ma5,'#007aff');
+  lv.forEach(([p,c,t])=>{const y=Y(p).toFixed(1);h+=`<line x1="0" x2="${PW}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="5 4"/><text x="6" y="${(+y-5).toFixed(1)}" class="ax lbl" style="fill:${c}">${t} ${fN(p)}</text>`});
+  const yp=Y(a.p);h+=`<line x1="0" x2="${PW}" y1="${yp.toFixed(1)}" y2="${yp.toFixed(1)}" stroke="#1c1c1e" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/><rect x="${PW+2}" y="${(yp-10).toFixed(1)}" width="${RA-4}" height="20" rx="6" fill="#1c1c1e"/><text x="${W-4}" y="${(yp+4).toFixed(1)}" text-anchor="end" class="ax" style="fill:#fff;font-weight:600">${fN(a.p)}</text>`;
+  h+=`<g id="cmX1" style="display:none"><line id="cmXl" y1="${T}" y2="${B}" stroke="#8e8e93" stroke-width="1"/></g><rect x="0" y="0" width="${PW}" height="${H}" fill="transparent" id="cmHv"/>`;
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de ${esc(cmNom(cmSel).n)}">${h}</svg><div class="cht" id="cmTp" hidden></div>`;
+  const rs=a.R.slice(s0),YR=r=>4+(HR-8)*(1-r/100);let g=`<rect x="0" y="${YR(70)}" width="${PW}" height="${YR(30)-YR(70)}" fill="#f2f2f7"/>`;for(const r of [30,70])g+=`<line x1="0" x2="${PW}" y1="${YR(r)}" y2="${YR(r)}" stroke="#d1d1d6" stroke-dasharray="3 3"/><text x="${W-4}" y="${YR(r)+4}" text-anchor="end" class="ax">${r}</text>`;
+  {let d='',on=0;rs.forEach((r,i)=>{if(r==null){on=0;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+YR(r).toFixed(1);on=1});g+=`<path d="${d}" fill="none" stroke="#5856d6" stroke-width="1.6"/>`}
+  const rl=rs[rs.length-1];if(rl!=null)g+=`<rect x="${PW+2}" y="${YR(rl)-9}" width="${RA-4}" height="18" rx="6" fill="#5856d6"/><text x="${W-4}" y="${YR(rl)+4}" text-anchor="end" class="ax" style="fill:#fff;font-weight:600">${Math.round(rl)}</text>`;
+  rb.innerHTML=`<svg width="${W}" height="${HR}" viewBox="0 0 ${W} ${HR}" aria-hidden="true">${g}</svg>`;
+  const hv=$('cmHv'),tp=$('cmTp'),xg=$('cmX1'),xl=$('cmXl');const mv=e=>{const r=hv.getBoundingClientRect();const i=Math.max(0,Math.min(k-1,Math.floor((e.clientX-r.left)/r.width*k)));const x=v[i];xg.style.display='';xl.setAttribute('x1',X(i));xl.setAttribute('x2',X(i));
+    tp.hidden=false;tp.innerHTML=`<b>${new Date(x.t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</b><br>${vela?`Abre ${fN(x.o)} · Máx ${fN(x.h)}<br>Mín ${fN(x.l)} · Cierra <b>${fN(x.c)}</b>`:`Cierra <b>${fN(x.c)} €</b>`}${rs[i]!=null?`<br>RSI ${Math.round(rs[i])}`:''}`;const L=X(i)>PW/2?X(i)-tp.offsetWidth-12:X(i)+12;tp.style.left=L+'px';tp.style.top='12px'};
+  hv.addEventListener('pointermove',mv);hv.addEventListener('pointerdown',mv);hv.addEventListener('pointerleave',()=>{tp.hidden=true;xg.style.display='none'})}
+let cmTo=0;const cmPaint=()=>{clearTimeout(cmTo);cmTo=setTimeout(pintarCM,120)};
+function pintarCM(){if(!$('cmB')||!INV||$('cMode').hidden)return;const wide=cmWide();$('cMode').classList.toggle('wide',wide);document.querySelectorAll('[data-cmv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cmv===cmV));let h='';
+  if(wide){h=`<div class="cmg"><aside class="cmL card">${cmLista(1)}</aside><section class="cmC">${cmGrafico()}${cmLec()}</section><aside class="cmR">${cmAsis()}<div class="seg" role="group" aria-label="Más"><button type="button" data-cmvr="t" aria-pressed="${cmVR==='t'}">Termómetro</button><button type="button" data-cmvr="c" aria-pressed="${cmVR==='c'}">Calcular</button><button type="button" data-cmvr="s" aria-pressed="${cmVR==='s'}">Salida</button></div><div style="margin-top:12px">${cmVR==='t'?cmTermo():cmVR==='c'?cmCalc():cmSalida()}</div></aside></div>`}
+  else h=cmV==='a'?cmAsis():cmV==='m'?cmLista(0):cmV==='g'?cmGrafico()+cmLec():cmV==='t'?cmTermo():cmV==='c'?cmCalc():cmSalida();
+  const sc=$('cMode').scrollTop,lS=document.querySelector('.cmL')?document.querySelector('.cmL').scrollTop:0;$('cmB').innerHTML=h;$('cMode').scrollTop=sc;if(document.querySelector('.cmL'))document.querySelector('.cmL').scrollTop=lS;dibujar()}
+function cmCargarSel(){velas(cmSel).then(cmPaint)}
+function abrirCM(){$('cMode').hidden=false;document.body.classList.add('cmOn');$('cMode').scrollTop=0;pintarCM();cargarFng().then(cmPaint);cargarMk().then(cmPaint);cargarLista(CRIS(),cmPaint);cmCargarSel();velas('ETH-EUR').then(cmPaint);cargarHis().then(cmPaint)}
 function cerrarCM(){$('cMode').hidden=true;document.body.classList.remove('cmOn')}
-function cmPrompt(){const M=termo(),T=cmTotales();const l=CRIS().map(w=>{const d=criDatos(w.s);return d?`- ${w.n}: ${fE(d.p)}; 24 h ${fS(d.c1,1)} %; 7 días ${d.c7!=null?fS(d.c7,1)+' %':'—'}; 1 año ${d.c365!=null?fS(d.c365,1)+' %':'—'}${d.dma!=null?`; vs media 200 días ${fS(d.dma,1)} %`:''}${d.rsi!=null?`; RSI14 ${Math.round(d.rsi)}`:''}`:''}).filter(Boolean).join('\n');
-  return`Actúa como un analista prudente de criptomonedas para un principiante de Canarias que invierte a largo plazo con Revolut (plan Estándar: 1,49 % o mínimo por orden).
+let mkeOk=0;function cmEmpresas(){if(mkeOk&&Date.now()-mkeOk<5*60e3)return;mkeOk=Date.now();cargarLista(MKE(),cmPaint)}
+function cmPrompt(){const M=termo(),T=cmTotales();const l=CMX.slice(0,4).map(w=>{const d=datosDe(w.s);return d.p?`- ${w.n}: ${fN(d.p)} €; 24 h ${d.c1!=null?fS(d.c1,1)+' %':'—'}; 7 días ${d.c7!=null?fS(d.c7,1)+' %':'—'}; 1 año ${d.c365!=null?fS(d.c365,1)+' %':'—'}${d.dma!=null?`; vs media 200 días ${fS(d.dma,1)} %`:''}${d.rsi!=null?`; RSI14 ${Math.round(d.rsi)}`:''}; la app dice: ${veredicto(w.s).t}`:''}).filter(Boolean).join('\n');
+  const V=VEL[cmSel]&&VEL[cmSel].v,a=V?anTec(V):null,hb=parecidos('BTC');
+  return`Actúa como un analista prudente de criptomonedas y bolsa para un principiante de Canarias que invierte a largo plazo con Revolut (plan Estándar: cripto 1,49 % o mínimo por orden; acciones 1 € por orden). Su base es VWCE (20 €/mes) y una cuenta remunerada (20 €/mes).
 Datos de hoy (${fD(hoy())}):
 ${l}
-Termómetro: ${M?M.t+' ('+Math.round(M.sc)+'/100)':'sin datos'}${FNG?`; índice de miedo y codicia ${FNG.v}`:''}.
-Mi situación: dinero total ${fE(T.tot)}, en cripto ${fE(T.val)}, mi límite es el 5 % (${fE(T.max)}).
-1) Explícame en pocas frases cómo está el mercado y por qué.
-2) ¿Tiene sentido meter algo ahora, cuánto como máximo y en una sola compra o varias, teniendo en cuenta las comisiones?
-3) Revisa mi plan de salida: vender el 25 % al +50 %, otro 25 % al +100 % y todo si cae un ${(INV.criPlan&&INV.criPlan.stop)||30} %.
+Termómetro: ${M?M.t+' ('+Math.round(M.sc)+'/100)':'sin datos'}${FNG?`; índice de miedo y codicia ${FNG.v}`:''}.${hb&&hb.pct!=null?`\nHistórico de Bitcoin en días parecidos desde 2017: más alto a 12 meses el ${Math.round(hb.pct)} % de ${hb.n} días; peor caída ${fS(hb.peor,0)} %.`:''}
+${a?`Estoy mirando el gráfico de ${cmNom(cmSel).n}: precio ${fN(a.p)} €${a.m50?`, media 50 días ${fN(a.m50)}`:''}${a.m200?`, media 200 días ${fN(a.m200)}`:''}${a.rsi!=null?`, RSI ${Math.round(a.rsi)}`:''}${a.sop[0]?`, soporte ${fN(a.sop[0])}`:''}${a.res[0]?`, resistencia ${fN(a.res[0])}`:''}.`:''}
+Mi situación: dinero total ${fE(T.tot)}, en cripto ${fE(T.val)}${T.A.length?' ('+T.A.map(x=>`${x.n||x.s}: puse ${fE(x.coste||0)}`).join(', ')+')':''}, mi límite es el 5 % (${fE(T.max)}).
+1) Explícame en pocas frases cómo está el mercado y qué dice el gráfico que estoy mirando.
+2) ¿Qué harías tú hoy: comprar poco, esperar, recoger beneficios o no tocar? ¿Cuánto como máximo, teniendo en cuenta las comisiones?
+3) Revisa mi plan de salida: vender el 25 % al +50 %, otro 25 % al +100 % y todo si cae un ${stopP()} %.
 No me des señales de comprar hoy y vender mañana, dime los riesgos claros y recuerda que no hay garantías.`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-cmopen]'))return abrirCM();if(e.target.closest('#cmX'))return cerrarCM();const v=e.target.closest('[data-cmv]');if(v){cmV=v.dataset.cmv;pintarCM();$('cMode').scrollTop=0;return}
-  if(e.target.closest('#cmSt')){const st=(INV.criPlan&&INV.criPlan.stop)||30;custom('Límite de pérdida',`<label for="cmS" style="margin-top:0">Vendo todo si cae (%)</label><input id="cmS" inputmode="numeric" value="${st}"><p class="small">Lo normal es entre 20 y 40 %. Tú decides.</p>`,()=>{const n=parseInt($('cmS').value);if(!(n>=5&&n<=90))return err('Pon un número entre 5 y 90.');INV.criPlan={stop:n};saveLocal();$('sForm').classList.remove('on');pintarCM()});return}
-  if(e.target.closest('#cmP')){const t=cmPrompt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado: pégalo en Claude'),()=>custom('Pregunta para Claude',`<textarea style="min-height:260px">${esc(t)}</textarea>`,()=>$('sForm').classList.remove('on')));return}
-  const w=e.target.closest('#cmB [data-w]');if(w)detalle(w.dataset.w)});
+addEventListener('resize',()=>{if($('cMode')&&!$('cMode').hidden)cmPaint()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cmopen]'))return abrirCM();if(e.target.closest('#cmX'))return cerrarCM();
+  const v=e.target.closest('[data-cmv]');if(v){cmV=v.dataset.cmv;if(cmV==='m'&&cmK==='e')cmEmpresas();pintarCM();$('cMode').scrollTop=0;return}
+  const vr=e.target.closest('[data-cmvr]');if(vr){cmVR=vr.dataset.cmvr;pintarCM();return}
+  const k=e.target.closest('[data-cmk]');if(k){cmK=k.dataset.cmk;if(cmK==='e')cmEmpresas();pintarCM();return}
+  const r=e.target.closest('[data-cmr]');if(r){cmRg=r.dataset.cmr;pintarCM();return}
+  const s=e.target.closest('[data-cms]');if(s){cmSel=s.dataset.cms;if(!esCmx(cmSel)&&cmRg==='3A')cmRg='1A';if(!cmWide()){cmV='g';$('cMode').scrollTop=0}pintarCM();cmCargarSel();return}
+  if(e.target.closest('#cmSt')){const st=stopP();custom('Límite de pérdida',`<label for="cmS" style="margin-top:0">Vendo todo si cae (%)</label><input id="cmS" inputmode="numeric" value="${st}"><p class="small">Lo normal es entre 20 y 40 %. Tú decides.</p>`,()=>{const n=parseInt($('cmS').value);if(!(n>=5&&n<=90))return err('Pon un número entre 5 y 90.');INV.criPlan={stop:n};saveLocal();$('sForm').classList.remove('on');pintarCM()});return}
+  if(e.target.closest("#cmP,[data-cmp]")){const t=cmPrompt();const wn=window.open('https://claude.ai/new?q='+encodeURIComponent(t),'_blank');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(wn?'Abriendo Claude con tus datos (también copiados)':'Copiado: pégalo en Claude'),()=>{if(!wn)custom('Pregunta para Claude',`<textarea style="min-height:260px">${esc(t)}</textarea>`,()=>$('sForm').classList.remove('on'))});return}});
 
 // ---- Horario de clases y límite de faltas ----
 const HOR=()=>{try{return JSON.parse(localStorage.getItem('centroHor')||'null')}catch(e){return null}};
@@ -1483,7 +1625,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-18a';
+const VER='2026-12-18b';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
