@@ -546,6 +546,10 @@ body.entra #v-inicio>*:nth-child(10){animation-delay:360ms}
 body.entra #v-inicio>*:nth-child(11){animation-delay:400ms}
 body.entra #v-inicio>*:nth-child(12){animation-delay:440ms}
 @media (prefers-reduced-motion:reduce){body.entra #v-inicio>*{animation:none}}
+.bol{padding-bottom:6px}.bolh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}.bolh h2{margin:2px 0 0}
+.bolm{text-align:right;line-height:1}.bolm b{font-size:34px;font-weight:700;letter-spacing:-.02em;display:block}.bolm small{color:var(--mut);font-size:12px;font-weight:600}
+.bolr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:.5px solid #3c3c4326}.bolr .md{flex:1;min-width:0}.bolr .md b{display:block;font-weight:500;font-size:15px;line-height:1.3}.bolr .md small{color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.02em}
+.bols{font-size:13px;color:var(--mut);background:#7676801f;border-radius:99px;padding:3px 9px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -573,7 +577,7 @@ body.entra #v-inicio>*:nth-child(12){animation-delay:440ms}
   <div class="seg" id="nSeg" role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div>
   <div class="seg" id="nCur" role="group" aria-label="Curso" style="max-width:360px;margin:10px 0 0"><button type="button" data-cur="2" aria-pressed="true">2.º curso</button><button type="button" data-cur="1" aria-pressed="false">1.º curso</button></div>
   <div class="chips asgc" id="nAsg" role="group" aria-label="Asignatura" style="margin-top:10px"></div>
-  <div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
+  <div id="eBol"></div><div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
   <div id="lEstudios"></div>
   <div class="eyebrow" style="margin:26px 0 10px">Mis notas</div>
   <input id="qNotas" type="search" placeholder="Buscar en tus notas" aria-label="Buscar notas">
@@ -808,7 +812,15 @@ const hecho=e=>e.e==='no'||(e.n!==''&&e.n!=null&&isFinite(num(e.n)));
 const notaC=n=>n>=9?'#248a3d':n>=7?'#34c759':n>=5?'#007aff':'#ff3b30';
 function examRow(e,conA){const n=num(e.n),tiene=hecho(e)&&e.e!=='no';
   return `<button type="button" class="ex" data-nota="${esc(e.id)}">${dCell(e.f)}<span class="md"><b>${esc(tit(e.t))}</b><small>${esc([conA?asigDe0(e):'',e.f?cuando(e.f):'',e.e==='recu'?'Recuperación':'',e.e==='no'?'No tenía que hacerlo':''].filter(Boolean).join(' · '))}</small></span>${tiene?`<span class="nt" style="background:${notaC(n)}">${esc(n.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:e.e==='no'?'<span class="nt" style="background:#8e8e93">—</span>':'<span class="nt vac">Poner nota</span>'}</button>`}
-function pintarExamenes(){const H=hoy();const todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
+function pintarBol(){const el=$('eBol');if(!el)return;let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}
+  if(nCur!==2||!E.length){el.innerHTML='';return}const ev=E.find(x=>x.id===eBolSel)||E[E.length-1];
+  const ns=ev.notas.filter(n=>n.n!=null),med=ns.length?ns.reduce((a,b)=>a+b.n,0)/ns.length:null,f1=v=>v.toLocaleString('es-ES',{maximumFractionDigits:1});
+  const filas=ev.notas.filter(n=>!nAsg||asigDe0({asig:n.c})===nAsg||n.a===nAsg);
+  el.innerHTML=`<div class="card bol"><div class="bolh"><div><span class="tag">Boletín oficial</span><h2>${esc(ev.nom)}</h2></div>${med!=null?`<div class="bolm"><b class="num" style="color:${notaC(med)}">${f1(med)}</b><small>media</small></div>`:''}</div>
+  ${E.length>1?`<div class="chips" style="margin:2px 0 10px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`:''}
+  ${filas.map(n=>`<div class="bolr"><span class="md"><b>${esc(n.a)}</b><small>${esc(n.s)}</small></span>${n.n!=null?`<span class="nt" style="background:${notaC(n.n)}">${f1(n.n)}</span>`:'<span class="bols">Sin nota</span>'}</div>`).join('')||'<p class="small">Esta asignatura no sale en el boletín.</p>'}</div>`}
+let eBolSel=null;$('eBol').addEventListener('click',e=>{const b=e.target.closest('[data-bol]');if(b){eBolSel=b.dataset.bol;pintarBol()}});
+function pintarExamenes(){setTimeout(pintarBol,0);const H=hoy();const todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
   $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc((k||'Todas').replace(/\s*\(1º\)\s*$/,''))}</button>`).join('');document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
   let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
   const pend=es.filter(e=>!hecho(e)),hech=es.filter(hecho);
@@ -1407,7 +1419,7 @@ async function actualizar(pin){
     try{x=await descifrar(remoto,pin)}catch(e){try{localStorage.removeItem('centroPin')}catch(_){}$('lock').hidden=false;return false}
     try{localStorage.setItem('centroPin',pin)}catch(e){}}
   $('lock').hidden=true;if(!INV)INV=structuredClone(SEED);
-  if(Array.isArray(x.faltas))guardarFaltas(x.faltas);if(x.horario)guardarHor(x.horario);mezclar(x);saveLocal();render();avisoFaltas();if(vista==='faltas')pintarFaltas();if(typeof sincronizar==='function')setTimeout(sincronizar,300);if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
+  if(Array.isArray(x.evals))try{localStorage.setItem('centroEval',JSON.stringify(x.evals))}catch(e){}if(Array.isArray(x.faltas))guardarFaltas(x.faltas);if(x.horario)guardarHor(x.horario);mezclar(x);saveLocal();render();avisoFaltas();if(vista==='faltas')pintarFaltas();if(typeof sincronizar==='function')setTimeout(sincronizar,300);if(!window.claude&&typeof precioVivo==='function'){precioVivo();graficas(true)};if(!window.claude)cargarEmp()
   if(x.fecha)$('status').textContent='Actualizado '+new Date(x.fecha).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return true}
 let pinBuf='';
 const K=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
@@ -1894,7 +1906,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20d';
+const VER='2026-12-20e';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
