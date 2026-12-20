@@ -553,7 +553,7 @@ body.entra #v-inicio>*:nth-child(12){animation-delay:440ms}
 <section id="v-inicio">
   <div class="eyebrow hoyF"><span id="hoyTxt">Hoy</span><span class="wx" id="wx" hidden></span></div>
   <h1 id="saludo">Hola</h1>
-  <p class="resu" id="resu"></p><button type="button" class="isrch" data-bus><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar exámenes, documentos, gastos…</span><kbd>⌘K</kbd></button><button type="button" class="cmgo" data-cmopen><span class="cmgi" aria-hidden="true">₿</span><span class="md"><b>Modo cripto</b><small>Qué haría hoy con tu cripto</small></span><span class="ch">›</span></button><a class="card lnk cls" id="iCls" href="#horario" hidden></a><a class="card lnk fAv" id="iFal" href="#faltas" hidden><span id="iFalT"></span><span class="ch">›</span></a><div class="status" id="status">Cargando tus datos…</div>
+  <p class="resu" id="resu"></p><button type="button" class="isrch" data-bus><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar exámenes, documentos, gastos…</span><kbd>⌘K</kbd></button><a class="card lnk cls" id="iCls" href="#horario" hidden></a><a class="card lnk fAv" id="iFal" href="#faltas" hidden><span id="iFalT"></span><span class="ch">›</span></a><div class="status" id="status">Cargando tus datos…</div>
   <div class="vis"><a class="card vt" id="iEx" href="#notas"><span class="tag">Próximo examen</span><b class="vn" id="iExN">—</b><span class="vs" id="iExT">Sin exámenes a la vista</span></a>
   <a class="card hero vt" href="#inversiones"><span class="tag">Tu dinero</span><b class="vn" id="iInv">—</b><div class="chg" id="iInvC"></div></a></div><a class="card lnk" href="#gastos"><span>Te quedan este mes</span><b id="iGas">—</b><span class="chev">›</span></a><button type="button" id="iBus" hidden></button>
   <div class="card" id="iDom" hidden><h2>Tu semana</h2><div id="iDomB"></div></div>
@@ -1894,7 +1894,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20c';
+const VER='2026-12-20d';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
