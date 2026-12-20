@@ -550,6 +550,11 @@ body.entra #v-inicio>*:nth-child(12){animation-delay:440ms}
 .bolm{text-align:right;line-height:1}.bolm b{font-size:34px;font-weight:700;letter-spacing:-.02em;display:block}.bolm small{color:var(--mut);font-size:12px;font-weight:600}
 .bolr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:.5px solid #3c3c4326}.bolr .md{flex:1;min-width:0}.bolr .md b{display:block;font-weight:500;font-size:15px;line-height:1.3}.bolr .md small{color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.02em}
 .bols{font-size:13px;color:var(--mut);background:#7676801f;border-radius:99px;padding:3px 9px;white-space:nowrap}
+@media (max-width:959px){
+body.scr .navbg{background:linear-gradient(#f2f2f7f0,#f2f2f700)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom-color:transparent!important;height:calc(env(safe-area-inset-top) + 10px)}
+.mbtn,.add{transition:background-color .25s,box-shadow .25s,transform .15s var(--ease)!important}
+body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;box-shadow:0 2px 10px #0000001a,0 0 0 .5px #0000000f!important}
+}
 </style>
 </head>
 <body>
@@ -1906,7 +1911,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20e';
+const VER='2026-12-20f';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
