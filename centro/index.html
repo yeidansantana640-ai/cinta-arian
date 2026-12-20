@@ -579,6 +579,10 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 .nSt .nRow{flex-direction:column-reverse;align-items:flex-start;gap:2px;border-top:0!important;border-left:.5px solid var(--line);padding:2px 16px}.nSt .tag+.nRow,.nSt .nT+.nRow{border-left:0;padding-left:0}.nSt .nRow b{font-size:24px;font-weight:700;letter-spacing:-.02em;text-align:left}}
 .nEvW{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}.nEvW>span{color:var(--mut);font-size:15px;font-weight:500}.nEv{flex:0 1 300px}.nEv button{font-size:14px;min-height:32px;white-space:nowrap}
 .nVac{text-align:center;padding:22px 18px}.nVac b{display:block;font-size:16px}.nVac p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.nAdd{margin-top:14px;min-height:44px;padding:0 20px;border-radius:12px}
+.nEdit{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;color:var(--blue);font:inherit;font-size:15px;font-weight:500;min-height:44px;cursor:pointer}.nEdit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.evF{display:flex;flex-direction:column}.evR{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid var(--line);margin:0}.evR:first-child{border-top:0}.evR span{flex:1;min-width:0}.evR b{display:block;font-weight:500;font-size:15px;line-height:1.3;color:var(--ink)}.evR small{color:var(--mut);font-size:12px;font-weight:600}
+.evR input{width:72px;flex:none;text-align:center;font-size:17px;font-weight:600;margin:0}
 </style>
 </head>
 <body>
@@ -850,9 +854,24 @@ function pintarBol(){const el=$('eBol');if(!el)return;let E=[];try{E=JSON.parse(
   ${E.length>1?`<div class="chips" style="margin:2px 0 10px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`:''}
   ${filas.map(n=>`<div class="bolr"><span class="md"><b>${esc(n.a)}</b><small>${esc(n.s)}</small></span>${n.n!=null?`<span class="nt" style="background:${notaC(n.n)}">${f1(n.n)}</span>`:'<span class="bols">Sin nota</span>'}</div>`).join('')||'<p class="small">Esta asignatura no sale en el boletín.</p>'}</div>`}
 let eBolSel=null;$('eBol').addEventListener('click',e=>{const b=e.target.closest('[data-bol]');if(b){eBolSel=b.dataset.bol;pintarBol()}});
+const evOfG=x=>/final|ordinaria/i.test(x.nom||'')?'f':((x.nom||'').match(/\d/)||['1'])[0],EVN={1:'1.ª evaluación',2:'2.ª evaluación',3:'3.ª evaluación',f:'Evaluación final'};
+function evalsDe(cur){let S=[],L=[];try{S=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}try{L=JSON.parse(localStorage.getItem('centroEvalLoc')||'[]')}catch(e){}
+  const out=S.filter(x=>(x.cur||2)===cur);for(const l of L.filter(x=>(x.cur||2)===cur)){const i=out.findIndex(x=>evOfG(x)===evOfG(l));if(i<0)out.push(l);else if((l.f||'')>=(out[i].f||''))out[i]=l}
+  return out.sort((a,b)=>({1:1,2:2,3:3,f:4}[evOfG(a)])-({1:1,2:2,3:3,f:4}[evOfG(b)]))}
+function editarEval(cur,k){const E=evalsDe(cur),ya=E.find(x=>evOfG(x)===k),base=ya||E[E.length-1];
+  let filas=base?base.notas.map(n=>({...n,n:ya?n.n:null})):[];
+  if(!filas.length){const ks=[...new Set(D.estudios.filter(e=>cursoDe(e)===cur).map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));filas=ks.map(a=>({c:'',s:'',a,n:null}))}
+  if(!filas.length){toast('Aún no hay asignaturas de este curso');return}
+  custom(ya?'Cambiar notas':'Añadir notas',`<p class="small" style="margin-top:0">${esc(EVN[k])} · ${esc(CURN[cur])} curso. Deja vacía la que aún no tenga nota.</p><div class="evF">${filas.map((n,i)=>`<label class="evR" for="evN${i}"><span><b>${esc(n.a)}</b>${n.s?`<small>${esc(n.s)}</small>`:''}</span><input id="evN${i}" inputmode="decimal" autocomplete="off" placeholder="—" value="${n.n==null?'':String(n.n).replace('.',',')}"></label>`).join('')}</div>`,()=>{
+    const notas=filas.map((n,i)=>{const v=num($('evN'+i).value);return{c:n.c,s:n.s,a:n.a,n:isFinite(v)&&$('evN'+i).value.trim()!==''?Math.max(0,Math.min(10,v)):null}});
+    for(let i=0;i<notas.length;i++){const t=$('evN'+i).value.trim();if(t&&!isFinite(num(t))){$('fErr').textContent='Revisa la nota de '+notas[i].a;return}}
+    let L=[];try{L=JSON.parse(localStorage.getItem('centroEvalLoc')||'[]')}catch(e){}L=L.filter(x=>!((x.cur||2)===cur&&evOfG(x)===k));
+    L.push({id:`loc-${cur}-${k}`,cur,nom:EVN[k],f:hoy(),loc:1,notas});localStorage.setItem('centroEvalLoc',JSON.stringify(L));
+    $('sForm').classList.remove('on');eBolSel=k;pintarExamenes();toast('Notas guardadas')});
+  setTimeout(()=>{const i=$('evN0');i&&i.focus()},80)}
 function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,...D.estudios.filter(Boolean).map(cursoDe)])].sort();if(!cs.includes(nCur))nCur=cursoAct();$('nCur').innerHTML=cs.map(c=>`<button type="button" data-cur="${c}" aria-pressed="${c===nCur}">${CURN[c]}</button>`).join('')}const H=hoy(),todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur);
   document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
-  let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}E=E.filter(x=>(x.cur||2)===nCur);
+  let E=evalsDe(nCur);
   const evOf=x=>/final|ordinaria/i.test(x.nom)?'f':((x.nom||'').match(/\d/)||['1'])[0],EVS=[['1','1.ª'],['2','2.ª'],['3','3.ª'],['f','Final']],verEv=E.length>0||nCur===cursoAct();
   const evk=EVS.some(v=>v[0]===eBolSel)?eBolSel:(E.length?evOf(E[E.length-1]):'1'),ev=E.find(x=>evOf(x)===evk),BOL={};
   const S={},add=k=>S[k]||(S[k]={k,ex:[],orig:''});for(const e of todos){const k=asigDe0(e);add(k).ex.push(e);if(e.asig)S[k].orig=e.asig.trim()}
@@ -868,10 +887,11 @@ function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,..
   if(!nAsg){const es=todos,fut=es.filter(e=>!hecho(e)&&e.f&&e.f>=H).sort(byF),falta=es.filter(e=>!hecho(e)&&(!e.f||e.f<H)).sort(byF).reverse(),hech=es.filter(e=>hecho(e)&&e.e!=='no').sort(byF).reverse();
     const bn=ev?ev.notas.filter(n=>n.n!=null):[],bmed=avg(bn.map(n=>n.n)),emed=media(es),big=bmed!=null?bmed:emed;
     if(verEv)h+=`<div class="nEvW"><span>Evaluación</span><div class="seg nEv" role="group" aria-label="Evaluación">${EVS.map(v=>`<button type="button" data-evk="${v[0]}" aria-pressed="${v[0]===evk}">${v[1]}</button>`).join('')}</div></div>`;
-    if(verEv&&!ev)h+=`<div class="card nVac"><b>${evk==='f'?'Aún no tienes la nota final':'Aún no tienes las notas de la '+EVS.find(v=>v[0]===evk)[1]+' evaluación'}</b><p>Cuando te las den, mándame la captura y aparecen aquí.</p></div>`;
+    if(verEv&&!ev)h+=`<div class="card nVac"><b>${evk==='f'?'Aún no tienes la nota final':'Aún no tienes las notas de la '+EVS.find(v=>v[0]===evk)[1]+' evaluación'}</b><p>Cuando te las den, apúntalas tú aquí o mándame la captura.</p><button type="button" class="pri nAdd" data-evedit="${evk}">Añadir mis notas</button></div>`;
     if(big!=null||fut.length)h+=`<div class="card nHero">${anillo(big)}<div class="nSt"><span class="tag">${bmed!=null?'Media de la '+esc(ev.nom):'Media de tus exámenes'}</span>
       ${bmed!=null?`<div class="nRow"><span>Aprobadas</span><b>${bn.filter(n=>n.n>=5).length} de ${bn.length}</b></div><div class="nRow"><span>Media de exámenes</span><b>${f2(emed)}</b></div>`:`<div class="nRow"><span>Exámenes con nota</span><b>${hech.length}</b></div>`}
       <div class="nRow"><span>Próximo</span><b>${fut[0]?esc(cuando(fut[0].f)):'Ninguno'}</b></div></div></div>`;
+    if(verEv&&ev)h+=`<button type="button" class="nEdit" data-evedit="${evk}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Cambiar mis notas de la ${esc(EVS.find(v=>v[0]===evk)[1])} ${evk==='f'?'':'evaluación'}</button>`;
 
     const ks=Object.keys(S).sort((a,b)=>a.localeCompare(b,'es'));
     if(ks.length)h+=`<div class="nSec"><h2>Asignaturas</h2><span>${ks.length}</span></div><div class="aG">${ks.map(k=>{const o=S[k],bo=BOL[k],m=media(o.ex),v=bo&&bo.n!=null?bo.n:m,pen=o.ex.filter(e=>!hecho(e)).length,c=v==null?'#8e8e93':notaC(v),hc=o.ex.filter(e=>hecho(e)&&e.e!=='no').length;
@@ -886,7 +906,7 @@ function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,..
   $('lEstudios').innerHTML=h}
 let nMas={};
 $('lEstudios').addEventListener('click',e=>{const a=e.target.closest('[data-asgf]');if(a){nAsg=a.dataset.asgf;nMas={};localStorage.setItem('nAsg',nAsg);pintarExamenes();const t=$('v-notas').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo({top:t,behavior:'smooth'});return}
-  const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const bl=e.target.closest('[data-evk]');if(bl){eBolSel=bl.dataset.evk;pintarExamenes()}},true);
+  const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const ed=e.target.closest('[data-evedit]');if(ed){editarEval(nCur,ed.dataset.evedit);return}const bl=e.target.closest('[data-evk]');if(bl){eBolSel=bl.dataset.evk;pintarExamenes()}},true);
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
 $('nCur').addEventListener('click',e=>{const b=e.target.closest('[data-cur]');if(!b)return;nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');nMas={};pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
@@ -1004,13 +1024,13 @@ $('sBus').addEventListener('mousemove',e=>{const b=e.target.closest('[data-bi]')
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable);if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){if(document.querySelector('.lock:not([hidden])'))return;e.preventDefault();$('sBus').hidden?buscar():cerrarBus()}});
 
 // ---- Copia de seguridad ----
-function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom')}};return JSON.stringify(x)}
+function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom'),evalLoc:localStorage.getItem('centroEvalLoc')}};return JSON.stringify(x)}
 async function guardarCopia(){const txt=copiaDatos(),nom='mi-centro-copia-'+hoy()+'.json',f=new File([txt],nom,{type:'application/json'});localStorage.setItem('ultCopia',hoy());
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Mi centro'});toast('Copia lista');pintarCopia();return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada');pintarCopia()}
 function restaurarCopia(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(x.app!=='mi-centro'||!x.datos)throw 0;const n=mezclar(x.datos)||0;
     if(x.datos.inv){for(const k of ['pos','gastos'])for(const m of x.datos.inv[k]||[])if(!(INV[k]||(INV[k]=[])).some(y=>y.id===m.id))INV[k].push(m);if(x.datos.inv.watch)for(const w of x.datos.inv.watch)if(!wList().some(y=>y.s===w.s))wList().push(w);if(x.datos.inv.paga&&!INV.paga)INV.paga=x.datos.inv.paga}
-    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
+    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);if(x.extra&&x.extra.evalLoc&&!localStorage.getItem('centroEvalLoc'))localStorage.setItem('centroEvalLoc',x.extra.evalLoc);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
 function pintarCopia(){if(!$('cpUlt'))return;const u=localStorage.getItem('ultCopia');$('cpUlt').textContent=u?`Última copia: ${fD(u)}${dias(u,hoy())>30?' · toca hacer otra':''}`:'Aún no has hecho ninguna copia.'}
 // ---- Atajos (Siri): ?tarea=…  ?gasto=5&cat=Comida  ?ir=dinero ----
 function atajos(){const q=new URLSearchParams(location.search);let hizo=false;
@@ -1959,7 +1979,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20k';
+const VER='2026-12-20l';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
