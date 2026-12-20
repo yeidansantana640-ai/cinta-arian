@@ -600,7 +600,7 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 </section>
 
 <section id="v-notas" hidden>
-  <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div><div class="seg nCurS" id="nCur" role="group" aria-label="Curso"><button type="button" data-cur="2" aria-pressed="true">2.º</button><button type="button" data-cur="1" aria-pressed="false">1.º</button></div></div>
+  <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div><div class="seg nCurS" id="nCur" role="group" aria-label="Curso"></div></div>
   <div class="seg" id="nSeg" hidden role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div><div class="chips asgc" id="nAsg" hidden></div><div id="eBol" hidden></div><div id="eMedia" hidden><span id="eMed"></span></div>
   <div id="lEstudios"></div>
   <div class="nSec" style="margin-top:34px"><h2>Apuntes</h2></div>
@@ -826,8 +826,12 @@ function tareaRow(t){const L=t._l||'tareas';return`<div class="item ${t.ok?'done
 function eventoRow(e,list='agenda'){return`<div class="item">${dCell(e.f)}<button style="background:none;padding:0;text-align:left;font-weight:400;min-height:0" data-ed="${list}:${esc(e.id)}"><div class="t">${esc(tit(e.t))}</div><div class="s">${esc([e.f?cuando(e.f):'',e.h,list==='estudios'&&e.e==='recu'?'Recuperación':'',list==='estudios'&&e.n&&e.e!=='no'?'Nota: '+e.n:'',list==='estudios'?(e.asig?asigDe(e):e.src||''):''].filter(Boolean).join(' · '))}</div></button><button class="x" data-del="${list}:${esc(e.id)}" aria-label="Borrar">×</button></div>`}
 const byF=(a,b)=>((a.f||'9')+(a.h||'')).localeCompare((b.f||'9')+(b.h||''));
 // ---- Exámenes: Pendientes | Hechos, separados por asignatura ----
-let nVista='p',nAsg=localStorage.getItem('nAsg')||'',nCur=+localStorage.getItem('nCur')||2;
-const cursoDe=e=>/\(1º\)\s*$/.test(asigDe0(e))?1:2;
+let nVista='p',nAsg=localStorage.getItem('nAsg')||'',nCur=+localStorage.getItem('nCur')||0;
+const cursoDe=e=>{const a=asigDe0(e);return /\(1º\)\s*$/.test(a)?1:/\((sup|gs|superior)\)\s*$/i.test(a)?3:2};
+const CURN={1:'1.º',2:'2.º',3:'Superior'};
+// Curso actual: el más alto con algo en los últimos 4 meses o por venir. Las entregas de cursos anteriores ya no salen en Tareas.
+const cursoAct=()=>{const lim=ymd(new Date(Date.now()-120*864e5));let c=0;for(const e of D.estudios)if(e&&e.f&&e.f>=lim)c=Math.max(c,cursoDe(e));return c||2};
+const vigente=e=>cursoDe(e)>=cursoAct();
 const trim=f=>{if(!f)return 0;const m=+f.slice(5,7);return m>=9?1:m<=3?2:m<=6?3:0};
 const asigNom=()=>{try{return JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){return{}}};
 const asigDe=e=>{const a=(e.asig||'').trim();return a?(asigNom()[a]||a):'';}
@@ -844,9 +848,9 @@ function pintarBol(){const el=$('eBol');if(!el)return;let E=[];try{E=JSON.parse(
   ${E.length>1?`<div class="chips" style="margin:2px 0 10px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`:''}
   ${filas.map(n=>`<div class="bolr"><span class="md"><b>${esc(n.a)}</b><small>${esc(n.s)}</small></span>${n.n!=null?`<span class="nt" style="background:${notaC(n.n)}">${f1(n.n)}</span>`:'<span class="bols">Sin nota</span>'}</div>`).join('')||'<p class="small">Esta asignatura no sale en el boletín.</p>'}</div>`}
 let eBolSel=null;$('eBol').addEventListener('click',e=>{const b=e.target.closest('[data-bol]');if(b){eBolSel=b.dataset.bol;pintarBol()}});
-function pintarExamenes(){const H=hoy(),todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur);
+function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,...D.estudios.filter(Boolean).map(cursoDe)])].sort();if(!cs.includes(nCur))nCur=cursoAct();$('nCur').innerHTML=cs.map(c=>`<button type="button" data-cur="${c}" aria-pressed="${c===nCur}">${CURN[c]}</button>`).join('')}const H=hoy(),todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur);
   document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
-  let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}if(nCur!==2)E=[];
+  let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}E=E.filter(x=>(x.cur||2)===nCur);
   const ev=E.find(x=>x.id===eBolSel)||E[E.length-1],BOL={};
   const S={},add=k=>S[k]||(S[k]={k,ex:[],orig:''});for(const e of todos){const k=asigDe0(e);add(k).ex.push(e);if(e.asig)S[k].orig=e.asig.trim()}
   if(ev){const nz=t=>BN(t).replace(/\s+/g,' ').trim(),ks=Object.keys(S);for(const n of ev.notas){const a=nz(n.a),k=ks.find(k=>{const z=nz(k);return z===a||z.startsWith(a)||a.startsWith(z)});const d=asigDe0({asig:n.c});BOL[k||(d!==n.c?d:n.a)]=n}}for(const k in BOL)add(k);
@@ -870,7 +874,7 @@ function pintarExamenes(){const H=hoy(),todos=D.estudios.filter(esExamen).filter
     h+=lista('Próximos exámenes',fut,'f','No tienes exámenes a la vista.')+lista('Te falta poner la nota',falta,'p')+lista('Últimas notas',hech,'h');
   }else{const o=S[nAsg],bo=BOL[nAsg],es=o.ex,fut=es.filter(e=>!hecho(e)&&e.f&&e.f>=H).sort(byF),falta=es.filter(e=>!hecho(e)&&(!e.f||e.f<H)).sort(byF).reverse(),hech=es.filter(hecho).sort(byF).reverse(),m=media(es);
     h+=`<button type="button" class="nBack" data-asgf=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Asignaturas</button>
-    <div class="card nHero">${anillo(bo&&bo.n!=null?bo.n:m)}<div class="nSt"><span class="tag">${bo?esc(bo.s)+' · ':''}${nCur}.º curso</span><h2 class="nT">${esc(nAsg.replace(/\s*\(1º\)\s*$/,''))}</h2>
+    <div class="card nHero">${anillo(bo&&bo.n!=null?bo.n:m)}<div class="nSt"><span class="tag">${bo?esc(bo.s)+' · ':''}${nCur===3?'Grado superior':CURN[nCur]+' curso'}</span><h2 class="nT">${esc(nAsg.replace(/\s*\(1º\)\s*$/,''))}</h2>
       ${bo?`<div class="nRow"><span>${esc(ev.nom)}</span><b>${bo.n==null?'Sin nota':f1(bo.n)}</b></div>`:''}<div class="nRow"><span>Media de exámenes</span><b>${f2(m)}</b></div><div class="nRow"><span>Pendientes</span><b>${fut.length+falta.length}</b></div></div></div>`;
     h+=lista('Próximos exámenes',fut,'f')+lista('Te falta poner la nota',falta,'p')+lista('Con nota',hech,'h',!fut.length&&!falta.length?'Aún no hay exámenes de esta asignatura.':'');
     if(o.orig)h+=`<p class="nRen"><span class="ren" data-ren="${esc(o.orig)}" role="button" tabindex="0">Cambiar el nombre de la asignatura</span></p>`}
@@ -879,7 +883,7 @@ let nMas={};
 $('lEstudios').addEventListener('click',e=>{const a=e.target.closest('[data-asgf]');if(a){nAsg=a.dataset.asgf;nMas={};localStorage.setItem('nAsg',nAsg);pintarExamenes();const t=$('v-notas').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo({top:t,behavior:'smooth'});return}
   const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const bl=e.target.closest('[data-bol]');if(bl){eBolSel=bl.dataset.bol;pintarExamenes()}},true);
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
-document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');pintarExamenes()});
+$('nCur').addEventListener('click',e=>{const b=e.target.closest('[data-cur]');if(!b)return;nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');nMas={};pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
 $('lEstudios').addEventListener('click',e=>{const rn=e.target.closest('[data-ren]');if(rn){e.stopPropagation();const o=rn.dataset.ren,m=asigNom();custom('Nombre de la asignatura',`<p class="small" style="margin-top:0">${esc(o)}</p><label for="aN">Cómo quieres que se llame</label><input id="aN" value="${esc(m[o]||'')}" placeholder="Ej. Neumática">`,()=>{const v=$('aN').value.trim();const mm=asigNom();if(v)mm[o]=v;else delete mm[o];localStorage.setItem('asigNom',JSON.stringify(mm));localStorage.setItem('asigNomU',Date.now());saveLocal();$('sForm').classList.remove('on');render()});setTimeout(()=>$('aN').focus(),60);return}
   const h=e.target.closest('[data-asg]');if(h){const c=JSON.parse(localStorage.getItem('asigCerr')||'{}'),k=h.dataset.asg,card=h.closest('.asg');card.toggleAttribute('data-cerr');c[k]=card.hasAttribute('data-cerr');h.setAttribute('aria-expanded',!c[k]);localStorage.setItem('asigCerr',JSON.stringify(c));return}
@@ -907,7 +911,7 @@ function ponerNota(id){const ex=D.estudios.find(x=>x.id===id);if(!ex)return;cons
 function pintarISem(){if(!INV||!$('iSem'))return;const L=[{s:'VWCE.DE',n:'VWCE'},...wList()];const filas=L.map(w=>{const d=WD[w.s];if(!d||!d.p)return null;const l=luzS(w.s,semaforo(WY[w.s],d.p)),ch=d.prev>0?(d.p/d.prev-1)*100:0;
     return `<div class="hs" title="${esc(l?l.t:'')}"><i class="${l?l.c:'x'}"></i><b>${esc(w.n||w.s)}</b><small class="${cls(ch)}">${esc(fS(ch,1))} %</small></div>`}).filter(Boolean);
   $('iSemC').hidden=!filas.length;$('iSem').innerHTML=filas.join('')}
-function resumenDia(){if(!$('resu'))return;const H=hoy(),p=[];const nPend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no')].filter(t=>!t.ok).length;
+function resumenDia(){if(!$('resu'))return;const H=hoy(),p=[];const nPend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no'&&vigente(e))].filter(t=>!t.ok).length;
   const exHoy=D.estudios.filter(e=>esExamen(e)&&e.f===H).length,exProx=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&dias(H,e.f)<=7).sort(byF)[0];
   if(exHoy)p.push(`hoy tienes ${exHoy===1?'un examen':exHoy+' exámenes'}`);else if(exProx)p.push(`tu próximo examen es ${cuando(exProx.f).toLowerCase()}`);
   p.push(nPend?`${nPend} ${nPend===1?'tarea pendiente':'tareas pendientes'}`:'ninguna tarea pendiente');
@@ -1011,7 +1015,7 @@ function atajos(){const q=new URLSearchParams(location.search);let hizo=false;
   if(hizo){const u=new URL(location.href);['tarea','gasto','cat','ir'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+location.hash);ruta()}}
 // ---- Resumen del domingo ----
 function pintarDomingo(){if(!$('iDom'))return;const d=new Date();const H=hoy();if(d.getDay()!==0){$('iDom').hidden=true;return}
-  const hasta=ymd(new Date(d.getTime()+7*864e5));const ex=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&e.f<=hasta).sort(byF);const ta=[...D.tareas,...D.estudios.filter(e=>!esExamen(e))].filter(t=>!t.ok&&t.f&&t.f>H&&t.f<=hasta).length;
+  const hasta=ymd(new Date(d.getTime()+7*864e5));const ex=D.estudios.filter(e=>esExamen(e)&&!hecho(e)&&e.f>H&&e.f<=hasta).sort(byF);const ta=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&vigente(e))].filter(t=>!t.ok&&t.f&&t.f>H&&t.f<=hasta).length;
   let din='';if(INV){const sm=semaforo(WY['VWCE.DE'],WD['VWCE.DE']&&WD['VWCE.DE'].p);if(sm)din=`El VWCE ${sm.s>=0?'subió':'bajó'} un ${Math.abs(sm.s).toLocaleString('es-ES',{maximumFractionDigits:1})} % esta semana.`;const sem=(INV.gastos||[]).filter(x=>dias(x.f,H)<7).reduce((a,x)=>a+x.eur,0);if(sem)din+=` Gastaste ${fE(sem)} en 7 días.`}
   $('iDom').hidden=false;$('iDomB').innerHTML=`<p style="margin:6px 0 0">${ex.length?`Tienes ${ex.length===1?'un examen':ex.length+' exámenes'} esta semana: ${ex.map(e=>esc(tit(e.t))+' ('+esc(cuando(e.f).toLowerCase())+')').join(', ')}.`:'No tienes exámenes esta semana.'} ${ta?`Y ${ta} ${ta===1?'entrega':'entregas'}.`:''}</p>${din?`<p class="small" style="margin:8px 0 0">${esc(din)}</p>`:''}`}
 // Moodle a veces manda la misma entrega dos veces (fecha cambiada): dejar solo la más nueva
@@ -1020,7 +1024,7 @@ function dedupEst(){const m=new Map(),keep=[];for(const e of D.estudios){if(!e||
 function render(){dedupEst();for(const e of D.estudios)if(e&&e.a&&!['EVAGD','Campus','Mano'].includes(e.a)&&!e.asig&&!e.src){e.asig=e.a;e.a='Mano';e.ex=1}if(typeof avisoFaltas==='function')avisoFaltas();
   const H=hoy();
   // Tareas
-  const ts=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no').map(e=>({...e,_l:'estudios'}))].filter(t=>tf==='p'?!t.ok:t.ok).sort(byF);
+  const ts=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no'&&vigente(e)).map(e=>({...e,_l:'estudios'}))].filter(t=>tf==='p'?!t.ok:t.ok).sort(byF);
   $('lTareas').innerHTML=ts.length?ts.map(tareaRow).join(''):`<div class="empty">${tf==='p'?'Nada pendiente. Pulsa + para añadir una tarea.':'Aún no has terminado ninguna.'}</div>`;
   // Notas
   const q=$('qNotas').value.trim().toLowerCase();
@@ -1038,7 +1042,7 @@ function render(){dedupEst();for(const e of D.estudios)if(e&&e.a&&!['EVAGD','Cam
   const hoyEv=[...D.agenda.filter(e=>e.f===H),...D.estudios.filter(e=>e.f===H)].sort(byF);
   const prox=D.agenda.filter(e=>e.f>H).sort(byF).slice(0,2);
   $('iHoy').innerHTML=hoyEv.length?hoyEv.map(e=>eventoRow(e,e.a?'estudios':'agenda')).join(''):`<div class="tag" style="padding:6px 0">Nada apuntado para hoy.${prox.length?' Lo próximo:':''}</div>${prox.map(e=>eventoRow(e)).join('')}`;
-  const pend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no').map(e=>({...e,_l:'estudios'}))].filter(t=>!t.ok).sort(byF).slice(0,4);
+  const pend=[...D.tareas,...D.estudios.filter(e=>!esExamen(e)&&e.e!=='no'&&vigente(e)).map(e=>({...e,_l:'estudios'}))].filter(t=>!t.ok).sort(byF).slice(0,4);
   $('iTar').innerHTML=pend.length?pend.map(tareaRow).join(''):'<div class="tag" style="padding:6px 0">Todo hecho.</div>';
   if(INV){if(autoAportes())setTimeout(saveInv,0);renderInv()}
   resumenDia();pintarGastos();pintarDomingo();pintarCopia();
@@ -1099,7 +1103,7 @@ const DI=(d)=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const CHEV='<svg class="ch2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const GORRO='M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',EURO='M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',BARRAS='M5 20V10M12 20V4M19 20v-7',AJ='M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',PCI='M3 5h18v11H3zM8 20h8M12 16v4';
 function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}');
-  const nT=[...(D.tareas||[]),...(D.estudios||[]).filter(e=>!esExamen(e)&&e.e!=='no')].filter(t=>!t.ok).length,nA=[...(D.agenda||[]),...(D.estudios||[])].filter(e=>e.f===hoy()).length;
+  const nT=[...(D.tareas||[]),...(D.estudios||[]).filter(e=>!esExamen(e)&&e.e!=='no'&&vigente(e))].filter(t=>!t.ok).length,nA=[...(D.agenda||[]),...(D.estudios||[])].filter(e=>e.f===hoy()).length;
   const bd=n=>n?`<span class="bd">${n>99?'99+':n}</span>`:'';
   const it=(go,l,ic,extra='')=>`<a href="#${go.split(':')[0]}" data-go="${go}">${DI(ic)}<span>${l}</span>${extra}</a>`;
   const g=(id,l,ic,items)=>`<div class="g" ${cerr[id]?'data-cerr':''} data-g="${id}"><button type="button" class="gh" aria-expanded="${!cerr[id]}">${DI(ic)}<span>${l}</span>${CHEV}</button><div class="sub">${items}</div></div>`;
@@ -1950,7 +1954,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20h';
+const VER='2026-12-20i';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
