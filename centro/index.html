@@ -577,6 +577,8 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 @media (max-width:380px){.nHero{gap:14px;padding:16px}.nRing{width:96px;height:96px}.nRing b{font-size:28px}}
 @media (min-width:700px){.nHero{gap:28px;padding:22px 26px}.nSt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}.nSt .tag,.nSt .nT{grid-column:1/-1}
 .nSt .nRow{flex-direction:column-reverse;align-items:flex-start;gap:2px;border-top:0!important;border-left:.5px solid var(--line);padding:2px 16px}.nSt .tag+.nRow,.nSt .nT+.nRow{border-left:0;padding-left:0}.nSt .nRow b{font-size:24px;font-weight:700;letter-spacing:-.02em;text-align:left}}
+.nEvW{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 0}.nEvW>span{color:var(--mut);font-size:15px;font-weight:500}.nEv{flex:0 1 300px}.nEv button{font-size:14px;min-height:32px;white-space:nowrap}
+.nVac{text-align:center;padding:22px 18px}.nVac b{display:block;font-size:16px}.nVac p{margin:6px 0 0;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -851,7 +853,8 @@ let eBolSel=null;$('eBol').addEventListener('click',e=>{const b=e.target.closest
 function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,...D.estudios.filter(Boolean).map(cursoDe)])].sort();if(!cs.includes(nCur))nCur=cursoAct();$('nCur').innerHTML=cs.map(c=>`<button type="button" data-cur="${c}" aria-pressed="${c===nCur}">${CURN[c]}</button>`).join('')}const H=hoy(),todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur);
   document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
   let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}E=E.filter(x=>(x.cur||2)===nCur);
-  const ev=E.find(x=>x.id===eBolSel)||E[E.length-1],BOL={};
+  const evOf=x=>/final|ordinaria/i.test(x.nom)?'f':((x.nom||'').match(/\d/)||['1'])[0],EVS=[['1','1.ª'],['2','2.ª'],['3','3.ª'],['f','Final']],verEv=E.length>0||nCur===cursoAct();
+  const evk=EVS.some(v=>v[0]===eBolSel)?eBolSel:(E.length?evOf(E[E.length-1]):'1'),ev=E.find(x=>evOf(x)===evk),BOL={};
   const S={},add=k=>S[k]||(S[k]={k,ex:[],orig:''});for(const e of todos){const k=asigDe0(e);add(k).ex.push(e);if(e.asig)S[k].orig=e.asig.trim()}
   if(ev){const nz=t=>BN(t).replace(/\s+/g,' ').trim(),ks=Object.keys(S);for(const n of ev.notas){const a=nz(n.a),k=ks.find(k=>{const z=nz(k);return z===a||z.startsWith(a)||a.startsWith(z)});const d=asigDe0({asig:n.c});BOL[k||(d!==n.c?d:n.a)]=n}}for(const k in BOL)add(k);
   if(nAsg&&!S[nAsg])nAsg='';
@@ -864,10 +867,12 @@ function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,..
   let h='';
   if(!nAsg){const es=todos,fut=es.filter(e=>!hecho(e)&&e.f&&e.f>=H).sort(byF),falta=es.filter(e=>!hecho(e)&&(!e.f||e.f<H)).sort(byF).reverse(),hech=es.filter(e=>hecho(e)&&e.e!=='no').sort(byF).reverse();
     const bn=ev?ev.notas.filter(n=>n.n!=null):[],bmed=avg(bn.map(n=>n.n)),emed=media(es),big=bmed!=null?bmed:emed;
+    if(verEv)h+=`<div class="nEvW"><span>Evaluación</span><div class="seg nEv" role="group" aria-label="Evaluación">${EVS.map(v=>`<button type="button" data-evk="${v[0]}" aria-pressed="${v[0]===evk}">${v[1]}</button>`).join('')}</div></div>`;
+    if(verEv&&!ev)h+=`<div class="card nVac"><b>${evk==='f'?'Aún no tienes la nota final':'Aún no tienes las notas de la '+EVS.find(v=>v[0]===evk)[1]+' evaluación'}</b><p>Cuando te las den, mándame la captura y aparecen aquí.</p></div>`;
     if(big!=null||fut.length)h+=`<div class="card nHero">${anillo(big)}<div class="nSt"><span class="tag">${bmed!=null?'Media de la '+esc(ev.nom):'Media de tus exámenes'}</span>
       ${bmed!=null?`<div class="nRow"><span>Aprobadas</span><b>${bn.filter(n=>n.n>=5).length} de ${bn.length}</b></div><div class="nRow"><span>Media de exámenes</span><b>${f2(emed)}</b></div>`:`<div class="nRow"><span>Exámenes con nota</span><b>${hech.length}</b></div>`}
       <div class="nRow"><span>Próximo</span><b>${fut[0]?esc(cuando(fut[0].f)):'Ninguno'}</b></div></div></div>`;
-    if(E.length>1)h+=`<div class="chips" style="margin-top:12px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`;
+
     const ks=Object.keys(S).sort((a,b)=>a.localeCompare(b,'es'));
     if(ks.length)h+=`<div class="nSec"><h2>Asignaturas</h2><span>${ks.length}</span></div><div class="aG">${ks.map(k=>{const o=S[k],bo=BOL[k],m=media(o.ex),v=bo&&bo.n!=null?bo.n:m,pen=o.ex.filter(e=>!hecho(e)).length,c=v==null?'#8e8e93':notaC(v),hc=o.ex.filter(e=>hecho(e)&&e.e!=='no').length;
       return `<button type="button" class="aT" data-asgf="${esc(k)}"><span class="aTt"><span class="aTc" style="background:${c}1f;color:${c}">${esc(sigla(k,bo))}</span>${pen?`<span class="aTp">${pen} ${pen===1?'pendiente':'pendientes'}</span>`:''}</span><b class="aTn">${esc(k.replace(/\s*\(1º\)\s*$/,''))}</b><span class="aTb"><span class="aTv" style="color:${v==null||(bo&&bo.n==null)?'#c7c7cc':c}">${bo&&bo.n==null?'—':f1(v)}</span><small>${bo?(bo.n==null?'Sin nota aún':'Boletín'):m!=null?'Media':'Sin notas'}${hc?`<br>${hc} ${hc===1?'examen':'exámenes'}`:''}</small></span></button>`}).join('')}</div>`;
@@ -881,7 +886,7 @@ function pintarExamenes(){if(!nCur)nCur=cursoAct();{const cs=[...new Set([1,2,..
   $('lEstudios').innerHTML=h}
 let nMas={};
 $('lEstudios').addEventListener('click',e=>{const a=e.target.closest('[data-asgf]');if(a){nAsg=a.dataset.asgf;nMas={};localStorage.setItem('nAsg',nAsg);pintarExamenes();const t=$('v-notas').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo({top:t,behavior:'smooth'});return}
-  const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const bl=e.target.closest('[data-bol]');if(bl){eBolSel=bl.dataset.bol;pintarExamenes()}},true);
+  const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const bl=e.target.closest('[data-evk]');if(bl){eBolSel=bl.dataset.evk;pintarExamenes()}},true);
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
 $('nCur').addEventListener('click',e=>{const b=e.target.closest('[data-cur]');if(!b)return;nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');nMas={};pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
@@ -1954,7 +1959,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20i';
+const VER='2026-12-20k';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
