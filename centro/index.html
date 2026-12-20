@@ -527,10 +527,10 @@ a.card:active,button.card:active,.cmgo:active,.isrch:active{transform:scale(.985
 .lk-ico{display:block;width:72px;height:72px;margin:0 auto 20px;border-radius:17px;box-shadow:0 10px 30px #0006}
 .drwI{width:30px;height:30px;border-radius:8px;margin-right:10px;box-shadow:0 0 0 .5px #0000001a,0 2px 6px #0b1b3a1f;flex:none}
 .drw .top{display:flex;align-items:center}
-.hoyF{display:flex!important;align-items:baseline;gap:8px;flex-wrap:wrap}
-.wx{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;line-height:20px;color:var(--ink);background:#fff;border-radius:99px;padding:1px 9px 1px 6px;box-shadow:0 0 0 .5px #0000000f,0 1px 2px #0000000d;font-variant-numeric:tabular-nums}
-.wx svg{width:15px;height:15px;flex:none;align-self:center}
-.wx small{color:var(--mut);font-weight:500;font-size:12px}
+.hoyF{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+.wx{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-variant-numeric:tabular-nums}.wx::before{content:'·';margin:0 7px 0 6px}
+.wx svg{width:15px;height:15px;flex:none;align-self:center;margin-top:-1px}
+.wx small{font:inherit;color:inherit}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 body.entra #v-inicio>*{animation:entra .5s cubic-bezier(.2,.7,.2,1) both}
 body.entra #v-inicio>*:nth-child(1){animation-delay:0ms}
@@ -555,6 +555,28 @@ body.scr .navbg{background:linear-gradient(#f2f2f7f0,#f2f2f700)!important;-webki
 .mbtn,.add{transition:background-color .25s,box-shadow .25s,transform .15s var(--ease)!important}
 body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;box-shadow:0 2px 10px #0000001a,0 0 0 .5px #0000000f!important}
 }
+.nCurS{display:inline-grid;grid-auto-columns:auto;flex:none;align-self:center}.nCurS button{padding:6px 16px;min-height:32px;font-size:14px}
+.nHero{display:flex;gap:20px;align-items:center;padding:20px}
+.nRing{position:relative;width:116px;height:116px;flex:none}.nRing svg{width:100%;height:100%;transform:rotate(-90deg)}.nRing circle{fill:none;stroke-width:9}.nRing .bgc{stroke:#7676801a}.nRing .fgc{stroke:var(--c);stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.7,.2,1)}
+.nRing b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.nSt{flex:1;min-width:0}.nSt .tag{display:block;margin-bottom:4px}.nT{margin:0 0 4px;font-size:20px;line-height:1.2}
+.nRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:.5px solid var(--line);font-size:14px}.nRow span,.nRow b{white-space:nowrap}.nRow span{overflow:hidden;text-overflow:ellipsis}.nSt .tag+.nRow,.nT+.nRow{border-top:0}.nRow span{color:var(--mut)}.nRow b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.nSec{display:flex;align-items:baseline;gap:8px;margin:28px 2px 10px}.nSec h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}.nSec span{color:var(--mut);font-size:15px;font-weight:500}
+.nL{padding-top:4px;padding-bottom:4px}.nL>.ex:first-child{border-top:0}
+.nMas{display:block;width:100%;border:0;border-top:.5px solid var(--line);background:none;color:var(--blue);font:inherit;font-weight:600;padding:12px 0;cursor:pointer;min-height:44px}
+.aG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.aG{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1200px){.aG{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.aT{display:flex;flex-direction:column;gap:8px;min-height:158px;padding:14px;border:0;border-radius:18px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.aT:active{transform:scale(.97)}@media (hover:hover){.aT:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px #0000002e}}
+.aTt{display:flex;align-items:center;justify-content:space-between;gap:6px}.aTc{font-size:12px;font-weight:700;letter-spacing:.05em;border-radius:7px;padding:3px 7px}
+.aTp{font-size:11px;font-weight:600;color:#ff9500;white-space:nowrap}
+.aTn{font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.aTb{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.aTv{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.aTb small{color:var(--mut);font-size:12px;text-align:right;line-height:1.3}
+.nBack{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--blue);font:inherit;font-size:17px;padding:8px 8px 8px 0;margin-top:4px;cursor:pointer;min-height:44px}.nBack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nRen{text-align:center;margin:18px 0 0}.nRen .ren{color:var(--blue);font-size:14px;cursor:pointer}
+@media (max-width:380px){.nHero{gap:14px;padding:16px}.nRing{width:96px;height:96px}.nRing b{font-size:28px}}
+@media (min-width:700px){.nHero{gap:28px;padding:22px 26px}.nSt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}.nSt .tag,.nSt .nT{grid-column:1/-1}
+.nSt .nRow{flex-direction:column-reverse;align-items:flex-start;gap:2px;border-top:0!important;border-left:.5px solid var(--line);padding:2px 16px}.nSt .tag+.nRow,.nSt .nT+.nRow{border-left:0;padding-left:0}.nSt .nRow b{font-size:24px;font-weight:700;letter-spacing:-.02em;text-align:left}}
 </style>
 </head>
 <body>
@@ -578,13 +600,10 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 </section>
 
 <section id="v-notas" hidden>
-  <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div></div>
-  <div class="seg" id="nSeg" role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div>
-  <div class="seg" id="nCur" role="group" aria-label="Curso" style="max-width:360px;margin:10px 0 0"><button type="button" data-cur="2" aria-pressed="true">2.º curso</button><button type="button" data-cur="1" aria-pressed="false">1.º curso</button></div>
-  <div class="chips asgc" id="nAsg" role="group" aria-label="Asignatura" style="margin-top:10px"></div>
-  <div id="eBol"></div><div class="card s" id="eMedia" hidden><div class="ch"><span class="mut">Media de tus notas</span><span class="num" style="font-size:26px" id="eMed"></span></div></div>
+  <div class="hd"><div><div class="eyebrow">Exámenes y apuntes</div><h1>Notas</h1></div><div class="seg nCurS" id="nCur" role="group" aria-label="Curso"><button type="button" data-cur="2" aria-pressed="true">2.º</button><button type="button" data-cur="1" aria-pressed="false">1.º</button></div></div>
+  <div class="seg" id="nSeg" hidden role="group" aria-label="Exámenes" style="max-width:360px;margin:10px 0 0"><button type="button" data-nv="p" aria-pressed="true">Pendientes</button><button type="button" data-nv="h" aria-pressed="false">Hechos</button></div><div class="chips asgc" id="nAsg" hidden></div><div id="eBol" hidden></div><div id="eMedia" hidden><span id="eMed"></span></div>
   <div id="lEstudios"></div>
-  <div class="eyebrow" style="margin:26px 0 10px">Mis notas</div>
+  <div class="nSec" style="margin-top:34px"><h2>Apuntes</h2></div>
   <input id="qNotas" type="search" placeholder="Buscar en tus notas" aria-label="Buscar notas">
   <div class="notes" id="lNotas" style="margin-top:14px"></div>
   <div class="card s" style="margin-top:26px"><div class="ch"><h2>Añadir exámenes</h2></div><p class="small" style="margin:0 0 12px">Los de EVAGD y Campus ya llegan solos cada mañana. Si quieres, puedes añadir uno a mano o subir un calendario (.ics). Las entregas van a Tareas y los exámenes aquí, sin duplicar los que ya tienes ni borrar tus notas.</p><div class="acts" style="margin-top:0"><button type="button" id="bExam">Añadir examen</button><label class="pri" for="icsIn" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;color:#fff;margin:0;cursor:pointer;font-weight:600">Importar calendario</label></div><input type="file" id="icsIn" accept=".ics,text/calendar" multiple hidden><div class="err" id="icsErr" style="color:var(--mut)"></div></div>
@@ -825,20 +844,40 @@ function pintarBol(){const el=$('eBol');if(!el)return;let E=[];try{E=JSON.parse(
   ${E.length>1?`<div class="chips" style="margin:2px 0 10px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`:''}
   ${filas.map(n=>`<div class="bolr"><span class="md"><b>${esc(n.a)}</b><small>${esc(n.s)}</small></span>${n.n!=null?`<span class="nt" style="background:${notaC(n.n)}">${f1(n.n)}</span>`:'<span class="bols">Sin nota</span>'}</div>`).join('')||'<p class="small">Esta asignatura no sale en el boletín.</p>'}</div>`}
 let eBolSel=null;$('eBol').addEventListener('click',e=>{const b=e.target.closest('[data-bol]');if(b){eBolSel=b.dataset.bol;pintarBol()}});
-function pintarExamenes(){setTimeout(pintarBol,0);const H=hoy();const todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur),ASG=[...new Set(todos.map(asigDe0))].sort((a,b)=>a.localeCompare(b,'es'));if(nAsg&&!ASG.includes(nAsg))nAsg='';
-  $('nAsg').innerHTML=['',...ASG].map(k=>`<button type="button" data-asgf="${esc(k)}" aria-pressed="${k===nAsg}">${esc((k||'Todas').replace(/\s*\(1º\)\s*$/,''))}</button>`).join('');document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
-  let es=todos.filter(e=>!nAsg||asigDe0(e)===nAsg);
-  const pend=es.filter(e=>!hecho(e)),hech=es.filter(hecho);
-  document.querySelectorAll('[data-nv]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.nv===nVista);b.textContent=(b.dataset.nv==='p'?'Pendientes':'Hechos')+' · '+(b.dataset.nv==='p'?pend.length:hech.length)});
-  const lista=(nVista==='p'?pend:hech).sort(byF);if(nVista==='h')lista.reverse();
-  const G={},ORIG={};for(const e of lista){const k=asigDe0(e);(G[k]||(G[k]=[])).push(e);if(e.asig)ORIG[k]=e.asig.trim()}
-  const cerr=JSON.parse(localStorage.getItem('asigCerr')||'{}');
-  if(nVista==='p'&&!nAsg&&lista.length){const fut=lista.filter(e=>e.f&&e.f>=H).sort(byF),pas=lista.filter(e=>e.f&&e.f<H).sort(byF).reverse(),sin=lista.filter(e=>!e.f);
-    $('lEstudios').innerHTML=(fut.length?`<div class="card">${fut.map(e=>examRow(e,1)).join('')}</div>`:'')+(pas.length||sin.length?`<div class="eyebrow" style="display:block;margin:18px 4px 8px">Ya pasados, falta la nota</div><div class="card">${[...pas,...sin].map(e=>examRow(e,1)).join('')}</div>`:'');}
-  else $('lEstudios').innerHTML=lista.length?Object.keys(G).sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const ns=G[k].filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite),med=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
-    return `<div class="card asg" ${cerr[k]?'data-cerr':''}><button type="button" class="asgh" data-asg="${esc(k)}" aria-expanded="${!cerr[k]}"><span><b>${esc(k)}</b><small>${G[k].length} ${G[k].length===1?'examen':'exámenes'}${ORIG[k]?` · <span class="ren" data-ren="${esc(ORIG[k])}" role="button" tabindex="0">Cambiar nombre</span>`:''}</small></span>${med!=null?`<span class="nt" style="background:${notaC(med)}">${esc(med.toLocaleString('es-ES',{maximumFractionDigits:2}))}</span>`:''}${CHEV}</button><div class="asgb">${G[k].map(examRow).join('')}</div></div>`}).join('')
-    :`<div class="card"><div class="empty">${nVista==='p'?'No tienes exámenes pendientes de nota'+(nAsg?' en esta asignatura':'')+'.':'Aún no has puesto ninguna nota'+(nAsg?' en esta asignatura':'')+'. Toca un examen en Pendientes para ponerla.'}</div></div>`;
-  const notas=es.filter(e=>e.e!=='no').map(e=>num(e.n)).filter(isFinite);$('eMedia').hidden=!notas.length;if(notas.length)$('eMed').textContent=(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString('es-ES',{maximumFractionDigits:2})}
+function pintarExamenes(){const H=hoy(),todos=D.estudios.filter(esExamen).filter(e=>cursoDe(e)===nCur);
+  document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cur===nCur));
+  let E=[];try{E=JSON.parse(localStorage.getItem('centroEval')||'[]')}catch(e){}if(nCur!==2)E=[];
+  const ev=E.find(x=>x.id===eBolSel)||E[E.length-1],BOL={};
+  const S={},add=k=>S[k]||(S[k]={k,ex:[],orig:''});for(const e of todos){const k=asigDe0(e);add(k).ex.push(e);if(e.asig)S[k].orig=e.asig.trim()}
+  if(ev){const nz=t=>BN(t).replace(/\s+/g,' ').trim(),ks=Object.keys(S);for(const n of ev.notas){const a=nz(n.a),k=ks.find(k=>{const z=nz(k);return z===a||z.startsWith(a)||a.startsWith(z)});const d=asigDe0({asig:n.c});BOL[k||(d!==n.c?d:n.a)]=n}}for(const k in BOL)add(k);
+  if(nAsg&&!S[nAsg])nAsg='';
+  const f1=v=>v==null?'—':v.toLocaleString('es-ES',{maximumFractionDigits:1}),f2=v=>v==null?'—':v.toLocaleString('es-ES',{maximumFractionDigits:2});
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,media=a=>avg(a.filter(e=>e.e!=='no'&&hecho(e)).map(e=>num(e.n)).filter(isFinite));
+  const anillo=(v,sz)=>{const c=v==null?'#c7c7cc':notaC(v),pc=v==null?0:Math.max(0,Math.min(1,v/10));return `<div class="nRing${sz?' sm':''}" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bgc"/><circle cx="50" cy="50" r="44" class="fgc" stroke-dasharray="${(pc*276.46).toFixed(1)} 276.46"/></svg><b>${f1(v)}</b></div>`};
+  const lista=(tit,arr,k,vacio)=>{if(!arr.length)return vacio?`<div class="nSec"><h2>${tit}</h2></div><div class="card nL"><div class="empty">${vacio}</div></div>`:'';const lim=nMas[k]?arr.length:4;
+    return `<div class="nSec"><h2>${tit}</h2><span>${arr.length}</span></div><div class="card nL">${arr.slice(0,lim).map(e=>examRow(e,!nAsg)).join('')}${arr.length>lim?`<button type="button" class="nMas" data-mas="${k}">Ver ${arr.length-lim} más</button>`:''}</div>`};
+  const sigla=(k,b)=>b?b.s:k.replace(/\(1º\)/,'').split(/\s+/).filter(w=>w.length>3).slice(0,3).map(w=>w[0].toUpperCase()).join('')||k.slice(0,2).toUpperCase();
+  let h='';
+  if(!nAsg){const es=todos,fut=es.filter(e=>!hecho(e)&&e.f&&e.f>=H).sort(byF),falta=es.filter(e=>!hecho(e)&&(!e.f||e.f<H)).sort(byF).reverse(),hech=es.filter(e=>hecho(e)&&e.e!=='no').sort(byF).reverse();
+    const bn=ev?ev.notas.filter(n=>n.n!=null):[],bmed=avg(bn.map(n=>n.n)),emed=media(es),big=bmed!=null?bmed:emed;
+    if(big!=null||fut.length)h+=`<div class="card nHero">${anillo(big)}<div class="nSt"><span class="tag">${bmed!=null?'Media de la '+esc(ev.nom):'Media de tus exámenes'}</span>
+      ${bmed!=null?`<div class="nRow"><span>Aprobadas</span><b>${bn.filter(n=>n.n>=5).length} de ${bn.length}</b></div><div class="nRow"><span>Media de exámenes</span><b>${f2(emed)}</b></div>`:`<div class="nRow"><span>Exámenes con nota</span><b>${hech.length}</b></div>`}
+      <div class="nRow"><span>Próximo</span><b>${fut[0]?esc(cuando(fut[0].f)):'Ninguno'}</b></div></div></div>`;
+    if(E.length>1)h+=`<div class="chips" style="margin-top:12px">${E.map(x=>`<button type="button" data-bol="${esc(x.id)}" aria-pressed="${x.id===ev.id}">${esc(x.nom)}</button>`).join('')}</div>`;
+    const ks=Object.keys(S).sort((a,b)=>a.localeCompare(b,'es'));
+    if(ks.length)h+=`<div class="nSec"><h2>Asignaturas</h2><span>${ks.length}</span></div><div class="aG">${ks.map(k=>{const o=S[k],bo=BOL[k],m=media(o.ex),v=bo&&bo.n!=null?bo.n:m,pen=o.ex.filter(e=>!hecho(e)).length,c=v==null?'#8e8e93':notaC(v),hc=o.ex.filter(e=>hecho(e)&&e.e!=='no').length;
+      return `<button type="button" class="aT" data-asgf="${esc(k)}"><span class="aTt"><span class="aTc" style="background:${c}1f;color:${c}">${esc(sigla(k,bo))}</span>${pen?`<span class="aTp">${pen} ${pen===1?'pendiente':'pendientes'}</span>`:''}</span><b class="aTn">${esc(k.replace(/\s*\(1º\)\s*$/,''))}</b><span class="aTb"><span class="aTv" style="color:${v==null||(bo&&bo.n==null)?'#c7c7cc':c}">${bo&&bo.n==null?'—':f1(v)}</span><small>${bo?(bo.n==null?'Sin nota aún':'Boletín'):m!=null?'Media':'Sin notas'}${hc?`<br>${hc} ${hc===1?'examen':'exámenes'}`:''}</small></span></button>`}).join('')}</div>`;
+    h+=lista('Próximos exámenes',fut,'f','No tienes exámenes a la vista.')+lista('Te falta poner la nota',falta,'p')+lista('Últimas notas',hech,'h');
+  }else{const o=S[nAsg],bo=BOL[nAsg],es=o.ex,fut=es.filter(e=>!hecho(e)&&e.f&&e.f>=H).sort(byF),falta=es.filter(e=>!hecho(e)&&(!e.f||e.f<H)).sort(byF).reverse(),hech=es.filter(hecho).sort(byF).reverse(),m=media(es);
+    h+=`<button type="button" class="nBack" data-asgf=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Asignaturas</button>
+    <div class="card nHero">${anillo(bo&&bo.n!=null?bo.n:m)}<div class="nSt"><span class="tag">${bo?esc(bo.s)+' · ':''}${nCur}.º curso</span><h2 class="nT">${esc(nAsg.replace(/\s*\(1º\)\s*$/,''))}</h2>
+      ${bo?`<div class="nRow"><span>${esc(ev.nom)}</span><b>${bo.n==null?'Sin nota':f1(bo.n)}</b></div>`:''}<div class="nRow"><span>Media de exámenes</span><b>${f2(m)}</b></div><div class="nRow"><span>Pendientes</span><b>${fut.length+falta.length}</b></div></div></div>`;
+    h+=lista('Próximos exámenes',fut,'f')+lista('Te falta poner la nota',falta,'p')+lista('Con nota',hech,'h',!fut.length&&!falta.length?'Aún no hay exámenes de esta asignatura.':'');
+    if(o.orig)h+=`<p class="nRen"><span class="ren" data-ren="${esc(o.orig)}" role="button" tabindex="0">Cambiar el nombre de la asignatura</span></p>`}
+  $('lEstudios').innerHTML=h}
+let nMas={};
+$('lEstudios').addEventListener('click',e=>{const a=e.target.closest('[data-asgf]');if(a){nAsg=a.dataset.asgf;nMas={};localStorage.setItem('nAsg',nAsg);pintarExamenes();const t=$('v-notas').getBoundingClientRect().top+scrollY;if(scrollY>t)scrollTo({top:t,behavior:'smooth'});return}
+  const m=e.target.closest('[data-mas]');if(m){nMas[m.dataset.mas]=1;pintarExamenes();return}const bl=e.target.closest('[data-bol]');if(bl){eBolSel=bl.dataset.bol;pintarExamenes()}},true);
 document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{nVista=b.dataset.nv;pintarExamenes()});
 document.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{nCur=+b.dataset.cur;localStorage.setItem('nCur',nCur);nAsg='';localStorage.setItem('nAsg','');pintarExamenes()});
 $('nAsg').addEventListener('click',e=>{const b=e.target.closest('[data-asgf]');if(!b)return;nAsg=b.dataset.asgf;localStorage.setItem('nAsg',nAsg);pintarExamenes()});
@@ -1760,7 +1799,7 @@ function pintarCM(){if(!$('cmB')||!INV||$('cMode').hidden)return;const wide=cmWi
  tormenta:'<svg viewBox="0 0 24 24"><path d="M7 14a4.5 4.5 0 01-.4-9 6 6 0 0111.4 1.7A3.7 3.7 0 0117.5 14z" fill="#8e95a3"/><path d="M12.5 13l-3 5h3l-1.5 4 4-6h-3l1.5-3z" fill="#ffb300"/></svg>'};
  const tipo=(c,d)=>c===0?(d?'sol':'luna'):c<=2?(d?'solnube':'nube'):c===3?'nube':c<=48?'niebla':c>=95?'tormenta':c>=51?'lluvia':'nube';
  const TXT={sol:'Despejado',luna:'Despejado',nube:'Nublado',solnube:'Algo de nubes',lluvia:'Lluvia',niebla:'Niebla',tormenta:'Tormenta'};
- const pon=w=>{const el=$('wx');if(!el||!w)return;const k=tipo(w.c,w.d);el.innerHTML=`${WX[k]}${Math.round(w.t)}°<small>${TXT[k]}</small>`;el.title=`Santa Cruz: ${TXT[k]}, máx. ${Math.round(w.mx)}° mín. ${Math.round(w.mn)}°`;el.hidden=false};
+ const pon=w=>{const el=$('wx');if(!el||!w)return;const k=tipo(w.c,w.d);el.innerHTML=`${WX[k]}${Math.round(w.t)}°`;el.title=`Santa Cruz: ${TXT[k]}, máx. ${Math.round(w.mx)}° mín. ${Math.round(w.mn)}°`;el.hidden=false};
  const tiempo=async()=>{let w=null;try{w=JSON.parse(localStorage.getItem('centroWx')||'null')}catch(e){}pon(w);if(w&&Date.now()-w.ts<30*60e3)return;
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.4636&longitude=-16.2518&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Atlantic%2FCanary&forecast_days=1');const j=await r.json();
    w={t:j.current.temperature_2m,c:j.current.weather_code,d:j.current.is_day,mx:j.daily.temperature_2m_max[0],mn:j.daily.temperature_2m_min[0],ts:Date.now()};localStorage.setItem('centroWx',JSON.stringify(w));pon(w)}catch(e){}};
@@ -1911,9 +1950,9 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20f';
+const VER='2026-12-20h';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
-  if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
+  if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
 loadLocal();primeSnap();setTimeout(atajos,300);if(!window.claude){cargarSnap();setTimeout(cargarEmp,1500)}if(location.hash.startsWith('#d-')&&!window.claude){desdeEnlace()}ruta();render();
 (async()=>{
