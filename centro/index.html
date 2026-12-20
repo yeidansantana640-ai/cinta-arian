@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi centro personal</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi centro"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7">
-<link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" type="image/png" href="icono-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png?v=2"><meta name="description" content="Clases, tareas y dinero. Todo en un sitio."><meta property="og:title" content="Mi centro"><meta property="og:description" content="Clases, tareas y dinero. Todo en un sitio."><meta property="og:image" content="https://yeidansantana640-ai.github.io/cinta-arian/centro/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="icono-192.png?v=2"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Centro personal en la nube para móvil, tablet y ordenador: inicio con el día de hoy, tareas, notas, agenda, estudios e inversiones, más un acceso al ordenador de casa cuando está encendido. Diseño blanco y limpio con barra de pestañas inferior, como una app de productividad tipo Things o Apple Notas.">
 <style>
 /* VOICE: tranquila y premium, como una buena app de Apple: mucho aire y nada de ruido.
@@ -524,12 +524,34 @@ a.card:active,button.card:active,.cmgo:active,.isrch:active{transform:scale(.985
 .num,.vn,#iInv,.bam{font-variant-numeric:tabular-nums}
 .tml{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.tmt{display:block;font-size:34px;font-weight:700;margin-top:14px;letter-spacing:-.02em}
 .cmav{margin:16px 4px 0;text-align:center}
+.lk-ico{display:block;width:72px;height:72px;margin:0 auto 20px;border-radius:17px;box-shadow:0 10px 30px #0006}
+.drwI{width:30px;height:30px;border-radius:8px;margin-right:10px;box-shadow:0 0 0 .5px #0000001a,0 2px 6px #0b1b3a1f;flex:none}
+.drw .top{display:flex;align-items:center}
+.hoyF{display:flex!important;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wx{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;line-height:20px;color:var(--ink);background:#fff;border-radius:99px;padding:1px 9px 1px 6px;box-shadow:0 0 0 .5px #0000000f,0 1px 2px #0000000d;font-variant-numeric:tabular-nums}
+.wx svg{width:15px;height:15px;flex:none;align-self:center}
+.wx small{color:var(--mut);font-weight:500;font-size:12px}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+body.entra #v-inicio>*{animation:entra .5s cubic-bezier(.2,.7,.2,1) both}
+body.entra #v-inicio>*:nth-child(1){animation-delay:0ms}
+body.entra #v-inicio>*:nth-child(2){animation-delay:40ms}
+body.entra #v-inicio>*:nth-child(3){animation-delay:80ms}
+body.entra #v-inicio>*:nth-child(4){animation-delay:120ms}
+body.entra #v-inicio>*:nth-child(5){animation-delay:160ms}
+body.entra #v-inicio>*:nth-child(6){animation-delay:200ms}
+body.entra #v-inicio>*:nth-child(7){animation-delay:240ms}
+body.entra #v-inicio>*:nth-child(8){animation-delay:280ms}
+body.entra #v-inicio>*:nth-child(9){animation-delay:320ms}
+body.entra #v-inicio>*:nth-child(10){animation-delay:360ms}
+body.entra #v-inicio>*:nth-child(11){animation-delay:400ms}
+body.entra #v-inicio>*:nth-child(12){animation-delay:440ms}
+@media (prefers-reduced-motion:reduce){body.entra #v-inicio>*{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap"><main>
 <section id="v-inicio">
-  <div class="eyebrow" id="hoyTxt">Hoy</div>
+  <div class="eyebrow hoyF"><span id="hoyTxt">Hoy</span><span class="wx" id="wx" hidden></span></div>
   <h1 id="saludo">Hola</h1>
   <p class="resu" id="resu"></p><button type="button" class="isrch" data-bus><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar exámenes, documentos, gastos…</span><kbd>⌘K</kbd></button><button type="button" class="cmgo" data-cmopen><span class="cmgi" aria-hidden="true">₿</span><span class="md"><b>Modo cripto</b><small>Qué haría hoy con tu cripto</small></span><span class="ch">›</span></button><a class="card lnk cls" id="iCls" href="#horario" hidden></a><a class="card lnk fAv" id="iFal" href="#faltas" hidden><span id="iFalT"></span><span class="ch">›</span></a><div class="status" id="status">Cargando tus datos…</div>
   <div class="vis"><a class="card vt" id="iEx" href="#notas"><span class="tag">Próximo examen</span><b class="vn" id="iExN">—</b><span class="vs" id="iExT">Sin exámenes a la vista</span></a>
@@ -671,7 +693,7 @@ a.card:active,button.card:active,.cmgo:active,.isrch:active{transform:scale(.985
 </main></div>
 
 <div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT">
-  <div class="lk-in"><div class="lk-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+  <div class="lk-in"><img class="lk-ico" src="icono-180.png?v=2" alt="" width="72" height="72">
   <div id="lkT" class="lk-t">Introduce tu PIN</div><div class="lk-s" id="lkS">Para ver tus datos en este dispositivo</div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div></div></div>
@@ -1025,7 +1047,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   const bd=n=>n?`<span class="bd">${n>99?'99+':n}</span>`:'';
   const it=(go,l,ic,extra='')=>`<a href="#${go.split(':')[0]}" data-go="${go}">${DI(ic)}<span>${l}</span>${extra}</a>`;
   const g=(id,l,ic,items)=>`<div class="g" ${cerr[id]?'data-cerr':''} data-g="${id}"><button type="button" class="gh" aria-expanded="${!cerr[id]}">${DI(ic)}<span>${l}</span>${CHEV}</button><div class="sub">${items}</div></div>`;
-  $('drw').innerHTML=`<div class="top"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
+  $('drw').innerHTML=`<div class="top"><img class="drwI" src="icono-180.png?v=2" alt="" width="30" height="30"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('horario','Horario',ICON.horario)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
    ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}
@@ -1710,6 +1732,23 @@ function pintarCM(){if(!$('cmB')||!INV||$('cMode').hidden)return;const wide=cmWi
   const ae=document.activeElement,fid=ae&&ae.id;const sc=$('cMode').scrollTop,lS=document.querySelector('.cmL')?document.querySelector('.cmL').scrollTop:0;$('cmB').innerHTML=h;$('cMode').scrollTop=sc;if(document.querySelector('.cmL'))document.querySelector('.cmL').scrollTop=lS;
   if(fid==='smE'&&$('smE')){$('smE').focus();const n=$('smE').value.length;$('smE').setSelectionRange(n,n)}dibujar();dibujarFng();cmAvisos()}
 
+
+// Tiempo de hoy (Santa Cruz de Tenerife, Open-Meteo, sin clave)
+{const WX={sol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#ffb300"/><g stroke="#ffb300" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg>',
+ luna:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="#5e5ce6"/></svg>',
+ nube:'<svg viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 01-.4-9 6 6 0 0111.4 1.7A3.7 3.7 0 0117.5 18.5z" fill="#a1a7b3"/></svg>',
+ solnube:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#ffb300"/><path d="M9 20a4 4 0 01-.3-8 5.3 5.3 0 0110.1 1.5A3.3 3.3 0 0118.5 20z" fill="#c3c8d1" stroke="#fff" stroke-width="1.2"/></svg>',
+ lluvia:'<svg viewBox="0 0 24 24"><path d="M7 15a4.5 4.5 0 01-.4-9 6 6 0 0111.4 1.7A3.7 3.7 0 0117.5 15z" fill="#a1a7b3"/><g stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></g></svg>',
+ niebla:'<svg viewBox="0 0 24 24"><g stroke="#a1a7b3" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M6 13h12M4 17h16"/></g></svg>',
+ tormenta:'<svg viewBox="0 0 24 24"><path d="M7 14a4.5 4.5 0 01-.4-9 6 6 0 0111.4 1.7A3.7 3.7 0 0117.5 14z" fill="#8e95a3"/><path d="M12.5 13l-3 5h3l-1.5 4 4-6h-3l1.5-3z" fill="#ffb300"/></svg>'};
+ const tipo=(c,d)=>c===0?(d?'sol':'luna'):c<=2?(d?'solnube':'nube'):c===3?'nube':c<=48?'niebla':c>=95?'tormenta':c>=51?'lluvia':'nube';
+ const TXT={sol:'Despejado',luna:'Despejado',nube:'Nublado',solnube:'Algo de nubes',lluvia:'Lluvia',niebla:'Niebla',tormenta:'Tormenta'};
+ const pon=w=>{const el=$('wx');if(!el||!w)return;const k=tipo(w.c,w.d);el.innerHTML=`${WX[k]}${Math.round(w.t)}°<small>${TXT[k]}</small>`;el.title=`Santa Cruz: ${TXT[k]}, máx. ${Math.round(w.mx)}° mín. ${Math.round(w.mn)}°`;el.hidden=false};
+ const tiempo=async()=>{let w=null;try{w=JSON.parse(localStorage.getItem('centroWx')||'null')}catch(e){}pon(w);if(w&&Date.now()-w.ts<30*60e3)return;
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.4636&longitude=-16.2518&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Atlantic%2FCanary&forecast_days=1');const j=await r.json();
+   w={t:j.current.temperature_2m,c:j.current.weather_code,d:j.current.is_day,mx:j.daily.temperature_2m_max[0],mn:j.daily.temperature_2m_min[0],ts:Date.now()};localStorage.setItem('centroWx',JSON.stringify(w));pon(w)}catch(e){}};
+ tiempo();setInterval(tiempo,30*60e3);
+ const ent=setInterval(()=>{const lk=$('lock'),vi=$('v-inicio');if(!vi||(lk&&!lk.hidden))return;clearInterval(ent);if(vi.hidden)return;document.body.classList.add('entra');setTimeout(()=>document.body.classList.remove('entra'),1400)},120)}
 function cmCargarSel(){velas(cmSel).then(cmPaint)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cMode')&&!$('cMode').hidden&&!$('sForm').classList.contains('on'))cerrarCM()});
 {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(t.clientX<28&&(document.querySelector('.sheet.on')||($('cMode')&&!$('cMode').hidden)))?t.clientX:null;sy=t.clientY;st=Date.now()},{passive:true});
@@ -1855,7 +1894,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20b';
+const VER='2026-12-20c';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
