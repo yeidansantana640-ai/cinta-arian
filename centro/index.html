@@ -583,6 +583,61 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 .nEdit{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;color:var(--blue);font:inherit;font-size:15px;font-weight:500;min-height:44px;cursor:pointer}.nEdit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .evF{display:flex;flex-direction:column}.evR{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid var(--line);margin:0}.evR:first-child{border-top:0}.evR span{flex:1;min-width:0}.evR b{display:block;font-weight:500;font-size:15px;line-height:1.3;color:var(--ink)}.evR small{color:var(--mut);font-size:12px;font-weight:600}
 .evR input{width:72px;flex:none;text-align:center;font-size:17px;font-weight:600;margin:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#v-pesca .hd{margin-bottom:8px}
+.phd{display:flex;align-items:center;position:relative;margin:0 0 12px}
+.pzb{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff;border-radius:99px;padding:8px 12px 8px 10px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);box-shadow:0 0 0 .5px #0000000f,0 1px 3px #0000000d;cursor:pointer;min-height:40px}
+.pzb svg{width:18px;height:18px;fill:none;stroke:#0a84ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pzb .pzc{width:14px;height:14px;stroke:var(--mut)}
+#pZs{position:absolute;left:0;top:0;width:100%;max-width:260px;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.pseg{margin-bottom:4px}.pseg button{min-height:34px;font-size:14px}
+.pload{display:flex;align-items:center;gap:12px;justify-content:center;padding:34px;color:var(--mut)}
+.pspin{width:20px;height:20px;border-radius:50%;border:2.5px solid #0a84ff33;border-top-color:#0a84ff;animation:pgira .8s linear infinite}@keyframes pgira{to{transform:rotate(360deg)}}
+.phero{padding:18px 18px 16px;background:linear-gradient(180deg,#ffffff 0%,#f7fbff 100%);position:relative;overflow:hidden}
+.phero::before{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,#0a84ff14,transparent);pointer-events:none}
+.phT{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pnoche{font-size:12px;font-weight:600;color:#5e5ce6;background:#5e5ce61a;border-radius:99px;padding:3px 9px}
+.phM{display:flex;align-items:center;gap:16px;margin:10px 0 14px}
+.pgauge{position:relative;width:132px;flex:none;text-align:center}.pgauge svg{width:132px;height:77px;display:block}.pgb,.pgf{fill:none;stroke-width:11;stroke-linecap:round}.pgb{stroke:#7676801a}.pgf{stroke:var(--pc);transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
+.pgauge b{position:absolute;left:0;right:0;top:30px;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.pgauge small{display:block;margin-top:-2px;color:var(--mut);font-size:11px;font-weight:600}
+.phV{min-width:0}.phV b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--pc)}.phV span{display:block;margin-top:6px;color:var(--mut);font-size:14px;line-height:1.4}.phV strong{color:var(--ink);font-weight:600}
+.pkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden}
+.pkpi>div{background:#fff;padding:11px 10px;min-width:0}.pkpi span{display:block;font-size:12px;color:var(--mut);font-weight:600}.pkpi b{display:flex;align-items:center;gap:4px;font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkpi small{display:flex;align-items:center;gap:3px;color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfl{width:13px;height:13px;fill:#0a84ff;flex:none}.plu{width:20px;height:20px;flex:none}
+.pmar .ch,.phr .ch,.p7 .ch{margin-bottom:6px}.pms{font-size:14px;font-weight:600;color:#0a84ff}
+.pmsvg{width:100%;max-width:460px;height:auto;display:block;overflow:visible;margin:0 auto}.pmsvg text{font-size:10px;fill:#6e6e73;font-weight:600;font-family:inherit}.pmsvg .pmx text{fill:#aeaeb2;font-weight:500}
+.pmn{display:flex;gap:10px;margin-top:10px}.pmn>div{flex:1;background:#f2f2f7;border-radius:12px;padding:9px 12px}.pmn span{display:block;font-size:12px;color:var(--mut);font-weight:600}.pmn b{font-size:19px;font-variant-numeric:tabular-nums}.pmn small{margin-left:6px;color:var(--mut);font-size:12px}
+.phrs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.phrs::-webkit-scrollbar{display:none}
+.phrs>div{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;border-radius:12px}.phrs>div.on{background:#0a84ff12;box-shadow:inset 0 0 0 1.5px #0a84ff55}
+.phrs span{font-size:12px;color:var(--mut);font-weight:600}.phrs i{width:10px;height:10px;border-radius:50%}.phrs b{font-size:15px;font-variant-numeric:tabular-nums}.phrs small{font-size:12px;color:var(--mut)}
+.pleg{margin:6px 0 0;font-size:12px;color:var(--mut)}.pleg b{color:var(--ink);font-weight:600}
+.p7r{display:grid;grid-template-columns:52px 1fr 34px auto;align-items:center;gap:10px;width:100%;border:0;border-top:.5px solid var(--line);background:none;font:inherit;color:inherit;padding:10px 2px;cursor:pointer;text-align:left;min-height:48px}
+.p7r:first-of-type{border-top:0}.p7r.on{background:#0a84ff0d;border-radius:10px}
+.p7d{font-weight:600;text-transform:capitalize;font-size:15px}.p7d small{margin-left:5px;color:var(--mut);font-weight:500}
+.p7b{height:6px;border-radius:3px;background:#7676801a;overflow:hidden}.p7b i{display:block;height:100%;border-radius:3px}
+.p7n{font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}.p7m{font-size:12px;color:var(--mut);white-space:nowrap;text-align:right;min-width:92px}
+.pfoot{color:var(--mut);font-size:12px;line-height:1.5;margin:12px 4px 0}
+.pst{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 10px}.pst h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.padd{min-height:36px;padding:0 14px;border-radius:99px;font-size:15px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pstats>div{background:var(--card);border-radius:16px;padding:12px}.pstats b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pstats span{font-size:12px;color:var(--mut);font-weight:600}
+.pcupo{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px;font-size:14px}.pcupo i{display:block;height:6px;background:#7676801a;border-radius:3px;margin-top:8px;overflow:hidden}.pcupo em{display:block;height:100%;background:#0a84ff;border-radius:3px}.pcupo.mal em{background:#ff453a}.pcupo small{display:block;color:#ff453a;margin-top:6px}
+.pcl{padding:4px 14px}.pcr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:.5px solid var(--line);background:none;font:inherit;color:inherit;padding:11px 0;text-align:left;cursor:pointer;min-height:60px}.pcl>.pcr:first-child{border-top:0}
+.pcr img,.pci{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:#e5f1ff}.pci{display:grid;place-items:center;font-weight:700;color:#0a84ff;font-size:15px}.psi svg{width:22px;height:22px;fill:none;stroke:#0a84ff;stroke-width:2}
+.pcr .md{flex:1;min-width:0}.pcr .md b{display:block;font-weight:600}.pcr .md small{display:block;color:var(--mut);font-size:13px;margin-top:1px}.pbajo{color:#ff3b30!important;font-weight:600}
+.prec{font-style:normal;font-size:11px;font-weight:700;color:#b25000;background:#ff9f0a26;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.pcv{text-align:right;flex:none}.pcv b{display:block;font-variant-numeric:tabular-nums}.pcv small{color:var(--mut);font-size:13px}
+.pmap{font-size:14px;font-weight:600;color:#0a84ff;text-decoration:none;padding:8px 4px}
+.pvac{text-align:center;padding:24px 20px}.pvac b{font-size:16px}.pvac p{color:var(--mut);font-size:14px;margin:6px 0 0;line-height:1.45}
+.prl{padding:4px 16px}.prl>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:11px 0;border-top:.5px solid var(--line)}.prl>div:first-child{border-top:0}.prl small{color:var(--mut);font-size:12px}
+.prules{padding:6px 16px}.prules>div{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:.5px solid var(--line)}.prules>div:first-child{border-top:0}.prules p{margin:0;font-size:15px;line-height:1.4}.pri2{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.pri2 svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pQ{margin-bottom:10px}
+.ptal{padding:4px 16px}.ptal>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:.5px solid var(--line)}.ptal>div:first-child{border-top:0}.ptal span b{display:block;font-weight:600}.ptal small{color:var(--mut);font-size:12px}.ptv{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pproh{display:flex;flex-wrap:wrap;gap:6px}.pproh span{font-size:13px;font-weight:500;background:#ff3b3012;color:#c4281c;border-radius:99px;padding:5px 10px}
+.plinks{display:flex;flex-direction:column;padding:4px 16px;margin-top:14px}.plinks a{color:#0a84ff;text-decoration:none;padding:12px 0;border-top:.5px solid var(--line);font-size:15px}.plinks a:first-child{border-top:0}.plinks a::after{content:" ↗";color:var(--mut)}
+.psloc{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#f2f2f7;border-radius:12px;padding:8px 8px 8px 12px}.psloc span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}.psloc button{border:0;background:#0a84ff;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer}
+.pcfv{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.pgrid .pcap>.pst:first-child{margin-top:14px}
+.pwide .pseg{display:none}
+@media (max-width:370px){.pkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.phM{gap:10px}.pgauge,.pgauge svg{width:112px}.p7m{display:none}.p7r{grid-template-columns:52px 1fr 34px}}
 </style>
 </head>
 <body>
@@ -613,6 +668,11 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
   <input id="qNotas" type="search" placeholder="Buscar en tus notas" aria-label="Buscar notas">
   <div class="notes" id="lNotas" style="margin-top:14px"></div>
   <div class="card s" style="margin-top:26px"><div class="ch"><h2>Añadir exámenes</h2></div><p class="small" style="margin:0 0 12px">Los de EVAGD y Campus ya llegan solos cada mañana. Si quieres, puedes añadir uno a mano o subir un calendario (.ics). Las entregas van a Tareas y los exámenes aquí, sin duplicar los que ya tienes ni borrar tus notas.</p><div class="acts" style="margin-top:0"><button type="button" id="bExam">Añadir examen</button><label class="pri" for="icsIn" style="display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;color:#fff;margin:0;cursor:pointer;font-weight:600">Importar calendario</label></div><input type="file" id="icsIn" accept=".ics,text/calendar" multiple hidden><div class="err" id="icsErr" style="color:var(--mut)"></div></div>
+</section>
+
+<section id="v-pesca" hidden>
+  <div class="hd"><div><div class="eyebrow">Pesca submarina</div><h1>Pesca</h1></div></div>
+  <div id="pz"></div>
 </section>
 
 <section id="v-agenda" hidden>
@@ -775,8 +835,8 @@ const tit=t=>{t=String(t||'').replace(/\s*\((cierra|abre)\)\s*$/i,'').replace(/\
   if(L.length>6&&U.length/L.length>.7){t=t.toLowerCase().replace(/^\s*\S/,c=>c.toUpperCase()).replace(/\b(ut|ra|ce|pdf|ict|prl|ip|mk|ii|iii|iv)\b/gi,m=>m.toUpperCase())}return t};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const ICON={horario:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
-const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['horario','Horario'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero']];
+const ICON={pesca:'M2 12c3-4.5 7-6.5 11-6.5 3.5 0 6 2.5 8 6.5-2 4-4.5 6.5-8 6.5-4 0-8-2-11-6.5zM2 12l-1.5-3.5M2 12l-1.5 3.5M16.5 10.5h.01',horario:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
+const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['horario','Horario'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero'],['pesca','Pesca']];
 $('nav').innerHTML=TABS.map(([k,l])=>`<a class="tab" href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
 
 // Listas genéricas
@@ -1024,13 +1084,13 @@ $('sBus').addEventListener('mousemove',e=>{const b=e.target.closest('[data-bi]')
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable);if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){if(document.querySelector('.lock:not([hidden])'))return;e.preventDefault();$('sBus').hidden?buscar():cerrarBus()}});
 
 // ---- Copia de seguridad ----
-function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom'),evalLoc:localStorage.getItem('centroEvalLoc')}};return JSON.stringify(x)}
+function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom'),evalLoc:localStorage.getItem('centroEvalLoc'),pesca:localStorage.getItem('centroPesca')}};return JSON.stringify(x)}
 async function guardarCopia(){const txt=copiaDatos(),nom='mi-centro-copia-'+hoy()+'.json',f=new File([txt],nom,{type:'application/json'});localStorage.setItem('ultCopia',hoy());
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Mi centro'});toast('Copia lista');pintarCopia();return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada');pintarCopia()}
 function restaurarCopia(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(x.app!=='mi-centro'||!x.datos)throw 0;const n=mezclar(x.datos)||0;
     if(x.datos.inv){for(const k of ['pos','gastos'])for(const m of x.datos.inv[k]||[])if(!(INV[k]||(INV[k]=[])).some(y=>y.id===m.id))INV[k].push(m);if(x.datos.inv.watch)for(const w of x.datos.inv.watch)if(!wList().some(y=>y.s===w.s))wList().push(w);if(x.datos.inv.paga&&!INV.paga)INV.paga=x.datos.inv.paga}
-    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);if(x.extra&&x.extra.evalLoc&&!localStorage.getItem('centroEvalLoc'))localStorage.setItem('centroEvalLoc',x.extra.evalLoc);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
+    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);if(x.extra&&x.extra.evalLoc&&!localStorage.getItem('centroEvalLoc'))localStorage.setItem('centroEvalLoc',x.extra.evalLoc);if(x.extra&&x.extra.pesca&&!localStorage.getItem('centroPesca'))localStorage.setItem('centroPesca',x.extra.pesca);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
 function pintarCopia(){if(!$('cpUlt'))return;const u=localStorage.getItem('ultCopia');$('cpUlt').textContent=u?`Última copia: ${fD(u)}${dias(u,hoy())>30?' · toca hacer otra':''}`:'Aún no has hecho ninguna copia.'}
 // ---- Atajos (Siri): ?tarea=…  ?gasto=5&cat=Comida  ?ir=dinero ----
 function atajos(){const q=new URLSearchParams(location.search);let hizo=false;
@@ -1135,7 +1195,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><img class="drwI" src="icono-180.png?v=2" alt="" width="30" height="30"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('horario','Horario',ICON.horario)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}
+   ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}${it('pesca','Pesca submarina',ICON.pesca)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
 function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':$('dGas')&&!$('dGas').hidden?'g':$('dCri')&&!$('dCri').hidden?'c':$('dPra')&&!$('dPra').hidden?'x':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
@@ -1170,7 +1230,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceState(null,'','#inversiones');h='inversiones';setTimeout(()=>vistaD('g'),0)}vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='horario'||vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos';if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(vista==='horario')pintarHorario();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='horario'||vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos'||vista==='pesca';if(vista==='pesca')try{pintarPesca()}catch(e){};if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(vista==='horario')pintarHorario();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();if(vista==='agenda')return $('calAdd').click();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -1834,6 +1894,159 @@ function pintarCM(){if(!$('cmB')||!INV||$('cMode').hidden)return;const wide=cmWi
    w={t:j.current.temperature_2m,c:j.current.weather_code,d:j.current.is_day,mx:j.daily.temperature_2m_max[0],mn:j.daily.temperature_2m_min[0],ts:Date.now()};localStorage.setItem('centroWx',JSON.stringify(w));pon(w)}catch(e){}};
  tiempo();setInterval(tiempo,30*60e3);
  const ent=setInterval(()=>{const lk=$('lock'),vi=$('v-inicio');if(!vi||(lk&&!lk.hidden))return;clearInterval(ent);if(vi.hidden)return;document.body.classList.add('entra');setTimeout(()=>document.body.classList.remove('entra'),1400)},120)}
+// ===================== PESCA SUBMARINA =====================
+const PZ=[['anaga','Anaga · Santa Cruz',28.50,-16.20],['candelaria','Candelaria · Güímar',28.35,-16.34],['medano','El Médano',28.03,-16.53],['galletas','Las Galletas',27.99,-16.66],['cristianos','Los Cristianos',28.03,-16.73],['gigantes','Los Gigantes',28.24,-16.86],['teno','Teno · Garachico',28.39,-16.82],['puerto','Puerto de la Cruz',28.43,-16.56]];
+// Tallas: la más exigente entre Decreto 155/1986 (Canarias) y RD 560/1995 y RD 1076/2015 (Estado)
+const PSP=[['Abade','Mycteroperca fusca',35],['Bocinegro / pargo','Pagrus pagrus',33],['Breca','Pagellus erythrinus',22],['Caballa','Scomber colias',20],['Cabrilla','Serranus cabrilla',19],['Cachucho','Dentex macrophtalmus',22],['Chicharro','Trachurus spp.',15],['Chopa','Spondyliosoma cantharus',19],['Lisa','Chelon / Mugil spp.',14],['Mero','Epinephelus marginatus',45],['Morena negra','Muraena augusti',56],['Murión','Gymnothorax unicolor',57],['Pulpo','Octopus vulgaris',0,'1 kg'],['Salema','Sarpa salpa',24],['Salmonete','Mullus surmuletus',15],['Sama','Dentex gibosus',35],['Sargo','Diplodus sargus',22],['Seifía','Diplodus vulgaris',22],['Serrano imperial','Serranus atricauda',20],['Vieja','Sparisoma cretense',22],['Medregal','Seriola spp.',null],['Pejeperro','Bodianus scrofa',null],['Burro','Parapristipoma octolineatum',null],['Otra','',null]];
+const PROH=['Langosta herreña','Langosta de antena','Corvina negra','Romero capitán','Pargo americano','Morena de pintitas','Murión atigrado','Tamboril espinoso','Brota de tierra','Caballito de mar','Anguila','Oreja de mar','Busios y toneles','Lapa majorera','Abanico','Ostrión','Cono'];
+let PES=(()=>{try{return JSON.parse(localStorage.getItem('centroPesca'))||{}}catch(e){return{}}})();PES.caps=PES.caps||[];PES.spots=PES.spots||[];PES.zona=PES.zona||'anaga';
+const pesGuarda=()=>{try{localStorage.setItem('centroPesca',JSON.stringify(PES))}catch(e){toast('No queda espacio en este aparato')}};
+const PDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open('centroPesca',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const pFotoPut=async(id,blob)=>{const db=await PDB();return new Promise(ok=>{const t=db.transaction('f','readwrite');t.objectStore('f').put({id,blob});t.oncomplete=ok})};
+const pFotoGet=async id=>{const db=await PDB();return new Promise(ok=>{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>ok(q.result&&q.result.blob);q.onerror=()=>ok(null)})};
+const pFotoDel=async id=>{const db=await PDB();db.transaction('f','readwrite').objectStore('f').delete(id)};
+const achica=f=>new Promise(ok=>{const im=new Image();im.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b),'image/jpeg',.82);URL.revokeObjectURL(im.src)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)});
+const pZona=()=>{const s=PES.spots.find(x=>'s:'+x.id===PES.zona&&x.lat);if(s)return['s:'+s.id,s.n,s.lat,s.lon];return PZ.find(z=>z[0]===PES.zona)||PZ[0]};
+let PMAR=null,PMARz='',PMARt=0;
+async function pCargar(forzar){const z=pZona();if(!forzar&&PMAR&&PMARz===z[0]&&Date.now()-PMARt<20*60e3)return PMAR;
+  const ck='centroPesMar:'+z[0];if(!PMAR||PMARz!==z[0]){try{const c=JSON.parse(localStorage.getItem(ck));if(c){PMAR=c;PMARz=z[0];PMARt=0}}catch(e){}}
+  try{const q=`latitude=${z[2]}&longitude=${z[3]}&timezone=Atlantic%2FCanary`;
+    const [m,w]=await Promise.all([fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,sea_surface_temperature,sea_level_height_msl&past_days=2&forecast_days=7`).then(r=>r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&past_days=2&forecast_days=7`).then(r=>r.json())]);
+    if(!m.hourly||!w.hourly)throw 0;PMAR={m:m.hourly,w:w.hourly,d:w.daily,ts:Date.now()};PMARz=z[0];PMARt=Date.now();try{localStorage.setItem(ck,JSON.stringify(PMAR))}catch(e){}}catch(e){}
+  return PMAR}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Nota del día de 0 a 100 (reglas fijas, no es una predicción)
+function pNota(h,per,w,g){if(h==null)return null;let s=100;s-=55*cl((h-.5)/1.2,0,1);s-=35*cl((w-12)/20,0,1);s-=10*cl(((g||w)-28)/20,0,1);if(h>.9&&per>11)s-=10;return Math.round(cl(s,0,100))}
+const pVer=n=>n==null?{c:'#8e8e93',t:'Sin datos',k:'gris'}:n>=70?{c:'#30b158',t:'Buen día para bajar',k:'v'}:n>=45?{c:'#ff9f0a',t:'Se puede, con cuidado',k:'a'}:{c:'#ff453a',t:'Mejor no salir',k:'r'};
+const DIRS=['N','NE','E','SE','S','SO','O','NO'],dirTxt=d=>d==null?'':DIRS[Math.round(((d%360)+360)%360/45)%8];
+const flecha=d=>`<svg class="pfl" viewBox="0 0 24 24" style="transform:rotate(${(d||0)+180}deg)" aria-hidden="true"><path d="M12 3l5 9h-3.5v9h-3v-9H7z"/></svg>`;
+function luna(t){const s=29.530588853,n=((t/864e5-(Date.UTC(2000,0,6,18,14)/864e5))%s+s)%s,ilu=Math.round((1-Math.cos(2*Math.PI*n/s))/2*100);
+  const f=n<1.85?'Luna nueva':n<5.54?'Creciente':n<9.23?'Cuarto creciente':n<12.92?'Gibosa creciente':n<16.61?'Luna llena':n<20.30?'Gibosa menguante':n<23.99?'Cuarto menguante':n<27.68?'Menguante':'Luna nueva';return{f,ilu,n}}
+const lunaSvg=n=>{const s=29.53,p=n/s,r=9,x=Math.cos(p*2*Math.PI)*r,izq=p>.5;return `<svg viewBox="0 0 24 24" class="plu" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d9dbe1"/><path d="M12 3a9 9 0 0 ${izq?0:1} 0 18a${Math.abs(x)} 9 0 0 ${(p<.25||(p>.5&&p<.75))?(izq?1:0):(izq?0:1)} 0-18z" fill="#fff6d6" stroke="#e8d9a8" stroke-width=".6"/></svg>`};
+function pIdx(t){const H=PMAR;if(!H)return -1;return H.m.time.indexOf(t)}
+function pHoraAct(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`}
+function pMareas(dia){const H=PMAR;if(!H)return[];const T=H.m.time,L=H.m.sea_level_height_msl,out=[];for(let i=1;i<T.length-1;i++){if(L[i]==null||L[i-1]==null||L[i+1]==null)continue;if(!T[i].startsWith(dia)&&!(dia==='*'))continue;
+  if(L[i]>L[i-1]&&L[i]>=L[i+1])out.push({t:T[i],h:L[i],p:1});else if(L[i]<L[i-1]&&L[i]<=L[i+1])out.push({t:T[i],h:L[i],p:0})}return out}
+function pDia(dia){const H=PMAR,T=H.m.time,ix=T.map((t,i)=>t.startsWith(dia)?i:-1).filter(i=>i>=0);const sr=(H.d.sunrise[H.d.time.indexOf(dia)]||'').slice(11,16),ss=(H.d.sunset[H.d.time.indexOf(dia)]||'').slice(11,16);
+  const luz=ix.filter(i=>{const h=T[i].slice(11,16);return(!sr||h>=sr.slice(0,2)+':00')&&(!ss||h<=ss)});const W=i=>{const j=H.w.time.indexOf(T[i]);return j<0?{w:null,g:null,d:null}:{w:H.w.wind_speed_10m[j],g:H.w.wind_gusts_10m[j],d:H.w.wind_direction_10m[j]}};
+  const hs=luz.map(i=>({i,t:T[i],h:H.m.wave_height[i],per:H.m.wave_period[i],...W(i)})).map(o=>({...o,n:pNota(o.h,o.per,o.w,o.g)}));
+  const best=hs.filter(o=>o.n!=null).sort((a,b)=>b.n-a.n)[0];const ns=hs.map(o=>o.n).filter(n=>n!=null);
+  return{hs,best,nota:ns.length?Math.round(ns.slice().sort((a,b)=>b-a).slice(0,Math.max(1,Math.ceil(ns.length/3))).reduce((a,b)=>a+b,0)/Math.max(1,Math.ceil(ns.length/3))):null,sr,ss,hmax:Math.max(...hs.map(o=>o.h||0)),wmax:Math.max(...hs.map(o=>o.w||0))}}
+// Visibilidad: estimación por el mar de los dos días anteriores (mar de fondo remueve el fondo)
+function pVis(){const H=PMAR,i=pIdx(pHoraAct());if(!H||i<0)return null;const prev=H.m.wave_height.slice(Math.max(0,i-48),i+1).filter(v=>v!=null);if(!prev.length)return null;const mx=Math.max(...prev),avg=prev.reduce((a,b)=>a+b,0)/prev.length;
+  return avg<.7&&mx<1.1?{t:'Buena',c:'#30b158'}:avg<1.2&&mx<1.8?{t:'Regular',c:'#ff9f0a'}:{t:'Mala',c:'#ff453a'}}
+function pMareaSvg(dia){const H=PMAR;const T=H.m.time,L=H.m.sea_level_height_msl;const ix=T.map((t,i)=>t.startsWith(dia)?i:-1).filter(i=>i>=0&&L[i]!=null);if(ix.length<6)return'';
+  const vs=ix.map(i=>L[i]),mn=Math.min(...vs),mx=Math.max(...vs),W=320,Hh=96,X=k=>k/(ix.length-1)*W,Y=v=>Hh-8-(v-mn)/((mx-mn)||1)*(Hh-26);
+  const pts=vs.map((v,k)=>[X(k),Y(v)]);let d=`M${pts[0][0]},${pts[0][1]}`;for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  const now=new Date(),fr=(now.getHours()+now.getMinutes()/60)/23,nx=cl(fr,0,1)*W;let ny=Hh/2;{const k=Math.min(pts.length-2,Math.floor(fr*(pts.length-1))),t=fr*(pts.length-1)-k;ny=pts[k][1]+(pts[k+1][1]-pts[k][1])*t}
+  const ex=pMareas(dia).map(e=>{const k=ix.indexOf(T.indexOf(e.t));if(k<0)return'';const x=X(k),y=Y(e.h);return `<g><circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#0a84ff" stroke-width="2"/><text x="${cl(x,16,W-16)}" y="${e.p?y-8:y+16}" text-anchor="middle">${e.t.slice(11,16)}</text></g>`}).join('');
+  const hoyD=dia===hoy();return `<svg class="pmsvg" viewBox="-4 0 ${W+8} ${Hh+14}" role="img" aria-label="Marea de hoy"><defs><linearGradient id="pmg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity=".28"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0"/></linearGradient></defs>
+  <path d="${d} L${W},${Hh+6} L0,${Hh+6}z" fill="url(#pmg)"/><path d="${d}" fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round"/>${ex}
+  ${hoyD?`<line x1="${nx}" x2="${nx}" y1="4" y2="${Hh+6}" stroke="#1c1c1e" stroke-opacity=".25" stroke-dasharray="3 3"/><circle cx="${nx}" cy="${ny}" r="5" fill="#0a84ff" stroke="#fff" stroke-width="2.5"/>`:''}
+  <g class="pmx"><text x="0" y="${Hh+13}">0 h</text><text x="${W}" y="${Hh+13}" text-anchor="end">24 h</text></g></svg>`}
+let pTab='hoy',pDiaSel=null;
+const pF=(v,d=1)=>v==null||!isFinite(v)?'—':v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
+function pintarPesca(){const el=$('pz');if(!el)return;const z=pZona();
+  const zonas=[...PZ.map(x=>[x[0],x[1]]),...PES.spots.filter(s=>s.lat).map(s=>['s:'+s.id,s.n])];
+  let h=`<div class="phd"><button type="button" class="pzb" id="pZb" aria-haspopup="listbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc(z[1])}</span><svg class="pzc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <select id="pZs" aria-label="Zona">${zonas.map(x=>`<option value="${esc(x[0])}" ${x[0]===z[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div>
+  <div class="seg pseg" role="group" aria-label="Apartado">${[['hoy','Mar'],['cap','Capturas'],['spot','Spots'],['ley','Normas']].map(t=>`<button type="button" data-pt="${t[0]}" aria-pressed="${pTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const wide=matchMedia('(min-width:1100px)').matches;
+  const mar=pHtmlMar(),cap=pHtmlCap(),spot=pHtmlSpots(),ley=pHtmlLey();
+  if(wide)h+=`<div class="pgrid"><div>${mar}</div><div>${cap}${spot}${ley}</div></div>`;else h+=({hoy:mar,cap,spot,ley})[pTab];
+  el.innerHTML=h;el.classList.toggle('pwide',wide);
+  if(!PMAR||PMARz!==z[0]||Date.now()-PMARt>20*60e3)pCargar().then(()=>{if(vista==='pesca'&&(pTab==='hoy'||wide))pintarPesca()})}
+function pHtmlMar(){if(!PMAR)return `<div class="card pload"><div class="pspin"></div>Mirando el mar…</div>`;
+  const H=PMAR,i=pIdx(pHoraAct()),dia=pDiaSel||hoy(),D0=pDia(dia),esHoy=dia===hoy();if(i<0)return `<div class="card pload">No hay datos ahora. Prueba en un rato.</div>`;
+  const j=H.w.time.indexOf(H.m.time[i]),o=esHoy?{h:H.m.wave_height[i],per:H.m.wave_period[i],dir:H.m.wave_direction[i],sw:H.m.swell_wave_height[i],swp:H.m.swell_wave_period[i],t:H.m.sea_surface_temperature[i],w:H.w.wind_speed_10m[j],g:H.w.wind_gusts_10m[j],wd:H.w.wind_direction_10m[j]}:(()=>{const b=D0.best||D0.hs[0]||{};const k=b.i;return{h:H.m.wave_height[k],per:H.m.wave_period[k],dir:H.m.wave_direction[k],sw:H.m.swell_wave_height[k],swp:H.m.swell_wave_period[k],t:H.m.sea_surface_temperature[k],w:b.w,g:b.g,wd:b.d}})();
+  const nota=esHoy?pNota(o.h,o.per,o.w,o.g):D0.nota,v=pVer(nota),vis=pVis(),lu=luna(esHoy?Date.now():new Date(dia+'T12:00').getTime());
+  const mar=pMareas(dia),prox=esHoy?pMareas('*').filter(e=>e.t>pHoraAct()).slice(0,2):mar.slice(0,2),Lnow=H.m.sea_level_height_msl[i],Lnext=H.m.sea_level_height_msl[i+1],sube=Lnext>Lnow;
+  const dias=H.d.time.filter(d=>d>=hoy()).slice(0,7);
+  const ahora=new Date(),hm=`${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}`,deDia=D0.sr&&D0.ss&&hm>=D0.sr&&hm<=D0.ss;
+  return `<div class="card phero" style="--pc:${v.c}">
+    <div class="phT"><span class="tag">${esHoy?'Ahora':esc(new Date(dia+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}))} · ${esc(pZona()[1])}</span>${esHoy&&!deDia?'<span class="pnoche">De noche no se puede pescar</span>':''}</div>
+    <div class="phM"><div class="pgauge"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 64a50 50 0 01100 0" class="pgb"/><path d="M10 64a50 50 0 01100 0" class="pgf" stroke-dasharray="${((nota||0)/100*157).toFixed(1)} 157"/></svg><b>${nota==null?'—':nota}</b><small>de 100</small></div>
+    <div class="phV"><b>${v.t}</b><span>${D0.best&&D0.best.n!=null?`Mejor rato: <strong>${D0.best.t.slice(11,16)} h</strong>`:''}${D0.sr?` · Horario legal ${D0.sr}–${D0.ss}`:''}</span></div></div>
+    <div class="pkpi">
+      <div><span>Olas</span><b>${pF(o.h)} m</b><small>${flecha(o.dir)}${dirTxt(o.dir)} · ${pF(o.per,0)} s</small></div>
+      <div><span>Viento</span><b>${pF(o.w,0)} km/h</b><small>${flecha(o.wd)}${dirTxt(o.wd)} · ráf. ${pF(o.g,0)}</small></div>
+      <div><span>Agua</span><b>${pF(o.t)}°</b><small>en superficie</small></div>
+      <div><span>Mar de fondo</span><b>${pF(o.sw)} m</b><small>${pF(o.swp,0)} s</small></div>
+      <div><span>Visibilidad</span><b style="color:${vis?vis.c:'inherit'}">${vis?vis.t:'—'}</b><small>estimada</small></div>
+      <div><span>Luna</span><b class="plb">${lunaSvg(lu.n)}${lu.ilu} %</b><small>${lu.f}</small></div>
+    </div></div>
+  <div class="card pmar"><div class="ch"><h2>Marea</h2>${esHoy?`<span class="pms">${sube?'↑ Subiendo':'↓ Bajando'}</span>`:''}</div>${pMareaSvg(dia)}
+    <div class="pmn">${(prox.length?prox:mar).map(e=>`<div><span>${e.p?'Pleamar':'Bajamar'}</span><b>${e.t.slice(11,16)}</b>${e.t.slice(0,10)!==hoy()&&esHoy?'<small>mañana</small>':''}</div>`).join('')}</div></div>
+  <div class="card phr"><div class="ch"><h2>Hora a hora</h2><span class="tag">con luz</span></div><div class="phrs">${D0.hs.map(x=>{const vv=pVer(x.n);return `<div class="${D0.best&&x.t===D0.best.t?'on':''}"><span>${x.t.slice(11,13)}</span><i style="background:${vv.c}"></i><b>${pF(x.h)}</b><small>${pF(x.w,0)}</small></div>`}).join('')}</div><p class="pleg"><b>olas m</b> · viento km/h</p></div>
+  <div class="card p7"><div class="ch"><h2>Próximos días</h2></div>${dias.map(d=>{const q=pDia(d),vv=pVer(q.nota),dt=new Date(d+'T12:00');return `<button type="button" class="p7r ${d===dia?'on':''}" data-pd="${d}"><span class="p7d">${d===hoy()?'Hoy':esc(dt.toLocaleDateString('es-ES',{weekday:'short'}).replace('.',''))}<small>${dt.getDate()}</small></span><span class="p7b"><i style="width:${q.nota||4}%;background:${vv.c}"></i></span><span class="p7n" style="color:${vv.c}">${q.nota??'—'}</span><span class="p7m">${pF(q.hmax)} m · ${pF(q.wmax,0)} km/h</span></button>`}).join('')}</div>
+  <p class="pfoot">Datos de Open-Meteo (modelos ECMWF, Météo-France y otros). La marea y la visibilidad son aproximadas. La nota la calculo yo con las olas y el viento: es una ayuda, no una garantía. Mira siempre el mar antes de entrar y no bajes solo.</p>`}
+function pHtmlCap(){const C=PES.caps.slice().sort((a,b)=>(b.f+(b.h||'')).localeCompare(a.f+(a.h||'')));const mes=hoy().slice(0,7),cm=C.filter(c=>c.f.startsWith(mes)),kg=cm.reduce((a,c)=>a+(+c.kg||0),0);
+  const rec={},nE={};for(const c of C)nE[c.e]=(nE[c.e]||0)+1;for(const c of C){const sp0=PSP.find(s=>s[0]===c.e);if(!c.kg||(sp0&&sp0[2]&&c.cm&&+c.cm<sp0[2]))continue;if(!rec[c.e]||c.kg>rec[c.e].kg)rec[c.e]=c}const R=Object.values(rec).sort((a,b)=>b.kg-a.kg);
+  const kgHoy=C.filter(c=>c.f===hoy()).reduce((a,c)=>a+(+c.kg||0),0);
+  return `<div class="pcap"><div class="ch pst"><h2>Mis capturas</h2><button type="button" class="pri padd" data-pcap="">+ Apuntar</button></div>
+  <div class="pstats"><div><b>${C.length}</b><span>capturas</span></div><div><b>${pF(kg,1)} kg</b><span>este mes</span></div><div><b>${R[0]?pF(R[0].kg,1)+' kg':'—'}</b><span>${R[0]?esc(R[0].e):'récord'}</span></div></div>
+  ${kgHoy?`<div class="pcupo ${kgHoy>5?'mal':''}"><span>Hoy llevas <b>${pF(kgHoy,1)} kg</b> de 5 kg</span><i><em style="width:${Math.min(100,kgHoy/5*100)}%"></em></i>${kgHoy>5?'<small>Te pasas del cupo: solo vale si es una sola pieza.</small>':''}</div>`:''}
+  ${C.length?`<div class="card pcl">${C.slice(0,pMasCap?999:8).map(c=>{const sp=PSP.find(s=>s[0]===c.e),bajo=sp&&sp[2]&&c.cm&&+c.cm<sp[2];return `<button type="button" class="pcr" data-pcap="${esc(c.id)}">${c.foto?`<img data-pfoto="${esc(c.id)}" alt="">`:`<span class="pci">${esc((c.e||'?').slice(0,2))}</span>`}<span class="md"><b>${esc(c.e)}${rec[c.e]===c&&nE[c.e]>1?' <em class="prec">Récord</em>':''}</b><small>${esc([fD(c.f),c.sp,c.m?c.m+' m':''].filter(Boolean).join(' · '))}</small>${bajo?'<small class="pbajo">Por debajo de la talla mínima</small>':''}</span><span class="pcv">${c.kg?`<b>${pF(+c.kg,2)} kg</b>`:''}${c.cm?`<small>${pF(+c.cm,0)} cm</small>`:''}</span></button>`}).join('')}${C.length>8&&!pMasCap?`<button type="button" class="nMas" data-pmas>Ver las ${C.length} capturas</button>`:''}</div>`
+    :`<div class="card pvac"><b>Tu diario está vacío</b><p>Apunta cada pieza: especie, peso, talla, sitio y profundidad. Te avisaré si no llega a la talla mínima y llevaré tus récords.</p></div>`}
+  ${R.length>1?`<div class="ch pst"><h2>Récords</h2></div><div class="card prl">${R.slice(0,6).map(c=>`<div><span>${esc(c.e)}</span><b>${pF(+c.kg,2)} kg</b><small>${esc(fD(c.f))}</small></div>`).join('')}</div>`:''}</div>`}
+let pMasCap=0;
+function pHtmlSpots(){const S=PES.spots;return `<div class="pspots"><div class="ch pst"><h2>Mis spots</h2><button type="button" class="pri padd" data-pspot="">+ Añadir</button></div>
+  ${S.length?`<div class="card pcl">${S.map(s=>{const n=PES.caps.filter(c=>c.sp===s.n).length;return `<button type="button" class="pcr" data-pspot="${esc(s.id)}"><span class="pci psi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="md"><b>${esc(s.n)}</b><small>${esc([s.m?s.m+' m':'',s.fondo,n?n+(n===1?' captura':' capturas'):''].filter(Boolean).join(' · '))}</small></span>${s.lat?`<a class="pmap" href="https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${encodeURIComponent(s.n)}" target="_blank" rel="noopener" data-nopc>Mapa</a>`:''}</button>`}).join('')}</div>`
+  :`<div class="card pvac"><b>Guarda tus sitios</b><p>Se quedan solo en este aparato, no se suben a ningún sitio. Si estás en el sitio, pulsa "Usar mi ubicación" y luego podrás ver el mar justo ahí.</p></div>`}</div>`}
+let pQ='';
+function pHtmlLey(){const L=PSP.filter(s=>s[2]!==null||s[3]).filter(s=>!pQ||BN(s[0]+' '+s[1]).includes(BN(pQ)));
+  return `<div class="pley"><div class="ch pst"><h2>Normas en Canarias</h2></div>
+  <div class="card prules">
+    <div><span class="pri2" style="background:#0a84ff"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10h4M8 14h8"/></svg></span><p><b>Licencia de 2.ª clase</b> para pesca submarina, con certificado médico. Dura 3 años.</p></div>
+    <div><span class="pri2" style="background:#5e5ce6"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6a3 3 0 006 0zM18 8l-3 6a3 3 0 006 0z"/></svg></span><p><b>Cupo: 5 kg por persona y día.</b> Puede pasarse si es una sola pieza. No se puede vender lo que pescas.</p></div>
+    <div><span class="pri2" style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></span><p><b>Solo de día</b>, desde que sale el sol hasta que se pone. Siempre a pulmón, sin botella.</p></div>
+    <div><span class="pri2" style="background:#ff6b00"><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 015 5c0 4-5 8-5 8s-5-4-5-8a5 5 0 015-5zM12 16v5"/></svg></span><p><b>Boya roja o naranja</b> obligatoria. El fusil, descargado fuera del agua.</p></div>
+    <div><span class="pri2" style="background:#30b158"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg></span><p><b>A más de 150 m</b> de playas, bañistas y pescadores. Nunca en puertos ni en granjas marinas.</p></div>
+    <div><span class="pri2" style="background:#ff3b30"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8"/></svg></span><p>Prohibido el fusil de gas o eléctrico y usar <b>linternas</b> para atraer peces.</p></div>
+  </div>
+  <div class="ch pst"><h2>Tallas mínimas</h2></div><input type="search" id="pQ" placeholder="Buscar especie" value="${esc(pQ)}" aria-label="Buscar especie">
+  <div class="card ptal">${L.map(s=>`<div><span><b>${esc(s[0])}</b><small><i>${esc(s[1])}</i></small></span><b class="ptv">${s[3]||s[2]+' cm'}</b></div>`).join('')||'<p class="small">No la encuentro.</p>'}</div>
+  <p class="pfoot">Pongo la talla más exigente entre la norma de Canarias (Decreto 155/1986) y la del Estado (RD 560/1995 y RD 1076/2015). Se mide de la punta del morro al final de la cola.</p>
+  <div class="ch pst"><h2>Prohibido coger</h2></div><div class="card pproh">${PROH.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  <div class="card plinks"><a href="https://www.gobiernodecanarias.org/pesca/temas/tallas_minimas/normativa_autonomica.html" target="_blank" rel="noopener">Tallas mínimas (Gobierno de Canarias)</a><a href="https://www.gobiernodecanarias.org/pesca/temas/especies_captura_prohibida/moluscos_crust_pesces.html" target="_blank" rel="noopener">Especies prohibidas (Gobierno de Canarias)</a><a href="https://www.gobiernodecanarias.org/pesca/temas/pesca_recreativa/licencias.html" target="_blank" rel="noopener">Licencias de pesca recreativa</a><a href="https://pescarecreativatenerife.com/es/normative" target="_blank" rel="noopener">Zonas permitidas en Tenerife</a></div>
+  <p class="pfoot">Resumen del Decreto 182/2004 (Reglamento de la Ley de Pesca de Canarias), artículos 29 a 41. Las zonas donde se puede pescar en Tenerife las marca la Orden de 29 de octubre de 2007; mira el mapa oficial antes de ir a un sitio nuevo.</p></div>`}
+function pFormCap(id){const c=id?PES.caps.find(x=>x.id===id):null,o=c||{f:hoy(),h:new Date().toTimeString().slice(0,5),sp:PES.spots[0]?PES.spots[0].n:''};
+  custom(c?'Captura':'Apuntar captura',`<label for="pcE">Especie</label><select id="pcE">${PSP.map(s=>`<option ${o.e===s[0]?'selected':''}>${esc(s[0])}</option>`).join('')}</select>
+  <div class="row2"><div><label for="pcK">Peso (kg)</label><input id="pcK" inputmode="decimal" placeholder="1,2" value="${o.kg?String(o.kg).replace('.',','):''}"></div><div><label for="pcC">Talla (cm)</label><input id="pcC" inputmode="decimal" placeholder="35" value="${o.cm||''}"></div></div>
+  <p class="small" id="pcAv" style="margin:6px 0 0"></p>
+  <div class="row2"><div><label for="pcF">Día</label><input id="pcF" type="date" value="${o.f}"></div><div><label for="pcH">Hora</label><input id="pcH" type="time" value="${o.h||''}"></div></div>
+  <div class="row2"><div><label for="pcS">Sitio</label><input id="pcS" list="pcSL" value="${esc(o.sp||'')}" placeholder="Ej. La Caleta"><datalist id="pcSL">${PES.spots.map(s=>`<option value="${esc(s.n)}">`).join('')}</datalist></div><div><label for="pcM">Profundidad (m)</label><input id="pcM" inputmode="decimal" value="${o.m||''}" placeholder="8"></div></div>
+  <label for="pcFo">Foto</label><input id="pcFo" type="file" accept="image/*"><div id="pcFv"></div>
+  <label for="pcN">Notas</label><textarea id="pcN" rows="2" placeholder="Agua, cebo, cómo salió…">${esc(o.n||'')}</textarea>`,async()=>{
+    const kg=num($('pcK').value),cm=num($('pcC').value),f=$('pcFo').files[0];const n={id:c?c.id:uid(),e:$('pcE').value,kg:isFinite(kg)?kg:null,cm:isFinite(cm)?cm:null,f:$('pcF').value||hoy(),h:$('pcH').value,sp:$('pcS').value.trim(),m:$('pcM').value.trim(),n:$('pcN').value.trim(),foto:c?c.foto:0};
+    if(f){try{await pFotoPut(n.id,await achica(f));n.foto=1}catch(e){}}
+    if(c)Object.assign(c,n);else PES.caps.push(n);pesGuarda();$('sForm').classList.remove('on');pTab='cap';pintarPesca();toast('Captura guardada')});
+  const av=()=>{const sp=PSP.find(s=>s[0]===$('pcE').value),cm=num($('pcC').value),kg=num($('pcK').value),el=$('pcAv');if(!sp){el.textContent='';return}
+    if(sp[0]==='Pulpo'){el.innerHTML=isFinite(kg)&&kg<1?'<b style="color:#ff3b30">El pulpo tiene que pesar al menos 1 kg. Devuélvelo.</b>':'El pulpo: mínimo 1 kg.';return}
+    if(!sp[2]){el.textContent='';return}el.innerHTML=isFinite(cm)?(cm<sp[2]?`<b style="color:#ff3b30">No llega a la talla mínima (${sp[2]} cm). Devuélvelo al agua.</b>`:`<span style="color:#248a3d">Llega a la talla mínima (${sp[2]} cm).</span>`):`Talla mínima: ${sp[2]} cm.`};
+  ['pcE','pcC','pcK'].forEach(k=>$(k).addEventListener('input',av));av();
+  if(c){$('fDel').hidden=false;$('fDel').onclick=()=>{PES.caps=PES.caps.filter(x=>x!==c);if(c.foto)pFotoDel(c.id);pesGuarda();$('sForm').classList.remove('on');pintarPesca();toast('Captura borrada')}}
+  if(c&&c.foto)pFotoGet(c.id).then(b=>{if(b)$('pcFv').innerHTML=`<img class="pcfv" src="${URL.createObjectURL(b)}" alt="">`})}
+function pFormSpot(id){const s=id?PES.spots.find(x=>x.id===id):null,o=s||{};
+  custom(s?'Spot':'Nuevo spot',`<label for="psN">Nombre</label><input id="psN" value="${esc(o.n||'')}" placeholder="Ej. Bajón de la punta">
+  <div class="row2"><div><label for="psM">Profundidad (m)</label><input id="psM" inputmode="decimal" value="${o.m||''}"></div><div><label for="psF">Fondo</label><select id="psF">${['','Roca','Arena','Veril','Bajón','Cueva','Pared'].map(x=>`<option ${o.fondo===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label>Ubicación</label><div class="psloc"><span id="psL">${o.lat?`${(+o.lat).toFixed(5)}, ${(+o.lon).toFixed(5)}`:'Sin ubicación'}</span><button type="button" id="psG">Usar mi ubicación</button></div>
+  <label for="psNo">Notas</label><textarea id="psNo" rows="3" placeholder="Cómo se entra, qué hay, con qué mar va bien…">${esc(o.no||'')}</textarea>`,()=>{
+    const n=$('psN').value.trim();if(!n){$('fErr').textContent='Ponle un nombre';return}const v={id:s?s.id:uid(),n,m:$('psM').value.trim(),fondo:$('psF').value,no:$('psNo').value.trim(),lat:$('psL').dataset.lat||o.lat||null,lon:$('psL').dataset.lon||o.lon||null};
+    if(s)Object.assign(s,v);else PES.spots.push(v);pesGuarda();$('sForm').classList.remove('on');pTab='spot';pintarPesca();toast('Spot guardado')});
+  $('psG').onclick=()=>{if(!navigator.geolocation){toast('Este aparato no da la ubicación');return}$('psL').textContent='Buscando…';navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);$('psL').dataset.lat=la;$('psL').dataset.lon=lo;$('psL').textContent=`${la}, ${lo}`},()=>{$('psL').textContent='No he podido. Mira los permisos de ubicación.'},{enableHighAccuracy:true,timeout:15000})};
+  if(s){$('fDel').hidden=false;$('fDel').onclick=()=>{PES.spots=PES.spots.filter(x=>x!==s);if(PES.zona==='s:'+s.id)PES.zona='anaga';pesGuarda();$('sForm').classList.remove('on');pintarPesca();toast('Spot borrado')}}}
+$('pz').addEventListener('click',e=>{if(e.target.closest('[data-nopc]'))return;const t=e.target.closest('[data-pt]');if(t){pTab=t.dataset.pt;pintarPesca();return}
+  const d=e.target.closest('[data-pd]');if(d){pDiaSel=d.dataset.pd===hoy()?null:d.dataset.pd;pintarPesca();if(!matchMedia('(min-width:1100px)').matches)scrollTo({top:$('v-pesca').offsetTop,behavior:'smooth'});return}
+  const c=e.target.closest('[data-pcap]');if(c){pFormCap(c.dataset.pcap);return}const s=e.target.closest('[data-pspot]');if(s){pFormSpot(s.dataset.pspot);return}
+  if(e.target.closest('[data-pmas]')){pMasCap=1;pintarPesca();return}if(e.target.closest('#pZb')){const sel=$('pZs');sel.showPicker?sel.showPicker():sel.focus();return}});
+$('pz').addEventListener('change',e=>{if(e.target.id==='pZs'){PES.zona=e.target.value;pDiaSel=null;pesGuarda();PMAR=null;pintarPesca()}});
+$('pz').addEventListener('input',e=>{if(e.target.id==='pQ'){pQ=e.target.value;const p=e.target.selectionStart;pintarPesca();const q=$('pQ');q.focus();q.setSelectionRange(p,p)}});
+new MutationObserver(()=>{document.querySelectorAll('#pz img[data-pfoto]:not([src])').forEach(im=>pFotoGet(im.dataset.pfoto).then(b=>{if(b)im.src=URL.createObjectURL(b)}))}).observe($('pz'),{childList:true,subtree:true});
+addEventListener('resize',(()=>{let w=matchMedia('(min-width:1100px)').matches;return()=>{const n=matchMedia('(min-width:1100px)').matches;if(n!==w){w=n;if(vista==='pesca')pintarPesca()}}})());
+if(typeof vista!=='undefined'&&vista==='pesca')pintarPesca();
+
 function cmCargarSel(){velas(cmSel).then(cmPaint)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cMode')&&!$('cMode').hidden&&!$('sForm').classList.contains('on'))cerrarCM()});
 {let sx=null,sy=0,st=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(t.clientX<28&&(document.querySelector('.sheet.on')||($('cMode')&&!$('cMode').hidden)))?t.clientX:null;sy=t.clientY;st=Date.now()},{passive:true});
@@ -1979,7 +2192,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20l';
+const VER='2026-12-20m';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
