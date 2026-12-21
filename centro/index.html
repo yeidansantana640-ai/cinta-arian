@@ -2079,7 +2079,7 @@ const KB=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=St
 const kDer=async(pw,salt,iter)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 let KEY=null,KIT=null,kSalt=null,kIter=310000,kT=0,kQ='',kFallos=0,kEspera=0;
 const kCaja=()=>{try{return JSON.parse(localStorage.getItem('centroCaja')||'null')}catch(e){return null}};
-async function kGuardar(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(KIT)));localStorage.setItem('centroCaja',JSON.stringify({v:1,s:KB(kSalt),i:kIter,iv:KB(iv),c:KB(ct)}))}
+async function kGuardar(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(KIT)));localStorage.setItem('centroCaja',JSON.stringify({v:1,s:KB(kSalt),i:kIter,iv:KB(iv),c:KB(ct),t:Date.now()}));try{sySoon()}catch(e){}}
 function kBloquear(){KEY=null;KIT=null;clearTimeout(kT);if(vista==='claves')pintarCaja()}
 const kActivo=()=>{clearTimeout(kT);kT=setTimeout(()=>{kBloquear();toast('Caja fuerte cerrada')},3*60e3)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&KEY)kBloquear()});
@@ -2249,9 +2249,9 @@ async function syKey(salt){if(syKeys[salt])return syKeys[salt];const pin=localSt
 async function syCifrar(obj,salt){const k=await syKey(salt),iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))));return{v:2,it:200000,salt,iv:u8b64(iv),ct:u8b64(ct)}}
 async function syDescifrar(j){const k=await syKey(j.salt);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
-function syPaquete(){let an={};try{an=JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){}return{...D,inv:INV,pc:PC,del:DELs(),asigNom:an,asigNomU:+localStorage.getItem('asigNomU')||0,t:Date.now()}}
-function syFirma(o){if(!o)return'';const i=o.inv?{...o.inv,live:0,repaso:0,vwce:o.inv.vwce?{...o.inv.vwce,precios:0}:0}:0;return JSON.stringify([o.tareas,o.notas,o.agenda,o.estudios,i,o.del,o.asigNom,o.pc])}
-function syMezclar(R){merging=true;try{const del=DELs();for(const k in R.del||{})if(!(del[k]>=R.del[k]))del[k]=R.del[k];
+function syPaquete(){let an={};try{an=JSON.parse(localStorage.getItem('asigNom')||'{}')}catch(e){}return{...D,inv:INV,pc:PC,del:DELs(),asigNom:an,asigNomU:+localStorage.getItem('asigNomU')||0,caja:(()=>{try{return JSON.parse(localStorage.getItem('centroCaja')||'null')}catch(e){return null}})(),t:Date.now()}}
+function syFirma(o){if(!o)return'';const i=o.inv?{...o.inv,live:0,repaso:0,vwce:o.inv.vwce?{...o.inv.vwce,precios:0}:0}:0;return JSON.stringify([o.tareas,o.notas,o.agenda,o.estudios,i,o.del,o.asigNom,o.pc,o.caja?o.caja.t||1:0])}
+function syMezclar(R){merging=true;try{if(R.caja&&R.caja.c){let L=null;try{L=JSON.parse(localStorage.getItem('centroCaja')||'null')}catch(e){}if(!L||(R.caja.t||0)>(L.t||0)){localStorage.setItem('centroCaja',JSON.stringify(R.caja));try{if(KEY)kBloquear();else if(vista==='claves')pintarCaja()}catch(e){}}}const del=DELs();for(const k in R.del||{})if(!(del[k]>=R.del[k]))del[k]=R.del[k];
   const muerto=x=>x&&del[x.id]&&del[x.id]>(x.u||0);
   const une=(loc,rem)=>{const out=(loc||[]).slice(),ix=new Map(out.map((x,i)=>[x&&x.id,i]));for(const r of rem||[]){if(!r||!r.id)continue;const i=ix.get(r.id);if(i==null){ix.set(r.id,out.length);out.push(r)}else if((r.u||0)>(out[i].u||0))out[i]=r}return out.filter(x=>!muerto(x))};
   for(const k in D)if(Array.isArray(R[k])||1)D[k]=une(D[k],R[k]);
@@ -2292,7 +2292,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-21b';
+const VER='2026-12-21c';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
