@@ -638,6 +638,27 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 .pgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.pgrid .pcap>.pst:first-child{margin-top:14px}
 .pwide .pseg{display:none}
 @media (max-width:370px){.pkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.phM{gap:10px}.pgauge,.pgauge svg{width:112px}.p7m{display:none}.p7r{grid-template-columns:52px 1fr 34px}}
+.kLock{text-align:center;padding:30px 22px 24px;max-width:440px;margin:10px auto 0}
+.kIco{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:linear-gradient(180deg,#3d9bff,#0a63e0);display:grid;place-items:center;box-shadow:0 8px 20px -8px #0a84ff99}
+.kIco svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kLock h2{margin:0;font-size:22px}.kLock p{color:var(--mut);font-size:15px;line-height:1.45;margin:6px 0 18px}
+.kLock form{display:flex;flex-direction:column;gap:10px;text-align:left}.kLock input[type=password]{font-size:17px;text-align:center;letter-spacing:.02em}
+.kChk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);line-height:1.4;margin:4px 0 0}.kChk input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#0a84ff}
+.kBtn{min-height:48px;border-radius:14px;font-size:17px;margin-top:4px}
+.kPie{text-align:center;color:var(--mut);font-size:13px;margin:16px 0 0}
+.kLnk{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:#0a84ff;font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:8px 2px;min-height:36px}.kLnk svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kBar{display:flex;gap:10px;align-items:center}.kBar input{flex:1;margin:0}.kAdd{flex:none;min-height:40px;padding:0 16px;border-radius:99px;font-size:15px}
+.kSalud{display:flex;gap:12px;align-items:center;padding:14px 16px}.kSi{width:30px;height:30px;border-radius:50%;background:#ff9f0a;color:#fff;font-weight:800;display:grid;place-items:center;flex:none}.kSalud b{display:block}.kSalud span{font-size:14px;color:var(--mut)}
+.kG{font-size:13px;font-weight:600;color:var(--mut);margin:18px 6px 6px}
+.kL{padding:2px 14px;margin-top:0}.kR{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:.5px solid var(--line);background:none;font:inherit;color:inherit;padding:10px 0;text-align:left;cursor:pointer;min-height:58px}.kL>.kR:first-child{border-top:0}
+.kAv{width:38px;height:38px;border-radius:10px;color:#fff;font-weight:700;font-size:17px;display:grid;place-items:center;flex:none}
+.kR .md{flex:1;min-width:0}.kR .md b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kR .md small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kW{width:20px;height:20px;border-radius:50%;background:#ff9f0a;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.kCp{flex:none;font-size:14px;font-weight:600;color:#0a84ff;background:#0a84ff14;border-radius:99px;padding:7px 12px}
+.kVac{text-align:center;padding:24px 20px;margin-top:14px}.kVac p{color:var(--mut);font-size:14px;margin:6px 0 0}
+.kIn{display:flex;gap:6px;align-items:center}.kIn input{flex:1;min-width:0;margin:0;font-variant-numeric:tabular-nums}.kIn button{flex:none;border:0;background:#0a84ff14;color:#0a84ff;font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer}
+#kfP{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+.kFz{display:flex;align-items:center;gap:10px;margin-top:8px}.kFz i{flex:1;height:5px;border-radius:3px;background:#7676801f;overflow:hidden}.kFz em{display:block;height:100%;width:0;border-radius:3px;transition:width .25s,background .25s}.kFz span{font-size:13px;color:var(--mut);min-width:60px}
 </style>
 </head>
 <body>
@@ -673,6 +694,11 @@ body.scr .mbtn,body.scr .add{background:#ffffffb8!important;-webkit-backdrop-fil
 <section id="v-pesca" hidden>
   <div class="hd"><div><div class="eyebrow">Pesca submarina</div><h1>Pesca</h1></div></div>
   <div id="pz"></div>
+</section>
+
+<section id="v-claves" hidden>
+  <div class="hd"><div><div class="eyebrow">Solo tú</div><h1>Contraseñas</h1></div></div>
+  <div id="kz"></div>
 </section>
 
 <section id="v-agenda" hidden>
@@ -835,8 +861,8 @@ const tit=t=>{t=String(t||'').replace(/\s*\((cierra|abre)\)\s*$/i,'').replace(/\
   if(L.length>6&&U.length/L.length>.7){t=t.toLowerCase().replace(/^\s*\S/,c=>c.toUpperCase()).replace(/\b(ut|ra|ce|pdf|ict|prl|ip|mk|ii|iii|iv)\b/gi,m=>m.toUpperCase())}return t};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const ICON={pesca:'M2 12c3-4.5 7-6.5 11-6.5 3.5 0 6 2.5 8 6.5-2 4-4.5 6.5-8 6.5-4 0-8-2-11-6.5zM2 12l-1.5-3.5M2 12l-1.5 3.5M16.5 10.5h.01',horario:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
-const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['horario','Horario'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero'],['pesca','Pesca']];
+const ICON={claves:'M5 10.5h14v10H5zM8 10.5V7.5a4 4 0 018 0v3M12 14.5v2.5',pesca:'M2 12c3-4.5 7-6.5 11-6.5 3.5 0 6 2.5 8 6.5-2 4-4.5 6.5-8 6.5-4 0-8-2-11-6.5zM2 12l-1.5-3.5M2 12l-1.5 3.5M16.5 10.5h.01',horario:'M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z',docs:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',faltas:'M8 3v3M16 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM10 12l4 4M14 12l-4 4',gastos:'M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6',inicio:'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',tareas:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',notas:'M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h5',agenda:'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',estudios:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',inversiones:'M12 3v18M16.5 7H10a3 3 0 000 6h4a3 3 0 010 6H7',repaso:'M4 5h12v14H6a2 2 0 01-2-2zM16 9h4v8a2 2 0 01-4 0M7 9h6M7 12h6M7 15h4'};
+const TABS=[['inicio','Inicio'],['tareas','Tareas'],['notas','Notas'],['horario','Horario'],['faltas','Faltas'],['docs','Documentos'],['agenda','Agenda'],['inversiones','Dinero'],['pesca','Pesca'],['claves','Contraseñas']];
 $('nav').innerHTML=TABS.map(([k,l])=>`<a class="tab" href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
 
 // Listas genéricas
@@ -1084,13 +1110,13 @@ $('sBus').addEventListener('mousemove',e=>{const b=e.target.closest('[data-bi]')
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable);if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){if(document.querySelector('.lock:not([hidden])'))return;e.preventDefault();$('sBus').hidden?buscar():cerrarBus()}});
 
 // ---- Copia de seguridad ----
-function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom'),evalLoc:localStorage.getItem('centroEvalLoc'),pesca:localStorage.getItem('centroPesca')}};return JSON.stringify(x)}
+function copiaDatos(){const x={app:'mi-centro',v:1,fecha:new Date().toISOString(),datos:{...D,inv:INV,pc:PC},extra:{asigNom:localStorage.getItem('asigNom'),evalLoc:localStorage.getItem('centroEvalLoc'),pesca:localStorage.getItem('centroPesca'),caja:localStorage.getItem('centroCaja')}};return JSON.stringify(x)}
 async function guardarCopia(){const txt=copiaDatos(),nom='mi-centro-copia-'+hoy()+'.json',f=new File([txt],nom,{type:'application/json'});localStorage.setItem('ultCopia',hoy());
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Mi centro'});toast('Copia lista');pintarCopia();return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada');pintarCopia()}
 function restaurarCopia(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(x.app!=='mi-centro'||!x.datos)throw 0;const n=mezclar(x.datos)||0;
     if(x.datos.inv){for(const k of ['pos','gastos'])for(const m of x.datos.inv[k]||[])if(!(INV[k]||(INV[k]=[])).some(y=>y.id===m.id))INV[k].push(m);if(x.datos.inv.watch)for(const w of x.datos.inv.watch)if(!wList().some(y=>y.s===w.s))wList().push(w);if(x.datos.inv.paga&&!INV.paga)INV.paga=x.datos.inv.paga}
-    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);if(x.extra&&x.extra.evalLoc&&!localStorage.getItem('centroEvalLoc'))localStorage.setItem('centroEvalLoc',x.extra.evalLoc);if(x.extra&&x.extra.pesca&&!localStorage.getItem('centroPesca'))localStorage.setItem('centroPesca',x.extra.pesca);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
+    if(x.extra&&x.extra.asigNom&&!localStorage.getItem('asigNom'))localStorage.setItem('asigNom',x.extra.asigNom);if(x.extra&&x.extra.evalLoc&&!localStorage.getItem('centroEvalLoc'))localStorage.setItem('centroEvalLoc',x.extra.evalLoc);if(x.extra&&x.extra.pesca&&!localStorage.getItem('centroPesca'))localStorage.setItem('centroPesca',x.extra.pesca);if(x.extra&&x.extra.caja&&!localStorage.getItem('centroCaja'))localStorage.setItem('centroCaja',x.extra.caja);saveLocal();render();toast('Copia recuperada')}catch(e){toast('Ese archivo no es una copia de Mi centro')}};r.readAsText(file)}
 function pintarCopia(){if(!$('cpUlt'))return;const u=localStorage.getItem('ultCopia');$('cpUlt').textContent=u?`Última copia: ${fD(u)}${dias(u,hoy())>30?' · toca hacer otra':''}`:'Aún no has hecho ninguna copia.'}
 // ---- Atajos (Siri): ?tarea=…  ?gasto=5&cat=Comida  ?ir=dinero ----
 function atajos(){const q=new URLSearchParams(location.search);let hizo=false;
@@ -1195,7 +1221,7 @@ function pintarDrw(){const cerr=JSON.parse(localStorage.getItem('drwCerr')||'{}'
   $('drw').innerHTML=`<div class="top"><img class="drwI" src="icono-180.png?v=2" alt="" width="30" height="30"><b>Mi centro</b><button type="button" class="x" id="drwS" aria-label="Buscar" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button type="button" class="x" id="drwX" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9.5 4v16M5 8h2M5 11h2M5 14h2"/></svg></button></div>
    ${it('inicio','Inicio',ICON.inicio)}
    ${g('clases','Clases',GORRO,it('tareas','Tareas',ICON.tareas,bd(nT))+it('notas','Notas y exámenes',ICON.notas)+it('horario','Horario',ICON.horario)+it('faltas','Faltas',ICON.faltas,bd(faltasNuevas().length))+it('agenda','Agenda',ICON.agenda,bd(nA)))}
-   ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}${it('pesca','Pesca submarina',ICON.pesca)}
+   ${it('inversiones:p','Dinero',EURO)}${it('docs','Documentos',ICON.docs)}${it('pesca','Pesca submarina',ICON.pesca)}${it('claves','Contraseñas',ICON.claves)}
    ${it('pc','Mi ordenador',PCI,'<span class="bd" style="background:#8e8e93;min-width:12px;height:12px;padding:0"></span>')}<div class="pie">${it('pc','Ajustes',AJ)}</div>`;
   marcarDrw()}
 function marcarDrw(){const dv=$('dRep')&&!$('dRep').hidden?'r':$('dGas')&&!$('dGas').hidden?'g':$('dCri')&&!$('dCri').hidden?'c':$('dPra')&&!$('dPra').hidden?'x':'p';document.querySelectorAll('#drw [data-go]').forEach(a=>{const[k,v]=a.dataset.go.split(':');(k===vista&&(!v||v===dv))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
@@ -1230,7 +1256,7 @@ $('drw').addEventListener('click',e=>{if(e.target.closest('#drwX'))return drw(fa
 function ruta(){let h=location.hash.slice(1);if(h==='gastos'){history.replaceState(null,'','#inversiones');h='inversiones';setTimeout(()=>vistaD('g'),0)}vista=(TABS.some(t=>t[0]===h)||h==='pc')?h:'inicio';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+vista);
   document.querySelectorAll('.tab').forEach(a=>a.dataset.t===(vista==='repaso'?'inversiones':vista)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bAdd').hidden=vista==='horario'||vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos'||vista==='pesca';if(vista==='pesca')try{pintarPesca()}catch(e){};if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(vista==='horario')pintarHorario();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
+  $('bAdd').hidden=vista==='horario'||vista==='docs'||vista==='faltas'||vista==='pc'||vista==='repaso'||vista==='inversiones'||vista==='gastos'||vista==='pesca'||vista==='claves';try{if(vista==='claves')pintarCaja();else if(KEY)kBloquear()}catch(e){};if(vista==='pesca')try{pintarPesca()}catch(e){};if(vista==='faltas')pintarFaltas();if(vista==='docs')pintarDocs();if(vista==='horario')pintarHorario();if(typeof marcarDrw==='function')marcarDrw();if(vista==='pc'&&typeof pcEstado==='function')pcEstado();window.scrollTo(0,0);if(vista==='inversiones'||vista==='repaso')requestAnimationFrame(()=>{draw();if(typeof dibujarHoy==='function'){dibujarHoy();dibujarInv()}})}
 window.addEventListener('hashchange',ruta);
 $('bAdd').onclick=()=>{if(vista==='inversiones')return abrirMov();if(vista==='agenda')return $('calAdd').click();abrirForm(LIST[vista]?vista:'tareas',null)};
 
@@ -2046,6 +2072,72 @@ $('pz').addEventListener('input',e=>{if(e.target.id==='pQ'){pQ=e.target.value;co
 new MutationObserver(()=>{document.querySelectorAll('#pz img[data-pfoto]:not([src])').forEach(im=>pFotoGet(im.dataset.pfoto).then(b=>{if(b)im.src=URL.createObjectURL(b)}))}).observe($('pz'),{childList:true,subtree:true});
 addEventListener('resize',(()=>{let w=matchMedia('(min-width:1100px)').matches;return()=>{const n=matchMedia('(min-width:1100px)').matches;if(n!==w){w=n;if(vista==='pesca')pintarPesca()}}})());
 if(typeof vista!=='undefined'&&vista==='pesca')pintarPesca();
+// ===================== CAJA FUERTE (contraseñas) =====================
+// Todo se cifra en el aparato con AES-256-GCM y una clave sacada de tu clave maestra (PBKDF2-SHA256). Nunca sale sin cifrar.
+const KB=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)},KU=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const kDer=async(pw,salt,iter)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+let KEY=null,KIT=null,kSalt=null,kIter=310000,kT=0,kQ='',kFallos=0,kEspera=0;
+const kCaja=()=>{try{return JSON.parse(localStorage.getItem('centroCaja')||'null')}catch(e){return null}};
+async function kGuardar(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(KIT)));localStorage.setItem('centroCaja',JSON.stringify({v:1,s:KB(kSalt),i:kIter,iv:KB(iv),c:KB(ct)}))}
+function kBloquear(){KEY=null;KIT=null;clearTimeout(kT);if(vista==='claves')pintarCaja()}
+const kActivo=()=>{clearTimeout(kT);kT=setTimeout(()=>{kBloquear();toast('Caja fuerte cerrada')},3*60e3)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&KEY)kBloquear()});
+const kFuerza=p=>{if(!p)return 0;let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(p.length>=16)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;if(/^(\d+|[a-z]+)$/i.test(p)||/(1234|qwer|abcd|pass|contra)/i.test(p))s-=2;return Math.max(0,Math.min(4,Math.round(s*4/6)))};
+const kFz=[['Muy débil','#ff3b30'],['Débil','#ff6b00'],['Normal','#ff9f0a'],['Buena','#34c759'],['Muy fuerte','#248a3d']];
+const kGenera=(n=18)=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ',a='abcdefghijkmnopqrstuvwxyz',d='23456789',y='!#$%&*+-=?@_',T=A+a+d+y,r=crypto.getRandomValues(new Uint32Array(n+4));let p=[A,a,d,y].map((s,i)=>s[r[i]%s.length]);for(let i=4;i<n;i++)p.push(T[r[i]%T.length]);for(let i=p.length-1;i>0;i--){const j=r[i]%(i+1);[p[i],p[j]]=[p[j],p[i]]}return p.join('')};
+const kColor=t=>{let h=0;for(const c of t||'?')h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 62% 48%)`};
+const kCopia=async(t,q)=>{try{await navigator.clipboard.writeText(t);toast(q+' copiado')}catch(e){toast('No se pudo copiar')}};
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>';
+function pintarCaja(){const el=$('kz');if(!el)return;const C=kCaja();
+  if(!C){el.innerHTML=`<div class="card kLock"><div class="kIco">${LOCK}</div><h2>Crea tu caja fuerte</h2><p>Tus contraseñas se guardan cifradas en este aparato con una clave maestra que solo sabes tú. No se suben a ningún sitio.</p>
+    <form id="kNew" autocomplete="off"><input type="password" id="kP1" placeholder="Clave maestra (mínimo 8)" autocomplete="new-password" aria-label="Clave maestra"><input type="password" id="kP2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la clave maestra">
+    <label class="kChk"><input type="checkbox" id="kOk"> Entiendo que si olvido esta clave, nadie puede recuperar las contraseñas.</label><div class="err" id="kE"></div><button class="pri kBtn" type="submit">Crear caja fuerte</button></form></div>`;return}
+  if(!KEY){el.innerHTML=`<div class="card kLock"><div class="kIco">${LOCK}</div><h2>Caja fuerte</h2><p>Escribe tu clave maestra para abrirla.</p>
+    <form id="kOpen" autocomplete="off"><input type="password" id="kP" placeholder="Clave maestra" autocomplete="current-password" aria-label="Clave maestra"><div class="err" id="kE"></div><button class="pri kBtn" type="submit">Abrir</button></form></div>
+    <p class="kPie">Se cierra sola a los 3 minutos sin usarla y al salir de la app.</p>`;setTimeout(()=>{const i=$('kP');i&&matchMedia('(hover:hover)').matches&&i.focus()},60);return}
+  kActivo();const it=KIT.items.slice().sort((a,b)=>a.n.localeCompare(b.n,'es')),q=BN(kQ),L=it.filter(x=>!q||BN(x.n+' '+(x.u||'')+' '+(x.url||'')).includes(q));
+  const rep={};for(const x of it)if(x.p)rep[x.p]=(rep[x.p]||0)+1;const deb=it.filter(x=>x.p&&kFuerza(x.p)<2).length,dup=it.filter(x=>x.p&&rep[x.p]>1).length;
+  const grp={};for(const x of L){const k=L.length>10?(x.n[0]||'#').toUpperCase():'';(grp[k]||(grp[k]=[])).push(x)}
+  el.innerHTML=`<div class="kBar"><input type="search" id="kQ" placeholder="Buscar en ${it.length} ${it.length===1?'contraseña':'contraseñas'}" value="${esc(kQ)}" aria-label="Buscar"><button type="button" class="pri kAdd" data-kn>+ Nueva</button></div>
+   ${it.length&&(deb||dup)?`<div class="card kSalud"><div class="kSi">!</div><div><b>Revisa ${deb+dup>1?'estas contraseñas':'esta contraseña'}</b><span>${[deb?`${deb} ${deb===1?'débil':'débiles'}`:'',dup?`${dup} repetidas`:''].filter(Boolean).join(' · ')}. Usa el generador para cambiarlas.</span></div></div>`:''}
+   ${it.length?Object.keys(grp).sort((a,b)=>a.localeCompare(b,'es')).map(k=>`${k?`<div class="kG">${k}</div>`:'<div style="height:14px"></div>'}<div class="card kL">${grp[k].map(x=>`<button type="button" class="kR" data-ki="${esc(x.id)}"><span class="kAv" style="background:${kColor(x.n)}">${esc((x.n[0]||'?').toUpperCase())}</span><span class="md"><b>${esc(x.n)}</b><small>${esc(x.u||x.url||'')}</small></span>${x.p&&(kFuerza(x.p)<2||rep[x.p]>1)?'<span class="kW" title="Revisar">!</span>':''}<span class="kCp" data-kcp="${esc(x.id)}" role="button" tabindex="0" aria-label="Copiar contraseña de ${esc(x.n)}">Copiar</span></button>`).join('')}</div>`).join('')||'<p class="kPie">No encuentro nada con eso.</p>'
+     :`<div class="card kVac"><b>Tu caja fuerte está vacía</b><p>Pulsa "+ Nueva" para guardar la primera. Puedo inventarte contraseñas fuertes.</p></div>`}
+   <div class="kPie"><button type="button" class="kLnk" data-klock>${LOCK}Cerrar caja fuerte</button> · <button type="button" class="kLnk" data-kmas>Opciones</button></div>`}
+function kForm(id){const x=id?KIT.items.find(i=>i.id===id):null,o=x||{};kActivo();
+  custom(x?x.n:'Nueva contraseña',`<label for="kfN">Nombre</label><input id="kfN" value="${esc(o.n||'')}" placeholder="Ej. Instagram" autocomplete="off">
+  <label for="kfU">Usuario o correo</label><div class="kIn"><input id="kfU" value="${esc(o.u||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" data-kc="kfU" aria-label="Copiar usuario">Copiar</button></div>
+  <label for="kfP">Contraseña</label><div class="kIn"><input id="kfP" type="password" value="${esc(o.p||'')}" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" id="kfV" aria-label="Mostrar">Ver</button><button type="button" data-kc="kfP" aria-label="Copiar contraseña">Copiar</button></div>
+  <div class="kFz"><i><em id="kfB"></em></i><span id="kfT"></span><button type="button" id="kfG" class="kLnk">Generar una fuerte</button></div>
+  <label for="kfW">Web</label><input id="kfW" value="${esc(o.url||'')}" placeholder="instagram.com" autocomplete="off" autocapitalize="off" inputmode="url">
+  <label for="kfO">Notas</label><textarea id="kfO" rows="2" placeholder="Pregunta de seguridad, PIN…">${esc(o.no||'')}</textarea>
+  ${x&&x.ts?`<p class="small" style="margin:8px 0 0">Cambiada el ${esc(fD(new Date(x.ts).toISOString().slice(0,10)))}</p>`:''}`,async()=>{
+    const n=$('kfN').value.trim();if(!n){$('fErr').textContent='Ponle un nombre';return}const v={id:x?x.id:uid(),n,u:$('kfU').value.trim(),p:$('kfP').value,url:$('kfW').value.trim(),no:$('kfO').value.trim(),ts:x&&x.p===$('kfP').value?x.ts:Date.now()};
+    if(x)Object.assign(x,v);else KIT.items.push(v);await kGuardar();$('sForm').classList.remove('on');pintarCaja();toast('Guardada')});
+  const fz=()=>{const f=kFuerza($('kfP').value),c=kFz[f];$('kfB').style.width=($('kfP').value?(f+1)*20:0)+'%';$('kfB').style.background=c[1];$('kfT').textContent=$('kfP').value?c[0]:''};
+  $('kfP').addEventListener('input',fz);fz();
+  $('kfV').onclick=()=>{const p=$('kfP');p.type=p.type==='password'?'text':'password';$('kfV').textContent=p.type==='password'?'Ver':'Ocultar'};
+  $('kfG').onclick=()=>{$('kfP').value=kGenera();$('kfP').type='text';$('kfV').textContent='Ocultar';fz()};
+  $('fBody').querySelectorAll('[data-kc]').forEach(b=>b.onclick=()=>kCopia($(b.dataset.kc).value,b.dataset.kc==='kfP'?'Contraseña':'Usuario'));
+  if(x){$('fDel').hidden=false;$('fDel').onclick=async()=>{KIT.items=KIT.items.filter(i=>i!==x);await kGuardar();$('sForm').classList.remove('on');pintarCaja();toast('Borrada')}}
+  if(!x)setTimeout(()=>$('kfN').focus(),80)}
+function kOpciones(){kActivo();custom('Opciones de la caja fuerte',`<p class="small" style="margin-top:0">Cambiar la clave maestra</p><input type="password" id="koA" placeholder="Clave actual" autocomplete="current-password"><input type="password" id="koN" placeholder="Clave nueva (mínimo 8)" autocomplete="new-password" style="margin-top:8px"><input type="password" id="koN2" placeholder="Repite la nueva" autocomplete="new-password" style="margin-top:8px">
+  <p class="small" style="margin:18px 0 6px">Borrar la caja fuerte entera. Escribe BORRAR para confirmar.</p><input id="koB" placeholder="BORRAR" autocomplete="off">`,async()=>{
+    if($('koB').value.trim()==='BORRAR'){localStorage.removeItem('centroCaja');KEY=null;KIT=null;$('sForm').classList.remove('on');pintarCaja();toast('Caja fuerte borrada');return}
+    const a=$('koA').value,n=$('koN').value;if(!a&&!n){$('sForm').classList.remove('on');return}
+    const C=kCaja();try{const k=await kDer(a,KU(C.s),C.i);await crypto.subtle.decrypt({name:'AES-GCM',iv:KU(C.iv)},k,KU(C.c))}catch(e){$('fErr').textContent='La clave actual no es correcta';return}
+    if(n.length<8){$('fErr').textContent='La nueva tiene que tener al menos 8 caracteres';return}if(n!==$('koN2').value){$('fErr').textContent='Las dos claves nuevas no coinciden';return}
+    kSalt=crypto.getRandomValues(new Uint8Array(16));KEY=await kDer(n,kSalt,kIter);await kGuardar();$('sForm').classList.remove('on');toast('Clave maestra cambiada')})}
+$('kz').addEventListener('submit',async e=>{e.preventDefault();const E=$('kE');
+  if(e.target.id==='kNew'){const a=$('kP1').value,b=$('kP2').value;if(a.length<8){E.textContent='Mínimo 8 caracteres. Mejor una frase que recuerdes.';return}if(a!==b){E.textContent='Las dos claves no coinciden';return}if(!$('kOk').checked){E.textContent='Marca la casilla para seguir';return}
+    E.textContent='Creando…';kSalt=crypto.getRandomValues(new Uint8Array(16));KEY=await kDer(a,kSalt,kIter);KIT={items:[]};await kGuardar();pintarCaja();return}
+  if(e.target.id==='kOpen'){if(Date.now()<kEspera){E.textContent=`Espera ${Math.ceil((kEspera-Date.now())/1000)} s`;return}const C=kCaja();E.textContent='Abriendo…';
+    try{const k=await kDer($('kP').value,KU(C.s),C.i);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:KU(C.iv)},k,KU(C.c));KEY=k;kSalt=KU(C.s);kIter=C.i;KIT=JSON.parse(new TextDecoder().decode(pt));KIT.items=KIT.items||[];kFallos=0;kQ='';pintarCaja()}
+    catch(err){kFallos++;if(kFallos>=5){kEspera=Date.now()+30e3;kFallos=0}E.textContent='Clave incorrecta';$('kP').value='';$('kP').focus()}}});
+$('kz').addEventListener('click',e=>{if(KEY)kActivo();const cp=e.target.closest('[data-kcp]');if(cp){e.stopPropagation();const x=KIT.items.find(i=>i.id===cp.dataset.kcp);if(x)kCopia(x.p||'','Contraseña');return}
+  const r=e.target.closest('[data-ki]');if(r){kForm(r.dataset.ki);return}if(e.target.closest('[data-kn]')){kForm('');return}if(e.target.closest('[data-klock]')){kBloquear();return}if(e.target.closest('[data-kmas]')){kOpciones();return}});
+$('kz').addEventListener('input',e=>{if(e.target.id==='kQ'){kQ=e.target.value;const p=e.target.selectionStart;pintarCaja();const q=$('kQ');q.focus();q.setSelectionRange(p,p)}});
+if(typeof vista!=='undefined'&&vista==='claves')pintarCaja();
+
 
 function cmCargarSel(){velas(cmSel).then(cmPaint)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cMode')&&!$('cMode').hidden&&!$('sForm').classList.contains('on'))cerrarCM()});
@@ -2192,7 +2284,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-20m';
+const VER='2026-12-21a';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
