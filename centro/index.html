@@ -1474,7 +1474,7 @@ function dibujarCta(){if(!INV||!$('gCta'))return;const ms=[...INV.cuenta.movs].s
   const fig=$('gCta').closest('.fig');if(pts.length<2){fig.hidden=true;if($('gCtaV'))$('gCtaV').textContent='0,00 €';if(!$('gCtaN')){fig.insertAdjacentHTML('afterend','<p class="small" id="gCtaN" style="margin:4px 0 0">La gráfica empieza mañana: cada día verás cómo suben tus intereses.</p>')}return}fig.hidden=false;if($('gCtaN'))$('gCtaN').remove();const f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   const gi=pts.map(q=>({t:q.t,v:q.v-q.p,s:q.v}));const ult=gi[gi.length-1];if($('gCtaV'))$('gCtaV').textContent=fS(ult.v,2)+' €';
   linea($('gCta'),$('gCtaT'),[gi],{color:'#34c759',ticks:[[gi[0].t,f(gi[0].t)],[ult.t,'Hoy']],tip:q=>`<b>${fS(q.v,2)} € ganados</b> · ${f(q.t)}<br>Saldo ${fE(q.s)}`})}
-function renderInv(){pintarRep();pintarMom();pintarNews();const V=calcV(),C=calcC(),M=INV.metas,PT=posTot();const tot=V.val+C.saldo+PT.val,gT=V.gan+C.int+PT.gan,inv=V.inv+C.puesto+PT.inv,dT=(V.dia??0)+C.dia+PT.dia;pintarPos();requestAnimationFrame(dibujarCta);
+function renderInv(){try{if(INV&&INV.cuenta&&INV.cuenta.tae===1.15&&!localStorage.getItem('mTae275')){localStorage.setItem('mTae275','1');INV.cuenta.tae=2.75;INV._su=Date.now();saveLocal()}}catch(e){}pintarRep();pintarMom();pintarNews();const V=calcV(),C=calcC(),M=INV.metas,PT=posTot();const tot=V.val+C.saldo+PT.val,gT=V.gan+C.int+PT.gan,inv=V.inv+C.puesto+PT.inv,dT=(V.dia??0)+C.dia+PT.dia;pintarPos();requestAnimationFrame(dibujarCta);
   const es=estado(gT,inv),pills=`<span class="pill est ${es.c}">${es.i} ${es.t}${es.c==='mut'?'':` ${fS(gT)} € · ${fP(inv?gT/inv:0)}`}</span><span class="dhoy">Has puesto ${fE(inv)}</span>`;
   $('total').textContent=fE(tot);$('totChg').innerHTML=pills;$('iInv').textContent=fE(tot);$('iInvC').innerHTML=pills;
   $('vVal').textContent=fE(V.val);$('bPrecio').hidden=!!V.live;$('vSub').textContent=V.live?`En directo ${fE(V.pr)} · ${new Date(V.live.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} (retraso ~15 min)`:V.prF?`Precio ${fE(V.pr)} · ${V.prF===hoy()?'hoy':fD(V.prF)}`:'Sin precio todavía';
@@ -2292,7 +2292,7 @@ if($('sySave')){$('syTok').value=syTok()?'••••••••':'';syEstado(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon()});setInterval(()=>{if(document.visibilityState==='visible'&&syTok())sincronizar()},90000);
 
 // ===== Carga =====
-const VER='2026-12-21d';
+const VER='2026-12-26b';
 (async()=>{try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){const k=sessionStorage.getItem('recarga');if(k!==m[1]){const ocup=()=>($('cMode')&&!$('cMode').hidden)||document.querySelector('.sheet.on')||document.body.classList.contains('busOn')||$('drw').classList.contains('on')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));const ir=()=>{sessionStorage.setItem('recarga',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())};if(!ocup())ir();else{const t=setInterval(()=>{if(!ocup()){clearInterval(t);ir()}},1500)}}}}catch(e){}})();
 (()=>{const q=new URLSearchParams(location.search),k=q.get('k'),t=q.get('s');if(k)try{localStorage.setItem('centroLlave',k)}catch(e){}if(t&&/^(github_pat_|ghp_)/.test(t))try{localStorage.setItem('centroSync',t)}catch(e){}if(t){q.delete('s');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}})();
